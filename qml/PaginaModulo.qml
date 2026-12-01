@@ -1,0 +1,349 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Layouts
+
+// Aggiungi o modifica un movimento. Obiettivo: pochi tocchi.
+Page {
+    id: pagina
+
+    required property ModuloMovimentoViewModel modulo
+    property bool largo: false
+
+    signal chiudi()
+    signal eliminaMovimento(var idMovimento)
+
+    // Su telefono l'importo si compone solo con il tastierino, senza la tastiera di sistema.
+    readonly property bool tastieraDiSistema: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
+    property bool tutteLeCategorie: false
+
+    header: ToolBar {
+        Material.background: "transparent"
+        Material.elevation: 0
+
+        RowLayout {
+            anchors.fill: parent
+            ToolButton {
+                text: "←"
+                font.pixelSize: 22
+                onClicked: pagina.chiudi()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Torna ai movimenti senza salvare")
+            }
+            Label {
+                Layout.fillWidth: true
+                text: pagina.modulo.modifica ? qsTr("Modifica movimento") : qsTr("Nuovo movimento")
+                font.pixelSize: 18
+                font.bold: true
+                elide: Text.ElideRight
+            }
+            ToolButton {
+                visible: pagina.modulo.modifica
+                text: qsTr("Elimina")
+                Material.foreground: Stile.pericolo
+                onClicked: pagina.eliminaMovimento(pagina.modulo.idMovimento)
+            }
+        }
+    }
+
+    ScrollView {
+        id: scorrimento
+        anchors.fill: parent
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            x: (scorrimento.availableWidth - width) / 2
+            width: Math.min(scorrimento.availableWidth - 32, 560)
+            spacing: 14
+
+            Item { Layout.preferredHeight: 2 }
+
+            // --- Tipo -----------------------------------------------------------
+            TabBar {
+                id: schedeTipo
+                Layout.fillWidth: true
+                readonly property var tipi: ["uscita", "entrata", "trasferimento"]
+                currentIndex: tipi.indexOf(pagina.modulo.tipo)
+                onCurrentIndexChanged: if (currentIndex >= 0) pagina.modulo.tipo = tipi[currentIndex]
+
+                TabButton { text: qsTr("Uscita") }
+                TabButton { text: qsTr("Entrata") }
+                TabButton { text: qsTr("Investimento") }
+            }
+
+            // --- Importo (per primo) ------------------------------------------
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                TextField {
+                    id: campoImporto
+                    Layout.fillWidth: true
+                    text: pagina.modulo.importoTesto
+                    onTextEdited: pagina.modulo.importoTesto = text
+                    readOnly: !pagina.tastieraDiSistema
+                    placeholderText: "0,00"
+                    horizontalAlignment: TextInput.AlignRight
+                    font.pixelSize: 34
+                    font.bold: true
+                    color: Stile.coloreImporto(pagina.modulo.tipo, pagina.modulo.tipo === "entrata" ? 1 : -1)
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    Component.onCompleted: if (pagina.tastieraDiSistema) forceActiveFocus()
+                }
+                Label {
+                    text: "€"
+                    font.pixelSize: 30
+                    color: Stile.testoSecondario
+                }
+            }
+
+            Tastierino {
+                Layout.fillWidth: true
+                onCarattere: (valore) => pagina.modulo.aggiungiCarattere(valore)
+                onCancella: pagina.modulo.cancellaCarattere()
+            }
+
+            // --- Descrizione con autocompletamento ----------------------------
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                TextField {
+                    id: campoDescrizione
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Descrizione")
+                    text: pagina.modulo.descrizione
+                    onTextEdited: pagina.modulo.descrizione = text
+                    Keys.onDownPressed: if (listaSuggerimenti.count > 0) listaSuggerimenti.forceActiveFocus()
+                }
+
+                ListView {
+                    id: listaSuggerimenti
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: contentHeight
+                    // Il viewmodel svuota i suggerimenti dopo una scelta.
+                    visible: count > 0
+                    interactive: false
+                    model: pagina.modulo.suggerimenti
+                    keyNavigationEnabled: true
+
+                    delegate: ItemDelegate {
+                        required property int index
+                        required property string modelData
+                        width: listaSuggerimenti.width
+                        text: modelData
+                        highlighted: ListView.isCurrentItem && listaSuggerimenti.activeFocus
+                        onClicked: pagina.modulo.scegliSuggerimento(index)
+                        Keys.onReturnPressed: pagina.modulo.scegliSuggerimento(index)
+                    }
+                }
+            }
+
+            // --- Categorie a chip -----------------------------------------------
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: pagina.modulo.tipo !== "trasferimento"
+                spacing: 6
+
+                Label {
+                    text: qsTr("Categoria")
+                    color: Stile.testoSecondario
+                    font.pixelSize: 13
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Repeater {
+                        model: pagina.modulo.categorie
+
+                        delegate: Button {
+                            id: chip
+                            required property var idCategoria
+                            required property string nome
+                            required property string gruppo
+                            required property string colore
+                            required property bool inEvidenza
+                            readonly property bool scelta: idCategoria === pagina.modulo.categoriaId
+
+                            visible: inEvidenza || pagina.tutteLeCategorie || scelta
+                            text: nome
+                            checkable: true
+                            checked: scelta
+                            flat: !scelta
+                            highlighted: scelta
+                            font.bold: inEvidenza
+                            font.capitalization: Font.MixedCase
+                            Material.roundedScale: Material.FullScale
+                            leftPadding: 12
+                            rightPadding: 12
+                            onClicked: pagina.modulo.categoriaId = idCategoria
+                            ToolTip.visible: hovered
+                            ToolTip.text: gruppo
+                            ToolTip.delay: 600
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 6
+                                height: 6
+                                radius: 3
+                                color: chip.colore
+                            }
+                        }
+                    }
+                }
+
+                Button {
+                    flat: true
+                    text: pagina.tutteLeCategorie ? qsTr("Mostra solo le più usate") : qsTr("Mostra tutte le categorie")
+                    font.capitalization: Font.MixedCase
+                    onClicked: pagina.tutteLeCategorie = !pagina.tutteLeCategorie
+                }
+            }
+
+            // --- Trasferimento ------------------------------------------------------
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: pagina.modulo.tipo === "trasferimento"
+                spacing: 2
+
+                RadioButton {
+                    text: pagina.modulo.descrizioneVersamento
+                    checked: pagina.modulo.versoInvestimenti
+                    onClicked: pagina.modulo.versoInvestimenti = true
+                }
+                RadioButton {
+                    text: pagina.modulo.descrizionePrelievo
+                    checked: !pagina.modulo.versoInvestimenti
+                    onClicked: pagina.modulo.versoInvestimenti = false
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("La scelta dello strumento (fondo, polizza…) arriva con la tappa M8.")
+                    color: Stile.testoSecondario
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            // --- Data ---------------------------------------------------------------
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                Label {
+                    text: qsTr("Data")
+                    color: Stile.testoSecondario
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: pagina.modulo.dataTesto
+                    flat: true
+                    font.capitalization: Font.MixedCase
+                    onClicked: {
+                        dialogoData.dataIso = pagina.modulo.dataIso
+                        dialogoData.open()
+                    }
+                }
+                ToolButton {
+                    text: "− 1"
+                    onClicked: pagina.modulo.spostaData(-1)
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Giorno precedente")
+                }
+                ToolButton {
+                    text: "+ 1"
+                    onClicked: pagina.modulo.spostaData(1)
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Giorno successivo")
+                }
+            }
+
+            // --- Altre opzioni ------------------------------------------------------
+            Button {
+                id: altreOpzioni
+                property bool aperte: pagina.modulo.nota.length > 0 || pagina.modulo.esclusa
+                flat: true
+                text: aperte ? qsTr("Nascondi altre opzioni") : qsTr("Altre opzioni")
+                font.capitalization: Font.MixedCase
+                onClicked: aperte = !aperte
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: altreOpzioni.aperte
+                spacing: 4
+
+                TextField {
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Nota")
+                    text: pagina.modulo.nota
+                    onTextEdited: pagina.modulo.nota = text
+                }
+                Switch {
+                    text: qsTr("Escludi dalle statistiche (movimento straordinario)")
+                    checked: pagina.modulo.esclusa
+                    onToggled: pagina.modulo.esclusa = checked
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: pagina.modulo.errori.length > 0
+                text: pagina.modulo.errori
+                color: Stile.pericolo
+                wrapMode: Text.WordWrap
+            }
+
+            // --- Salvataggio --------------------------------------------------------
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Button {
+                    Layout.fillWidth: true
+                    visible: !pagina.modulo.modifica
+                    text: qsTr("Salva e aggiungi un altro")
+                    font.capitalization: Font.MixedCase
+                    onClicked: {
+                        if (pagina.modulo.salvaEAggiungiAltro()) {
+                            avvisoSalvato.open()
+                            if (pagina.tastieraDiSistema)
+                                campoImporto.forceActiveFocus()
+                        }
+                    }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: qsTr("Salva")
+                    highlighted: true
+                    font.capitalization: Font.MixedCase
+                    onClicked: if (pagina.modulo.salva()) pagina.chiudi()
+                }
+            }
+
+            Item { Layout.preferredHeight: 16 }
+        }
+    }
+
+    DialogoData {
+        id: dialogoData
+        onScelta: (dataIso) => pagina.modulo.dataIso = dataIso
+    }
+
+    ToolTip {
+        id: avvisoSalvato
+        text: qsTr("Movimento salvato. Inserisci il prossimo.")
+        timeout: 2000
+        x: (pagina.width - width) / 2
+        y: pagina.height - height - 24
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Cancel]
+        onActivated: pagina.chiudi()
+    }
+}

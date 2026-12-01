@@ -85,6 +85,8 @@ qt_add_executable(bilancio
     src/viewmodel/modellocategorie.h
     src/viewmodel/modellomovimenti.cpp
     src/viewmodel/modellomovimenti.h
+    src/viewmodel/modulomovimentoviewmodel.cpp
+    src/viewmodel/modulomovimentoviewmodel.h
     src/viewmodel/statoviewmodel.cpp
     src/viewmodel/statoviewmodel.h
 )
@@ -97,14 +99,17 @@ qt_add_qml_module(bilancio
     URI Bilancio
     VERSION 1.0
     QML_FILES
+        qml/DialogoData.qml
         qml/FinestraErrore.qml
         qml/Main.qml
         qml/PaginaImpostazioni.qml
+        qml/PaginaModulo.qml
         qml/PaginaMovimenti.qml
         qml/PaginaSegnaposto.qml
         qml/RiepilogoMese.qml
         qml/RigaMovimento.qml
         qml/Stile.qml
+        qml/Tastierino.qml
 )
 
 set_target_properties(bilancio PROPERTIES

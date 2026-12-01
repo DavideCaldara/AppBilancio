@@ -23,10 +23,11 @@ QVariant ModelloCategorie::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid() || index.row() < 0 || index.row() >= rowCount())
         return {};
-    const auto riga = static_cast<std::size_t>(index.row());
-    const VoceCategoria &voce = m_voci[riga];
+    const VoceCategoria &voce = m_voci[static_cast<std::size_t>(index.row())];
 
     switch (role) {
+    case RuoloId:
+        return QVariant::fromValue<qint64>(voce.categoria.id);
     case Qt::DisplayRole:
     case RuoloNome:
         return QString::fromStdString(voce.categoria.nome);
@@ -34,12 +35,11 @@ QVariant ModelloCategorie::data(const QModelIndex &index, int role) const
         return QString::fromStdString(voce.nomeGruppo);
     case RuoloColore:
         return QString::fromStdString(voce.colore);
-    case RuoloNatura:
-        return voce.categoria.natura == Natura::Entrata ? QStringLiteral("entrata") : QStringLiteral("uscita");
-    case RuoloArchiviata:
-        return voce.categoria.archiviata || voce.gruppoArchiviato;
-    case RuoloPrimaDelGruppo:
-        return riga == 0 || m_voci[riga - 1].categoria.padreId != voce.categoria.padreId;
+    case RuoloUtilizzi:
+        return voce.utilizzi;
+    case RuoloInEvidenza:
+        // L'elenco è già ordinato per uso: sono in evidenza le prime usate almeno una volta.
+        return voce.utilizzi > 0 && index.row() < inEvidenzaMassime;
     default:
         return {};
     }
@@ -48,12 +48,12 @@ QVariant ModelloCategorie::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> ModelloCategorie::roleNames() const
 {
     return {
+        {RuoloId, "idCategoria"},
         {RuoloNome, "nome"},
         {RuoloGruppo, "gruppo"},
         {RuoloColore, "colore"},
-        {RuoloNatura, "natura"},
-        {RuoloArchiviata, "archiviata"},
-        {RuoloPrimaDelGruppo, "primaDelGruppo"},
+        {RuoloUtilizzi, "utilizzi"},
+        {RuoloInEvidenza, "inEvidenza"},
     };
 }
 

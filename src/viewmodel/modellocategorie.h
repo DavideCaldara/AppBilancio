@@ -9,7 +9,7 @@
 
 namespace bilancio {
 
-// Elenco delle categorie per QML, nell'ordine dei gruppi.
+// Categorie da scegliere come chip nel modulo del movimento, dalle più usate.
 class ModelloCategorie : public QAbstractListModel
 {
     Q_OBJECT
@@ -18,17 +18,21 @@ class ModelloCategorie : public QAbstractListModel
 
 public:
     enum Ruolo {
-        RuoloNome = Qt::UserRole + 1,
+        RuoloId = Qt::UserRole + 1,
+        RuoloNome,
         RuoloGruppo,
         RuoloColore,
-        RuoloNatura,
-        RuoloArchiviata,
-        RuoloPrimaDelGruppo,
+        RuoloUtilizzi,
+        RuoloInEvidenza, // tra le più usate
     };
+
+    // Quante categorie al massimo stanno «in evidenza».
+    static constexpr int inEvidenzaMassime = 8;
 
     explicit ModelloCategorie(QObject *parent = nullptr);
 
     void imposta(std::vector<VoceCategoria> voci);
+    const std::vector<VoceCategoria> &voci() const { return m_voci; }
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;

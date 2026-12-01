@@ -9,6 +9,7 @@ ApplicationWindow {
 
     required property StatoViewModel stato
     required property HomeViewModel home
+    required property ModuloMovimentoViewModel modulo
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -82,12 +83,48 @@ ApplicationWindow {
                 PaginaMovimenti {
                     home: finestra.home
                     largo: finestra.largo
+                    onNuovoMovimento: {
+                        finestra.modulo.nuovo()
+                        pila.push(paginaModulo)
+                    }
+                    onApriMovimento: (idMovimento) => {
+                        if (finestra.modulo.carica(idMovimento))
+                            pila.push(paginaModulo)
+                    }
                 }
                 PaginaSegnaposto { titolo: qsTr("Statistiche"); tappa: "M6" }
                 PaginaSegnaposto { titolo: qsTr("Ricorrenti"); tappa: "M7" }
                 PaginaSegnaposto { titolo: qsTr("Investimenti"); tappa: "M8" }
                 PaginaImpostazioni { stato: finestra.stato }
             }
+        }
+    }
+
+    Component {
+        id: paginaModulo
+
+        PaginaModulo {
+            modulo: finestra.modulo
+            largo: finestra.largo
+            onChiudi: pila.pop()
+            onEliminaMovimento: (idMovimento) => {
+                pila.pop()
+                finestra.home.elimina(idMovimento)
+            }
+        }
+    }
+
+    // Dopo ogni salvataggio la home mostra il mese del movimento salvato.
+    Connections {
+        target: finestra.modulo
+        function onSalvato(dataIso) { finestra.home.mostraMeseDi(dataIso) }
+    }
+
+    // Tasto «indietro» di Android: chiude il modulo invece dell'app.
+    onClosing: (evento) => {
+        if (pila.depth > 1) {
+            evento.accepted = false
+            pila.pop()
         }
     }
 

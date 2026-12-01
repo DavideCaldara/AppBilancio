@@ -3,6 +3,7 @@
 #include "dominio/calcolosaldi.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/serviziriconciliazione.h"
+#include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
 
@@ -324,6 +325,69 @@ std::string ServizioProvaCalcoli::esegui()
                 << "   uscite effettive " << aDestra(r.totali.usciteEffettive.formatta(), 10)
                 << (coincide ? "   = somma delle categorie" : "   DIVERSO dalla somma delle categorie!") << '\n';
         }
+        out << '\n';
+
+        // --- 10. Spese ricorrenti -----------------------------------------------------
+        out << "10. Spese ricorrenti (oggi per la prova: " << orologio.oggi().iso() << ")\n";
+        ServizioRicorrenze ricorrenze(*archivio, orologio);
+        const auto regola = [&](std::string nome, TipoMovimento tipo, std::string_view quanto, Frequenza frequenza,
+                                std::string_view inizio, std::optional<int> giorno, ModalitaRicorrenza modalita) {
+            RegolaRicorrente r;
+            r.nome = std::move(nome);
+            r.tipo = tipo;
+            r.importo = importo(quanto);
+            r.frequenza = frequenza;
+            r.dataInizio = data(inizio);
+            r.giornoDelMese = giorno;
+            r.modalita = modalita;
+            r.contoId = cc;
+            return r;
+        };
+        RegolaRicorrente telefono = regola("Telefono (giorno 31)", Uscita, "9,99", Frequenza::Mensile, "2025-12-31", 31,
+                                           ModalitaRicorrenza::Automatica);
+        telefono.categoriaId = prova.categoria("Telefono");
+        RegolaRicorrente palestra = regola("Palestra (da confermare)", Uscita, "35,00", Frequenza::Mensile, "2026-01-05",
+                                           std::nullopt, ModalitaRicorrenza::Conferma);
+        palestra.categoriaId = prova.categoria("Attività e parchi");
+        RegolaRicorrente bisestile = regola("Assicurazione (29 febbraio)", Uscita, "120,00", Frequenza::Annuale,
+                                            "2024-02-29", std::nullopt, ModalitaRicorrenza::Automatica);
+        bisestile.categoriaId = prova.categoria("Bollo e tasse auto");
+        RegolaRicorrente piano = regola("Piano di accumulo", Trasferimento, "50,00", Frequenza::Settimanale,
+                                        "2026-02-09", std::nullopt, ModalitaRicorrenza::Automatica);
+        piano.contoDestinazioneId = investimenti;
+
+        for (RegolaRicorrente *r : {&telefono, &palestra, &bisestile, &piano}) {
+            const AnteprimaRegola anteprima = ricorrenze.anteprima(*r);
+            const std::vector<std::string> errori = ricorrenze.salva(*r);
+            out << "   regola «" << r->nome << "»: " << anteprima.frequenza << ", arretrati " << anteprima.arretrati
+                << (errori.empty() ? "" : "  ERRORE: " + errori.front()) << '\n';
+        }
+
+        const EsitoGenerazione prima = ricorrenze.genera();
+        out << "   prima generazione: " << prima.registrati << " movimenti registrati, " << prima.daConfermare
+            << " da confermare" << (prima.errori.empty() ? "" : ", errori: " + prima.errori.front()) << '\n';
+        for (const Movimento &m : archivio->movimenti().finoA(orologio.oggi()))
+            if (m.regolaRicorrenteId)
+                out << "      " << m.data.iso() << "  " << aSinistra(m.descrizione, 30) << aDestra(m.importo.formatta(), 10) << '\n';
+        const EsitoGenerazione seconda = ricorrenze.genera();
+        out << "   seconda generazione (riapertura dell'app): " << seconda.registrati << " registrati, "
+            << seconda.daConfermare << " da confermare" << (seconda.registrati + seconda.daConfermare == 0 ? " (nessun doppione)" : "  DOPPIONI!") << '\n';
+
+        const std::vector<VoceOccorrenza> inAttesa = ricorrenze.daConfermare();
+        out << "   in attesa di conferma: " << inAttesa.size() << '\n';
+        if (inAttesa.size() == 2) {
+            const std::vector<std::string> errori = ricorrenze.conferma(inAttesa[0].occorrenza.id);
+            ricorrenze.salta(inAttesa[1].occorrenza.id);
+            out << "   confermata quella del " << inAttesa[0].occorrenza.scadenza.iso()
+                << (errori.empty() ? "" : " ERRORE: " + errori.front())
+                << ", saltata quella del " << inAttesa[1].occorrenza.scadenza.iso()
+                << "; restano in attesa: " << ricorrenze.daConfermare().size() << '\n';
+        }
+        const EsitoGenerazione terza = ricorrenze.genera();
+        out << "   terza generazione: " << terza.registrati + terza.daConfermare << " nuove occorrenze\n";
+        for (const VoceRegola &voce : ricorrenze.regole())
+            out << "   prossima scadenza di «" << voce.regola.nome << "»: "
+                << (voce.prossima ? voce.prossima->iso() : std::string("nessuna")) << '\n';
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

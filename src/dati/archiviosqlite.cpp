@@ -49,6 +49,8 @@ ArchivioSqlite::ArchivioSqlite(Chiave, QString nomeConnessione, QString percorso
     , m_categorie(std::make_unique<RepositorioCategorieSqlite>(connessione(m_nomeConnessione), m_orologio))
     , m_movimenti(std::make_unique<RepositorioMovimentiSqlite>(connessione(m_nomeConnessione), m_orologio))
     , m_riconciliazioni(std::make_unique<RepositorioRiconciliazioniSqlite>(connessione(m_nomeConnessione), m_orologio))
+    , m_regole(std::make_unique<RepositorioRegoleSqlite>(connessione(m_nomeConnessione), m_orologio))
+    , m_occorrenze(std::make_unique<RepositorioOccorrenzeSqlite>(connessione(m_nomeConnessione), m_orologio))
 {
 }
 
@@ -59,6 +61,8 @@ ArchivioSqlite::~ArchivioSqlite()
     m_categorie.reset();
     m_movimenti.reset();
     m_riconciliazioni.reset();
+    m_regole.reset();
+    m_occorrenze.reset();
     {
         QSqlDatabase db = connessione(m_nomeConnessione);
         db.close();
@@ -84,6 +88,16 @@ RepositorioMovimenti &ArchivioSqlite::movimenti()
 RepositorioRiconciliazioni &ArchivioSqlite::riconciliazioni()
 {
     return *m_riconciliazioni;
+}
+
+RepositorioRegole &ArchivioSqlite::regole()
+{
+    return *m_regole;
+}
+
+RepositorioOccorrenze &ArchivioSqlite::occorrenze()
+{
+    return *m_occorrenze;
 }
 
 InformazioniArchivio ArchivioSqlite::informazioni()

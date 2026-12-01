@@ -108,6 +108,35 @@ public:
     virtual void elimina(Id id) = 0;
 };
 
+class RepositorioRegole
+{
+public:
+    virtual ~RepositorioRegole() = default;
+
+    // Regole non eliminate, in ordine di prossima scadenza.
+    virtual std::vector<RegolaRicorrente> tutte() = 0;
+    virtual std::optional<RegolaRicorrente> perId(Id id) = 0;
+    virtual void inserisci(RegolaRicorrente &regola) = 0;
+    virtual void aggiorna(RegolaRicorrente &regola) = 0;
+    // Cancellazione logica.
+    virtual void elimina(Id id) = 0;
+};
+
+class RepositorioOccorrenze
+{
+public:
+    virtual ~RepositorioOccorrenze() = default;
+
+    // Vero se esiste già un'occorrenza per la regola e la scadenza, in
+    // qualunque stato: è la garanzia di idempotenza della generazione.
+    virtual bool esiste(Id regolaId, Data scadenza) = 0;
+    virtual std::optional<OccorrenzaRicorrente> perId(Id id) = 0;
+    // Occorrenze in attesa di conferma, dalla scadenza più vecchia.
+    virtual std::vector<OccorrenzaRicorrente> inAttesa() = 0;
+    virtual void inserisci(OccorrenzaRicorrente &occorrenza) = 0;
+    virtual void aggiornaStato(Id id, StatoOccorrenza stato, std::optional<Id> movimentoId) = 0;
+};
+
 struct InformazioniArchivio
 {
     std::string percorso;
@@ -125,6 +154,8 @@ public:
     virtual RepositorioCategorie &categorie() = 0;
     virtual RepositorioMovimenti &movimenti() = 0;
     virtual RepositorioRiconciliazioni &riconciliazioni() = 0;
+    virtual RepositorioRegole &regole() = 0;
+    virtual RepositorioOccorrenze &occorrenze() = 0;
 
     virtual InformazioniArchivio informazioni() = 0;
 

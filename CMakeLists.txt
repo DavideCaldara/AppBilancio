@@ -71,6 +71,8 @@ add_library(bilancio_servizi STATIC
     src/servizi/servizioprovacalcoli.h
     src/servizi/serviziriconciliazione.cpp
     src/servizi/serviziriconciliazione.h
+    src/servizi/servizioricorrenze.cpp
+    src/servizi/servizioricorrenze.h
     src/servizi/serviziosaldi.cpp
     src/servizi/serviziosaldi.h
     src/servizi/serviziostato.cpp

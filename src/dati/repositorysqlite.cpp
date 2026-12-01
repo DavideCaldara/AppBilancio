@@ -1,6 +1,7 @@
 #include "dati/repositorysqlite.h"
 
 #include "dati/utilsql.h"
+#include "dominio/ricorrenze.h"
 
 #include <QStringList>
 
@@ -434,6 +435,241 @@ std::vector<UtilizzoCategoria> RepositorioMovimentiSqlite::utilizzoCategorie(Dat
     while (q.next())
         risultato.push_back({q.value(0).toLongLong(), q.value(1).toInt()});
     return risultato;
+}
+
+// ============================================================================
+// Regole ricorrenti
+// ============================================================================
+
+namespace {
+
+const QString colonneRegola = QStringLiteral(
+    "id, nome, tipo, importo_centesimi, conto_id, conto_destinazione_id, categoria_id, strumento_id,"
+    " descrizione, frequenza, intervallo, giorno_del_mese, giorno_settimana, data_inizio, data_fine,"
+    " prossima_scadenza, modalita, attiva, uuid, creato_il, aggiornato_il, eliminato_il");
+
+std::optional<int> interoOpzionale(const QVariant &valore)
+{
+    if (valore.isNull())
+        return std::nullopt;
+    return valore.toInt();
+}
+
+QVariant valoreIntero(const std::optional<int> &valore)
+{
+    return valore ? QVariant(*valore) : QVariant();
+}
+
+RegolaRicorrente leggiRegola(const QSqlQuery &q)
+{
+    RegolaRicorrente r;
+    r.id = q.value(0).toLongLong();
+    r.nome = stringa(q.value(1));
+    r.tipo = tipoMovimentoDaTesto(stringa(q.value(2))).value_or(TipoMovimento::Uscita);
+    r.importo = Denaro::daCentesimi(q.value(3).toLongLong());
+    r.contoId = idOpzionale(q.value(4));
+    r.contoDestinazioneId = idOpzionale(q.value(5));
+    r.categoriaId = idOpzionale(q.value(6));
+    r.strumentoId = idOpzionale(q.value(7));
+    r.descrizione = stringa(q.value(8));
+    r.frequenza = frequenzaDaTesto(stringa(q.value(9))).value_or(Frequenza::Mensile);
+    r.intervallo = q.value(10).toInt();
+    r.giornoDelMese = interoOpzionale(q.value(11));
+    r.giornoSettimana = interoOpzionale(q.value(12));
+    r.dataInizio = data(q.value(13));
+    r.dataFine = dataOpzionale(q.value(14));
+    r.prossimaScadenza = data(q.value(15));
+    r.modalita = modalitaDaTesto(stringa(q.value(16))).value_or(ModalitaRicorrenza::Automatica);
+    r.attiva = q.value(17).toInt() != 0;
+    r.traccia = leggiTraccia(q, 18);
+    return r;
+}
+
+std::vector<RegolaRicorrente> leggiRegole(QSqlQuery &q)
+{
+    esegui(q);
+    std::vector<RegolaRicorrente> regole;
+    while (q.next())
+        regole.push_back(leggiRegola(q));
+    return regole;
+}
+
+void legaCampiRegola(QSqlQuery &q, const RegolaRicorrente &r)
+{
+    q.addBindValue(testo(r.nome));
+    q.addBindValue(testo(testo(r.tipo)));
+    q.addBindValue(static_cast<qint64>(r.importo.centesimi()));
+    q.addBindValue(valore(r.contoId));
+    q.addBindValue(valore(r.contoDestinazioneId));
+    q.addBindValue(valore(r.categoriaId));
+    q.addBindValue(valore(r.strumentoId));
+    q.addBindValue(testo(r.descrizione));
+    q.addBindValue(testo(testo(r.frequenza)));
+    q.addBindValue(r.intervallo);
+    q.addBindValue(valoreIntero(r.giornoDelMese));
+    q.addBindValue(valoreIntero(r.giornoSettimana));
+    q.addBindValue(testo(r.dataInizio.iso()));
+    q.addBindValue(valore(r.dataFine));
+    q.addBindValue(testo(r.prossimaScadenza.iso()));
+    q.addBindValue(testo(testo(r.modalita)));
+    q.addBindValue(r.attiva ? 1 : 0);
+}
+
+} // namespace
+
+std::vector<RegolaRicorrente> RepositorioRegoleSqlite::tutte()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM regola_ricorrente WHERE eliminato_il IS NULL ORDER BY attiva DESC, prossima_scadenza, nome").arg(colonneRegola));
+    return leggiRegole(q);
+}
+
+std::optional<RegolaRicorrente> RepositorioRegoleSqlite::perId(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM regola_ricorrente WHERE id = ? AND eliminato_il IS NULL").arg(colonneRegola));
+    q.addBindValue(static_cast<qint64>(id));
+    std::vector<RegolaRicorrente> regole = leggiRegole(q);
+    if (regole.empty())
+        return std::nullopt;
+    return regole.front();
+}
+
+void RepositorioRegoleSqlite::inserisci(RegolaRicorrente &regola)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO regola_ricorrente(nome, tipo, importo_centesimi, conto_id, conto_destinazione_id,"
+        " categoria_id, strumento_id, descrizione, frequenza, intervallo, giorno_del_mese, giorno_settimana,"
+        " data_inizio, data_fine, prossima_scadenza, modalita, attiva, uuid, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    legaCampiRegola(q, regola);
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    regola.id = q.lastInsertId().toLongLong();
+    regola.traccia = std::move(traccia);
+}
+
+void RepositorioRegoleSqlite::aggiorna(RegolaRicorrente &regola)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE regola_ricorrente SET nome = ?, tipo = ?, importo_centesimi = ?, conto_id = ?,"
+        " conto_destinazione_id = ?, categoria_id = ?, strumento_id = ?, descrizione = ?, frequenza = ?,"
+        " intervallo = ?, giorno_del_mese = ?, giorno_settimana = ?, data_inizio = ?, data_fine = ?,"
+        " prossima_scadenza = ?, modalita = ?, attiva = ?, aggiornato_il = ?"
+        " WHERE id = ? AND eliminato_il IS NULL"));
+    legaCampiRegola(q, regola);
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(regola.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Regola da aggiornare non trovata: " + std::to_string(regola.id));
+    regola.traccia.aggiornatoIl = adesso;
+}
+
+void RepositorioRegoleSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE regola_ricorrente SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Regola da eliminare non trovata: " + std::to_string(id));
+}
+
+// ============================================================================
+// Occorrenze delle regole ricorrenti
+// ============================================================================
+
+namespace {
+
+OccorrenzaRicorrente leggiOccorrenza(const QSqlQuery &q)
+{
+    OccorrenzaRicorrente o;
+    o.id = q.value(0).toLongLong();
+    o.regolaId = q.value(1).toLongLong();
+    o.scadenza = data(q.value(2));
+    o.stato = statoOccorrenzaDaTesto(stringa(q.value(3))).value_or(StatoOccorrenza::InAttesa);
+    o.movimentoId = idOpzionale(q.value(4));
+    o.traccia.creatoIl = stringa(q.value(5));
+    o.traccia.aggiornatoIl = stringa(q.value(6));
+    o.traccia.eliminatoIl = testoOpzionale(q.value(7));
+    return o;
+}
+
+const QString colonneOccorrenza = QStringLiteral(
+    "id, regola_id, scadenza, stato, movimento_id, creato_il, aggiornato_il, eliminato_il");
+
+} // namespace
+
+bool RepositorioOccorrenzeSqlite::esiste(Id regolaId, Data scadenza)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT COUNT(*) FROM occorrenza_ricorrente WHERE regola_id = ? AND scadenza = ?"));
+    q.addBindValue(static_cast<qint64>(regolaId));
+    q.addBindValue(testo(scadenza.iso()));
+    esegui(q);
+    return q.next() && q.value(0).toInt() > 0;
+}
+
+std::optional<OccorrenzaRicorrente> RepositorioOccorrenzeSqlite::perId(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM occorrenza_ricorrente WHERE id = ? AND eliminato_il IS NULL").arg(colonneOccorrenza));
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (!q.next())
+        return std::nullopt;
+    return leggiOccorrenza(q);
+}
+
+std::vector<OccorrenzaRicorrente> RepositorioOccorrenzeSqlite::inAttesa()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM occorrenza_ricorrente WHERE stato = 'in_attesa' AND eliminato_il IS NULL"
+        " ORDER BY scadenza, id").arg(colonneOccorrenza));
+    esegui(q);
+    std::vector<OccorrenzaRicorrente> risultato;
+    while (q.next())
+        risultato.push_back(leggiOccorrenza(q));
+    return risultato;
+}
+
+void RepositorioOccorrenzeSqlite::inserisci(OccorrenzaRicorrente &occorrenza)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO occorrenza_ricorrente(regola_id, scadenza, stato, movimento_id, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?)"));
+    q.addBindValue(static_cast<qint64>(occorrenza.regolaId));
+    q.addBindValue(testo(occorrenza.scadenza.iso()));
+    q.addBindValue(testo(testo(occorrenza.stato)));
+    q.addBindValue(valore(occorrenza.movimentoId));
+    q.addBindValue(testo(adesso));
+    q.addBindValue(testo(adesso));
+    esegui(q);
+    occorrenza.id = q.lastInsertId().toLongLong();
+    occorrenza.traccia.creatoIl = adesso;
+    occorrenza.traccia.aggiornatoIl = adesso;
+}
+
+void RepositorioOccorrenzeSqlite::aggiornaStato(Id id, StatoOccorrenza stato, std::optional<Id> movimentoId)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE occorrenza_ricorrente SET stato = ?, movimento_id = ?, aggiornato_il = ? WHERE id = ?"));
+    q.addBindValue(testo(testo(stato)));
+    q.addBindValue(valore(movimentoId));
+    q.addBindValue(testo(m_orologio.istanteUtc()));
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Occorrenza non trovata: " + std::to_string(id));
 }
 
 // ============================================================================

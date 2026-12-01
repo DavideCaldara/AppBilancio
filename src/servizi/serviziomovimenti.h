@@ -81,8 +81,10 @@ public:
     // Descrizioni già usate che contengono testo, per l'autocompletamento.
     std::vector<DescrizioneUsata> suggerimenti(std::string_view testo, int limite = 6);
 
-private:
+    // Vincoli del dominio e coerenza con conti e categorie, senza salvare.
     std::vector<std::string> verifica(const Movimento &movimento);
+
+private:
 
     Archivio &m_archivio;
     const Orologio &m_orologio;

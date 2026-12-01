@@ -77,4 +77,36 @@ private:
     const Orologio &m_orologio;
 };
 
+class RepositorioRegoleSqlite final : public RepositorioRegole
+{
+public:
+    RepositorioRegoleSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<RegolaRicorrente> tutte() override;
+    std::optional<RegolaRicorrente> perId(Id id) override;
+    void inserisci(RegolaRicorrente &regola) override;
+    void aggiorna(RegolaRicorrente &regola) override;
+    void elimina(Id id) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
+class RepositorioOccorrenzeSqlite final : public RepositorioOccorrenze
+{
+public:
+    RepositorioOccorrenzeSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    bool esiste(Id regolaId, Data scadenza) override;
+    std::optional<OccorrenzaRicorrente> perId(Id id) override;
+    std::vector<OccorrenzaRicorrente> inAttesa() override;
+    void inserisci(OccorrenzaRicorrente &occorrenza) override;
+    void aggiornaStato(Id id, StatoOccorrenza stato, std::optional<Id> movimentoId) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
 } // namespace bilancio

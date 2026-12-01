@@ -61,6 +61,8 @@ bilancio_imposta_avvisi(bilancio_dati)
 add_library(bilancio_servizi STATIC
     src/servizi/serviziocategorie.cpp
     src/servizi/serviziocategorie.h
+    src/servizi/serviziodatiesempio.cpp
+    src/servizi/serviziodatiesempio.h
     src/servizi/serviziomovimenti.cpp
     src/servizi/serviziomovimenti.h
     src/servizi/servizioprovacalcoli.cpp

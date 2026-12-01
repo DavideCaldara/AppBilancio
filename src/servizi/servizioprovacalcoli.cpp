@@ -52,7 +52,7 @@ Denaro importo(std::string_view testo)
 class Prova
 {
 public:
-    explicit Prova(Archivio &archivio) : m_archivio(archivio), m_movimenti(archivio) {}
+    Prova(Archivio &archivio, const Orologio &orologio) : m_archivio(archivio), m_movimenti(archivio, orologio) {}
 
     Id categoria(std::string_view nome)
     {
@@ -174,7 +174,7 @@ std::string ServizioProvaCalcoli::esegui()
             if (conto.tipo == TipoConto::Investimenti)
                 investimenti = conto.id;
 
-        Prova prova(*archivio);
+        Prova prova(*archivio, orologio);
         const Id cc = corrente.id;
         using enum TipoMovimento;
 

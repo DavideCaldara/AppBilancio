@@ -8,6 +8,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace bilancio {
@@ -51,11 +52,28 @@ public:
     virtual void aggiorna(Categoria &categoria) = 0;
 };
 
+// Descrizione già usata nei movimenti, per l'autocompletamento.
+struct DescrizioneUsata
+{
+    std::string descrizione;           // come scritta nell'ultimo movimento
+    TipoMovimento tipo = TipoMovimento::Uscita;
+    std::optional<Id> categoriaId;     // dell'ultimo movimento con questa descrizione
+    Denaro ultimoImporto;              // importo abituale: quello dell'ultimo movimento
+    int utilizzi = 0;
+};
+
+struct UtilizzoCategoria
+{
+    Id categoriaId = 0;
+    int utilizzi = 0;
+};
+
 class RepositorioMovimenti
 {
 public:
     virtual ~RepositorioMovimenti() = default;
 
+    virtual int conteggio() = 0;
     virtual std::optional<Movimento> perId(Id id) = 0;
     // Movimenti con data compresa tra da e a (inclusi), ordinati per data
     // decrescente e poi per id decrescente (sezione 6).
@@ -68,6 +86,14 @@ public:
     virtual void aggiorna(Movimento &movimento) = 0;
     // Cancellazione logica: valorizza eliminatoIl.
     virtual void elimina(Id id) = 0;
+    // Annulla una cancellazione logica.
+    virtual void ripristina(Id id) = 0;
+
+    // Descrizioni che contengono testo (senza distinzione tra maiuscole e
+    // minuscole), prima quelle che iniziano con testo, poi le più usate.
+    virtual std::vector<DescrizioneUsata> descrizioniUsate(std::string_view testo, int limite) = 0;
+    // Quante volte è stata usata ogni categoria dai movimenti con data >= da.
+    virtual std::vector<UtilizzoCategoria> utilizzoCategorie(Data da) = 0;
 };
 
 struct InformazioniArchivio

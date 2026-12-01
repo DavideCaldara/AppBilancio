@@ -14,6 +14,7 @@ struct VoceCategoria
     std::string nomeGruppo;
     std::string colore;      // della categoria se impostato, altrimenti del gruppo
     bool gruppoArchiviato = false;
+    int utilizzi = 0;        // solo per perUso()
 };
 
 class ServizioCategorie
@@ -23,6 +24,10 @@ public:
 
     // Le categorie (non i gruppi), nell'ordine dei gruppi.
     std::vector<VoceCategoria> elenco(bool includiArchiviate);
+
+    // Categorie attive della natura indicata, dalle più usate dai movimenti con
+    // data >= da; a parità di utilizzi nell'ordine dei gruppi.
+    std::vector<VoceCategoria> perUso(Natura natura, Data da);
 
 private:
     Archivio &m_archivio;

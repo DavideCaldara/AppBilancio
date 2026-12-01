@@ -1,5 +1,6 @@
 #include "servizi/serviziocategorie.h"
 
+#include <algorithm>
 #include <map>
 
 namespace bilancio {
@@ -27,6 +28,26 @@ std::vector<VoceCategoria> ServizioCategorie::elenco(bool includiArchiviate)
         voce.gruppoArchiviato = gruppo->second->archiviata;
         voci.push_back(std::move(voce));
     }
+    return voci;
+}
+
+std::vector<VoceCategoria> ServizioCategorie::perUso(Natura natura, Data da)
+{
+    std::map<Id, int> utilizzi;
+    for (const UtilizzoCategoria &utilizzo : m_archivio.movimenti().utilizzoCategorie(da))
+        utilizzi[utilizzo.categoriaId] = utilizzo.utilizzi;
+
+    std::vector<VoceCategoria> voci;
+    for (VoceCategoria &voce : elenco(false)) {
+        if (voce.categoria.natura != natura)
+            continue;
+        const auto trovato = utilizzi.find(voce.categoria.id);
+        voce.utilizzi = trovato != utilizzi.end() ? trovato->second : 0;
+        voci.push_back(std::move(voce));
+    }
+    std::stable_sort(voci.begin(), voci.end(), [](const VoceCategoria &a, const VoceCategoria &b) {
+        return a.utilizzi > b.utilizzi;
+    });
     return voci;
 }
 

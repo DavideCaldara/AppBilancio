@@ -1,6 +1,7 @@
 #include "dati/archiviosqlite.h"
 #include "dati/orologiosistema.h"
 #include "servizi/serviziocategorie.h"
+#include "servizi/serviziodatiesempio.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziostato.h"
 #include "viewmodel/statoviewmodel.h"
@@ -56,6 +57,22 @@ int main(int argc, char *argv[])
     ServizioProvaCalcoli servizioProva([](const Orologio &orologioProva) -> std::unique_ptr<Archivio> {
         return ArchivioSqlite::apri(ArchivioSqlite::inMemoria, orologioProva);
     });
+
+    // «bilancio --dati-esempio»: riempie il database dell'app (se vuoto) con
+    // movimenti inventati ed esce (per lo sviluppo).
+    if (QCoreApplication::arguments().contains(QStringLiteral("--dati-esempio"))) {
+        if (!archivio) {
+            std::fputs("Database non disponibile.\n", stderr);
+            return 1;
+        }
+        ServizioDatiEsempio datiEsempio(*archivio, orologio);
+        const ServizioDatiEsempio::Esito esito = datiEsempio.genera();
+        const std::string messaggio = esito.errore.empty()
+            ? "Creati " + std::to_string(esito.movimenti) + " movimenti di esempio in " + percorsoDatabase.toStdString() + "\n"
+            : esito.errore + "\n";
+        std::fwrite(messaggio.data(), 1, messaggio.size(), esito.errore.empty() ? stdout : stderr);
+        return esito.errore.empty() ? 0 : 1;
+    }
 
     // «bilancio --prova-calcoli»: stampa il resoconto della prova ed esce (per lo sviluppo).
     if (QCoreApplication::arguments().contains(QStringLiteral("--prova-calcoli"))) {

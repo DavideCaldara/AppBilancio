@@ -367,4 +367,73 @@ void RepositorioMovimentiSqlite::elimina(Id id)
         throw ErroreDati("Movimento da eliminare non trovato: " + std::to_string(id));
 }
 
+void RepositorioMovimentiSqlite::ripristina(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE movimento SET eliminato_il = NULL, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NOT NULL"));
+    q.addBindValue(testo(m_orologio.istanteUtc()));
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Movimento da ripristinare non trovato: " + std::to_string(id));
+}
+
+int RepositorioMovimentiSqlite::conteggio()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT COUNT(*) FROM movimento WHERE eliminato_il IS NULL"));
+    esegui(q);
+    return q.next() ? q.value(0).toInt() : 0;
+}
+
+std::vector<DescrizioneUsata> RepositorioMovimentiSqlite::descrizioniUsate(std::string_view testoCercato, int limite)
+{
+    // Caratteri speciali di LIKE resi letterali.
+    QString cercato = testo(testoCercato).trimmed();
+    cercato.replace(u'\\', QStringLiteral("\\\\")).replace(u'%', QStringLiteral("\\%")).replace(u'_', QStringLiteral("\\_"));
+
+    // Per ogni descrizione (senza distinguere maiuscole e minuscole) si prende
+    // l'ultimo movimento: da lì vengono categoria e importo abituale.
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "WITH usate AS ("
+        "  SELECT lower(descrizione) AS chiave, COUNT(*) AS utilizzi,"
+        "         MAX(data || printf('%010d', id)) AS ultimo"
+        "  FROM movimento"
+        "  WHERE eliminato_il IS NULL AND descrizione <> '' AND descrizione LIKE ? ESCAPE '\\'"
+        "  GROUP BY lower(descrizione))"
+        " SELECT m.descrizione, m.tipo, m.categoria_id, m.importo_centesimi, u.utilizzi"
+        " FROM usate u JOIN movimento m ON m.data || printf('%010d', m.id) = u.ultimo"
+        " ORDER BY (u.chiave LIKE ? ESCAPE '\\') DESC, u.utilizzi DESC, u.ultimo DESC"
+        " LIMIT ?"));
+    q.addBindValue(QStringLiteral("%") + cercato + QStringLiteral("%"));
+    q.addBindValue(cercato + QStringLiteral("%"));
+    q.addBindValue(limite);
+    esegui(q);
+
+    std::vector<DescrizioneUsata> risultato;
+    while (q.next()) {
+        DescrizioneUsata voce;
+        voce.descrizione = stringa(q.value(0));
+        voce.tipo = tipoMovimentoDaTesto(stringa(q.value(1))).value_or(TipoMovimento::Uscita);
+        voce.categoriaId = idOpzionale(q.value(2));
+        voce.ultimoImporto = Denaro::daCentesimi(q.value(3).toLongLong());
+        voce.utilizzi = q.value(4).toInt();
+        risultato.push_back(std::move(voce));
+    }
+    return risultato;
+}
+
+std::vector<UtilizzoCategoria> RepositorioMovimentiSqlite::utilizzoCategorie(Data da)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT categoria_id, COUNT(*) FROM movimento"
+        " WHERE eliminato_il IS NULL AND categoria_id IS NOT NULL AND data >= ?"
+        " GROUP BY categoria_id"));
+    q.addBindValue(testo(da.iso()));
+    esegui(q);
+    std::vector<UtilizzoCategoria> risultato;
+    while (q.next())
+        risultato.push_back({q.value(0).toLongLong(), q.value(1).toInt()});
+    return risultato;
+}
+
 } // namespace bilancio

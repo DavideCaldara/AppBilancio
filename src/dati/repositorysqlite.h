@@ -46,6 +46,7 @@ class RepositorioMovimentiSqlite final : public RepositorioMovimenti
 public:
     RepositorioMovimentiSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
 
+    int conteggio() override;
     std::optional<Movimento> perId(Id id) override;
     std::vector<Movimento> nelPeriodo(Data da, Data a) override;
     std::vector<Movimento> finoA(Data a) override;
@@ -53,6 +54,9 @@ public:
     void inserisci(Movimento &movimento) override;
     void aggiorna(Movimento &movimento) override;
     void elimina(Id id) override;
+    void ripristina(Id id) override;
+    std::vector<DescrizioneUsata> descrizioniUsate(std::string_view testo, int limite) override;
+    std::vector<UtilizzoCategoria> utilizzoCategorie(Data da) override;
 
 private:
     QSqlDatabase m_db;

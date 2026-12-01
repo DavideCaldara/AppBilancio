@@ -20,7 +20,28 @@ Prima di scrivere codice segui la sezione 3 della specifica («Primo avvio: anal
 
 ## Ambiente di sviluppo
 
-> Da compilare dopo l'analisi iniziale: versioni di Qt, CMake, compilatore, JDK, SDK e NDK Android, percorsi, comandi per configurare e compilare.
+Analisi del 1/12/2026. Si riusa ciò che era già installato; scaricato solo il minimo per Android.
+
+| Strumento | Versione | Percorso |
+| --- | --- | --- |
+| Git | 2.55.0 | `C:\Program Files\Git\cmd\git.exe` |
+| Visual Studio 2022 Enterprise | 17.14, toolset MSVC **v143 14.44.35207** (cl 19.44) | `C:\Program Files\Microsoft Visual Studio\2022\Enterprise` |
+| Qt | **6.12.0**, kit `msvc2022_64` e `android_arm64_v8a` | `C:\Qt\6.12.0\…` (gestito da `C:\Qt\MaintenanceTool.exe`) |
+| Qt Creator | 19.0.0 | `C:\Qt\Tools\QtCreator` |
+| CMake | **3.30.5** (quello di Qt, usato anche da Qt Creator; Qt 6.12 richiede ≥ 3.25) | `C:\Qt\Tools\CMake_64\bin` |
+| Ninja | 1.12.1 (fornito con VS 2022) | `…\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
+| JDK | **21** (Microsoft Build of OpenJDK 21.0.13), `JAVA_HOME` utente | `%LOCALAPPDATA%\Programs\jdk-21` |
+| Android SDK | cmdline-tools latest, platform-tools (adb), `platforms;android-36`, `build-tools;36.0.0`, USB driver | `%LOCALAPPDATA%\Android\Sdk` |
+| Android NDK | **r27c (27.2.12479018)**, quello con cui è compilata Qt 6.12 | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
+| Gradle / AGP | 9.5.1 / 9.2.1, scaricati in automatico dal wrapper | `%USERPROFILE%\.gradle` |
+
+Scelte e scostamenti dalla specifica:
+- VS 2022 (non 2026): il toolset v143 è quello del kit `msvc2022_64`; con Ninja non serve CMake 4.2.
+- Android: API minima 28 (Android 9), target 36 (Android 16), solo `arm64-v8a` (fonte: documentazione Qt 6.12 «Qt for Android», `C:\Qt\Docs\Qt-6.12.0\qtdoc\android.html`).
+- I percorsi assoluti sono in `CMakePresets.json`; se cambiano, aggiornare lì.
+- Nel MaintenanceTool va installato anche il componente **Qt TaskTree** di 6.12.0: senza, la configurazione CMake avvisa `Qt6QmlAssetDownloaderPrivate … Qt6TaskTree could not be found`.
+- Avviso noto, solo nel preset `android`: `Qt6Quick3DSpatialAudio … dependency Qt6Quick3D could not be found`. Qt Multimedia è installato per Android ma Qt Quick 3D solo per msvc; il progetto non usa nessuno dei due. Si elimina installando Qt Quick 3D per Android (o togliendo Qt Multimedia) con il MaintenanceTool.
+- Componenti Qt installati in più (non usati dal progetto): kit `mingw_64`, `android_armv7`, `android_x86`, `android_x86_64`.
 
 ## Decisione: niente test automatici
 
@@ -86,15 +107,22 @@ QML → ViewModel → Servizi applicativi → Dominio → Repository (interfacce
 
 ## Comandi
 
-> Da compilare alla fine di M0, con i preset definiti in `CMakePresets.json`.
+Preset definiti in `CMakePresets.json`: `desktop` (Debug), `desktop-release`, `android` (arm64-v8a, Debug); build preset `android-apk` per produrre l'APK.
 
-```
-# configurazione desktop
+```powershell
+# desktop: attiva prima l'ambiente MSVC x64 + Qt nella sessione PowerShell
+. .\strumenti\ambiente-msvc.ps1
 cmake --preset desktop
-
-# build
 cmake --build --preset desktop
+.\build\desktop\bilancio.exe
+
+# android (non serve l'ambiente MSVC)
+cmake --preset android
+cmake --build --preset android-apk
+# APK: build\android\android-build\build\outputs\apk\debug\
 ```
+
+Sul telefono si prova da Qt Creator (kit Android Qt 6.12.0 arm64-v8a, pulsante Esegui).
 
 ## Prima di dichiarare un task finito
 

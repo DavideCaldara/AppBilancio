@@ -1,0 +1,53 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(Bilancio
+    VERSION 0.1.0
+    DESCRIPTION "App personale per il bilancio"
+    LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2)
+
+qt_standard_project_setup(REQUIRES 6.12)
+
+qt_add_executable(bilancio
+    src/main.cpp
+)
+
+qt_add_qml_module(bilancio
+    URI Bilancio
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+)
+
+set_target_properties(bilancio PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    QT_ANDROID_APP_NAME "Bilancio"
+    QT_ANDROID_PACKAGE_NAME "it.personale.bilancio"
+    QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
+    QT_ANDROID_VERSION_CODE 1
+    QT_ANDROID_MIN_SDK_VERSION 28
+    QT_ANDROID_TARGET_SDK_VERSION 36
+)
+
+if(MSVC)
+    target_compile_options(bilancio PRIVATE /W4 /permissive- /utf-8)
+else()
+    target_compile_options(bilancio PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+target_link_libraries(bilancio PRIVATE
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+
+include(GNUInstallDirs)
+install(TARGETS bilancio
+    BUNDLE DESTINATION .
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)

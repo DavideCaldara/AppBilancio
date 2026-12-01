@@ -36,11 +36,11 @@ Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo
 | Ambito | Scelta |
 | --- | --- |
 | Linguaggio | C++17 o C++20 |
-| Framework | Qt 6 (versione da fissare in M0, preferibilmente LTS) con Qt Quick / QML e Qt Quick Controls 2 |
-| Build | CMake con `CMakePresets.json`: preset desktop (Ninja e MSVC) e preset Android |
-| IDE | Qt Creator (kit MSVC desktop e kit Android); Visual Studio 2026 facoltativo per il debug |
-| Compilatore | MSVC con il kit Qt `msvc2022_64`; installare anche il toolset MSVC v143. Con il generatore di Visual Studio 2026 serve CMake 4.2 o successivo |
-| Android | SDK, NDK e JDK installati dalle impostazioni di Qt Creator nelle versioni richieste da Qt; telefono fisico con debug USB |
+| Framework | **Qt 6.12.0** (fissata in M0) con Qt Quick / QML e Qt Quick Controls 2 |
+| Build | CMake **3.30.5** (fornito con Qt) con `CMakePresets.json`: preset desktop (Ninja e MSVC) e preset Android |
+| IDE | Qt Creator 19 (kit MSVC desktop e kit Android); Visual Studio 2022 facoltativo per il debug |
+| Compilatore | MSVC di **Visual Studio 2022**, toolset **v143**, con il kit Qt `msvc2022_64` |
+| Android | **JDK 21**, **NDK r27c (27.2.12479018)**, SDK con `platforms;android-36` e `build-tools;36.0.0`; API minima 28, target 36, ABI `arm64-v8a` (da «Qt for Android» di Qt 6.12); telefono fisico con debug USB |
 | Database | SQLite tramite QtSql, migrazioni con `PRAGMA user_version` |
 | Grafici | Componenti custom in QML (Canvas o Shape) per torta e barre |
 | Localizzazione | Interfaccia in italiano tramite `tr()`, formati `it_IT`, valuta EUR |
@@ -90,6 +90,7 @@ bilancio/
     viewmodel/       # modelli esposti a QML
     importazione/    # importer del foglio (riga di comando, solo PC)
   qml/               # schermate e componenti
+  strumenti/         # script di sviluppo (ambiente MSVC per la riga di comando)
   dati_foglio/       # export del foglio, fuori dal controllo di versione
 ```
 
@@ -386,7 +387,7 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8. Dopo: sync con il PC
 2. **Polizze:** non è chiaro se ricevano ancora versamenti dal conto corrente. Default: strumenti esterni con versato iniziale e sole valutazioni; i premi si modellano come trasferimenti senza conto di destinazione se servono.
 3. **Rimborsi e rata auto:** default, rimborsi collegabili alla spesa originale e flag di esclusione dalle statistiche; da decidere se la rata rimborsata conti come spesa effettiva.
 4. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
-5. **Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.
+5. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata in M0: Qt 6.12.0, VS 2022 v143, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36 (sezione 3).
 6. **Nome del progetto** e convenzioni del repository.
 7. **Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.
 

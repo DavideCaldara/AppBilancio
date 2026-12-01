@@ -1,0 +1,27 @@
+# Dati reali del foglio: mai sotto controllo di versione
+dati_foglio/
+
+# Database e segreti
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.jks
+*.keystore
+
+# Build
+build*/
+out/
+
+# File utente degli IDE
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+CMakeUserPresets.json
+.vs/
+.vscode/
+.idea/
+.qtcreator/
+
+# Gradle e Android locali
+.gradle/
+local.properties

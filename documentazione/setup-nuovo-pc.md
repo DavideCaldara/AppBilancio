@@ -1,0 +1,437 @@
+# Preparare un nuovo PC di sviluppo
+
+Guida passo passo per ricreare da zero, su un altro PC Windows (10 o 11, x64), l'ambiente di sviluppo dell'app Bilancio e riprendere il lavoro con Claude Code da dove si era fermato.
+
+Le versioni e i percorsi indicati qui sono quelli di `CLAUDE.md` (sezione «Ambiente di sviluppo»), di `CMakePresets.json` e di `strumenti/ambiente-msvc.ps1`. Se questa guida e quei file non coincidono, valgono i file.
+
+## Indice
+
+1. [Prerequisiti e ordine di installazione](#1-prerequisiti-e-ordine-di-installazione)
+2. [Percorsi assoluti da adattare](#2-percorsi-assoluti-da-adattare)
+3. [Verifica che tutto funzioni](#3-verifica-che-tutto-funzioni)
+4. [Riprendere il lavoro con Claude Code](#4-riprendere-il-lavoro-con-claude-code)
+5. [Note sui dati](#5-note-sui-dati)
+6. [Proposta: preset indipendenti dalla macchina](#6-proposta-preset-indipendenti-dalla-macchina-non-implementata)
+
+## Riepilogo delle versioni
+
+| Strumento | Versione | Percorso previsto |
+| --- | --- | --- |
+| Git | 2.55 o successiva | `C:\Program Files\Git` |
+| Visual Studio 2022 (Community, Professional o Enterprise) | 17.14, toolset MSVC **v143 14.44** | `C:\Program Files\Microsoft Visual Studio\2022\<Edizione>` |
+| Ninja | 1.12.1, fornito con gli strumenti CMake di Visual Studio | `…\2022\<Edizione>\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
+| Qt | **6.12.0**, kit `msvc2022_64` e `android_arm64_v8a` | `C:\Qt\6.12.0\…` |
+| Qt Creator | 19.0 | `C:\Qt\Tools\QtCreator` |
+| CMake | **3.30.5**, quello fornito da Qt | `C:\Qt\Tools\CMake_64\bin` |
+| JDK | **21** (Microsoft Build of OpenJDK) | `%LOCALAPPDATA%\Programs\jdk-21` |
+| Android SDK | cmdline-tools latest, platform-tools, `platforms;android-36`, `build-tools;36.0.0`, USB driver | `%LOCALAPPDATA%\Android\Sdk` |
+| Android NDK | **r27c (27.2.12479018)** | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
+| Gradle / AGP | 9.5.1 / 9.2.1, scaricati in automatico al primo build Android | `%USERPROFILE%\.gradle` |
+
+Se si installa tutto nei percorsi della colonna di destra **e** Visual Studio è l'edizione Enterprise, non serve cambiare nessun file. Con un'altra edizione (per esempio Community) vanno cambiate tre righe: vedi la [sezione 2](#2-percorsi-assoluti-da-adattare).
+
+---
+
+## 1. Prerequisiti e ordine di installazione
+
+L'ordine conta: Visual Studio prima di Qt (Qt usa il suo compilatore), il JDK prima dell'SDK Android (`sdkmanager` è un programma Java), e Qt Creator si configura per ultimo.
+
+### 1.1 Git e clonazione del repository
+
+1. Scarica Git per Windows da <https://git-scm.com/download/win> (installer a 64 bit) e installalo con le opzioni predefinite in `C:\Program Files\Git`.
+2. Configura nome ed email (gli stessi del vecchio PC):
+
+   ```powershell
+   git config --global user.name "Davide Caldara"
+   ```
+
+   ```powershell
+   git config --global user.email "<la tua email>"
+   ```
+
+3. Scegli la cartella di lavoro (sul vecchio PC era `C:\Users\<utente>\Documents\AppBilancio`) e clona il repository privato, ramo `main`. Al primo accesso Git apre il browser per l'autenticazione a GitHub (Git Credential Manager):
+
+   ```powershell
+   git clone --branch main https://github.com/DavideCaldara/AppBilancio.git "$env:USERPROFILE\Documents\AppBilancio"
+   ```
+
+Su GitHub c'è solo `main`, che contiene già M0, M1 e M4. I rami `sviluppo/m0`, `sviluppo/m1` e `sviluppo/m4` erano locali al vecchio PC e sono già confluiti in `main`: non servono.
+
+### 1.2 Visual Studio 2022
+
+Va bene qualsiasi edizione; la Community è gratuita per uso personale.
+
+1. Scarica il Visual Studio Installer da <https://visualstudio.microsoft.com/it/vs/> (Visual Studio **2022**, non 2026: il kit Qt `msvc2022_64` è compilato con il toolset v143).
+2. Nel carico di lavoro **«Sviluppo di applicazioni desktop con C++»** verifica che siano selezionati:
+   - **MSVC v143 – Strumenti di compilazione C++ VS 2022 x64/x86 (più recente)**;
+   - **Strumenti CMake C++ per Windows** (includono Ninja 1.12.1);
+   - **Windows 11 SDK** (o Windows 10 SDK), già incluso di default.
+3. Percorso di installazione predefinito: `C:\Program Files\Microsoft Visual Studio\2022\<Edizione>`. Annota l'edizione: serve alla [sezione 2](#2-percorsi-assoluti-da-adattare).
+4. Serve un account amministratore per l'installazione.
+
+Dopo l'installazione verifica la versione del toolset: la cartella `C:\Program Files\Microsoft Visual Studio\2022\<Edizione>\VC\Tools\MSVC\` deve contenere una sottocartella `14.44.xxxxx` (sul vecchio PC `14.44.35207`). Visual Studio 2022 17.14 installa la 14.44; se trovi un numero diverso, vedi la [sezione 2.2](#22-strumentiambiente-msvcps1).
+
+### 1.3 Qt 6.12.0 e Qt Creator
+
+1. Scarica il **Qt Online Installer** per Windows da <https://www.qt.io/download-qt-installer> e accedi con l'account Qt (open source).
+2. Installa in **`C:\Qt`** (il percorso che usano i preset).
+3. Scegli l'installazione personalizzata e seleziona, sotto **Qt → Qt 6.12.0**:
+   - **MSVC 2022 64-bit** (`msvc2022_64`);
+   - **Android ARM64-v8a** (`android_arm64_v8a`);
+   - in **Additional Libraries**: **Qt TaskTree**. Senza, la configurazione CMake avvisa `Qt6QmlAssetDownloaderPrivate … Qt6TaskTree could not be found`;
+   - facoltativo: **Qt Quick 3D** anche per Android. Elimina l'avviso, innocuo, `Qt6Quick3DSpatialAudio … dependency Qt6Quick3D could not be found` del preset `android`. Il progetto non usa Qt Quick 3D;
+   - facoltativo ma consigliato: **Qt Documentation** (contiene «Qt for Android», `C:\Qt\Docs\Qt-6.12.0\qtdoc\android.html`, fonte delle scelte su API e NDK).
+4. Sotto **Developer and Designer Tools** seleziona:
+   - **Qt Creator 19**;
+   - **CMake 3.30.5** (finisce in `C:\Qt\Tools\CMake_64`; Qt 6.12 richiede almeno 3.25).
+   Ninja di Qt non serve: si usa quello di Visual Studio.
+5. Componenti che sul vecchio PC c'erano ma **non servono**: `mingw_64`, `android_armv7`, `android_x86`, `android_x86_64`.
+
+In seguito il **MaintenanceTool** (`C:\Qt\MaintenanceTool.exe`) aggiunge o toglie componenti.
+
+### 1.4 JDK 21
+
+Si usa lo zip della Microsoft Build of OpenJDK, senza installer.
+
+1. Scarica <https://aka.ms/download-jdk/microsoft-jdk-21-windows-x64.zip> e, nella stessa pagina dei download, il checksum <https://aka.ms/download-jdk/microsoft-jdk-21-windows-x64.zip.sha256sum.txt>.
+2. Verifica il checksum: il valore stampato deve coincidere con quello del file `.sha256sum.txt`.
+
+   ```powershell
+   (Get-FileHash "$env:USERPROFILE\Downloads\microsoft-jdk-21-windows-x64.zip" -Algorithm SHA256).Hash
+   ```
+
+3. Estrai lo zip. Contiene una cartella `jdk-21.0.x+y`: rinominala e spostala in modo che il percorso finale sia **`%LOCALAPPDATA%\Programs\jdk-21`** (deve contenere direttamente `bin\java.exe`).
+4. Imposta `JAVA_HOME` a livello utente (non servono privilegi di amministratore) e apri un nuovo terminale:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('JAVA_HOME', "$env:LOCALAPPDATA\Programs\jdk-21", 'User')
+   ```
+
+5. Verifica in un nuovo terminale (atteso `openjdk 21.0.x … Microsoft`):
+
+   ```powershell
+   & "$env:JAVA_HOME\bin\java.exe" -version
+   ```
+
+### 1.5 Android SDK e NDK
+
+Tutto va in **`%LOCALAPPDATA%\Android\Sdk`**. Non serve Android Studio.
+
+1. Scarica i command-line tools: <https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip>. Lo SHA-256 atteso è:
+
+   ```text
+   4d6931209eebb1bfb7c7e8b240a6a3cb3ab24479ea294f3539429574b1eec862
+   ```
+
+   ```powershell
+   (Get-FileHash "$env:USERPROFILE\Downloads\commandlinetools-win-11076708_latest.zip" -Algorithm SHA256).Hash
+   ```
+
+2. Lo zip contiene una cartella `cmdline-tools` con dentro `bin`, `lib`, ecc. Va estratto in modo che il percorso finale sia **`%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat`** (cioè il contenuto di `cmdline-tools` dello zip va dentro una cartella chiamata `latest`):
+
+   ```powershell
+   $sdk = "$env:LOCALAPPDATA\Android\Sdk"
+   Expand-Archive "$env:USERPROFILE\Downloads\commandlinetools-win-11076708_latest.zip" "$sdk\tmp-cmdline"
+   New-Item -ItemType Directory -Force "$sdk\cmdline-tools" | Out-Null
+   Move-Item "$sdk\tmp-cmdline\cmdline-tools" "$sdk\cmdline-tools\latest"
+   Remove-Item "$sdk\tmp-cmdline"
+   ```
+
+3. Accetta le licenze. **Va fatto a mano**: `sdkmanager` mostra il testo di ogni licenza e chiede `y`:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="$env:LOCALAPPDATA\Android\Sdk" --licenses
+   ```
+
+4. Installa i pacchetti (circa 2–3 GB, l'NDK è la parte più grossa):
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="$env:LOCALAPPDATA\Android\Sdk" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "extras;google;usb_driver"
+   ```
+
+5. Verifica:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="$env:LOCALAPPDATA\Android\Sdk" --list_installed
+   ```
+
+   Devono comparire i cinque pacchetti del punto 4 e `ndk\27.2.12479018` deve esistere.
+
+6. Driver USB per il telefono: il pacchetto `extras;google;usb_driver` finisce in `%LOCALAPPDATA%\Android\Sdk\extras\google\usb_driver`. Per molti telefoni Windows installa da solo il driver giusto; se `adb devices` non vede il telefono, da Gestione dispositivi → aggiorna driver → «Cerca il driver nel computer» indica quella cartella (serve un account amministratore).
+
+`sdkmanager` non richiede che `ANDROID_HOME` o `ANDROID_SDK_ROOT` siano impostate: i preset CMake passano i percorsi esplicitamente.
+
+### 1.6 Qt Creator: impostazioni Android
+
+1. Avvia Qt Creator (`C:\Qt\Tools\QtCreator\bin\qtcreator.exe`).
+2. **Modifica → Preferenze → Dispositivi → Android** (nelle versioni recenti la stessa pagina può trovarsi in **Preferenze → SDK → Android**):
+   - **JDK location**: `C:\Users\<utente>\AppData\Local\Programs\jdk-21`;
+   - **Android SDK location**: `C:\Users\<utente>\AppData\Local\Android\Sdk`;
+   - nell'elenco degli NDK deve comparire `27.2.12479018`; se non è predefinito, selezionalo e premi «Make Default».
+   Tutte le spunte di verifica devono diventare verdi. Se Qt Creator propone di scaricare altri pacchetti dell'SDK, non serve: ci sono già quelli del punto 1.5.
+3. **Preferenze → Kit**: devono esistere, rilevati in automatico, i kit **Desktop Qt 6.12.0 MSVC2022 64bit** e **Android Qt 6.12.0 Clang arm64-v8a**.
+4. Apri il progetto con **File → Apri file o progetto → `CMakeLists.txt`**. Qt Creator riconosce i preset di `CMakePresets.json` (`desktop`, `desktop-release`, `android`) e li propone come configurazioni.
+
+### 1.7 Claude Code
+
+Installa Claude Code (app desktop o CLI, vedi <https://claude.com/claude-code>) e accedi con lo stesso account del vecchio PC: così si ritrova la pagina del piano (Artifact) descritta nella [sezione 4](#4-riprendere-il-lavoro-con-claude-code). Apri come cartella di lavoro quella del repository clonato.
+
+---
+
+## 2. Percorsi assoluti da adattare
+
+Due file del repository contengono percorsi assoluti. Con Visual Studio **Enterprise** in `C:\Program Files\Microsoft Visual Studio\2022\Enterprise` e Qt in `C:\Qt` non c'è nulla da cambiare. Altrimenti, cambia **solo** le righe elencate qui sotto. Una modifica a questi file è legata alla macchina: falla in un commit separato e chiaro, oppure tienila locale (vedi anche la [sezione 6](#6-proposta-preset-indipendenti-dalla-macchina-non-implementata)).
+
+I percorsi che usano `%LOCALAPPDATA%` (JDK, SDK, NDK) si adattano da soli all'utente Windows e non vanno toccati, se si sono rispettate le cartelle della sezione 1.
+
+### 2.1 `CMakePresets.json`
+
+| Preset | Chiave | Valore attuale | Quando cambiarlo |
+| --- | --- | --- | --- |
+| `base` (ereditato da tutti) | `CMAKE_MAKE_PROGRAM` | `C:/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe` | edizione di Visual Studio diversa da Enterprise, o VS installato altrove |
+| `desktop` | `CMAKE_PREFIX_PATH` | `C:/Qt/6.12.0/msvc2022_64` | Qt non in `C:\Qt` |
+| `android` | `toolchainFile` | `C:/Qt/6.12.0/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake` | Qt non in `C:\Qt` |
+| `android` | `QT_HOST_PATH` | `C:/Qt/6.12.0/msvc2022_64` | Qt non in `C:\Qt` |
+| `android` | `JAVA_HOME`, `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` | `$env{LOCALAPPDATA}/…` | solo se JDK, SDK o NDK sono in altre cartelle |
+
+Esempio con Visual Studio **Community**: nella riga di `CMAKE_MAKE_PROGRAM` sostituisci `Enterprise` con `Community`:
+
+```json
+"CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
+```
+
+In JSON i percorsi usano la barra `/`.
+
+### 2.2 `strumenti/ambiente-msvc.ps1`
+
+| Riga | Contenuto attuale | Quando cambiarla |
+| --- | --- | --- |
+| `$vs = …` | `'C:\Program Files\Microsoft Visual Studio\2022\Enterprise'` | edizione o percorso di VS diversi (es. `…\2022\Community`) |
+| `$qt = …` | `'C:\Qt\6.12.0\msvc2022_64'` | Qt non in `C:\Qt` |
+| `Enter-VsDevShell … -vcvars_ver=14.44` | toolset MSVC 14.44 | se in `VC\Tools\MSVC\` non c'è una cartella `14.44.*`: metti la versione `14.4x` presente (deve restare un toolset v143, cioè 14.3x o 14.4x) |
+| `$env:PATH = "C:\Qt\Tools\CMake_64\bin;…"` | CMake di Qt | Qt non in `C:\Qt` |
+
+Esempio con Visual Studio Community:
+
+```powershell
+$vs = 'C:\Program Files\Microsoft Visual Studio\2022\Community'
+```
+
+La riga che aggiunge `${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer` al PATH (per `vswhere.exe`) è uguale per tutte le edizioni.
+
+### 2.3 Altri file
+
+- `CMakeLists.txt` non contiene percorsi assoluti.
+- `CLAUDE.md`, sezione «Ambiente di sviluppo»: aggiorna la tabella con versioni e percorsi del nuovo PC, così Claude Code lavora con i dati giusti.
+
+---
+
+## 3. Verifica che tutto funzioni
+
+Tutti i comandi si danno da PowerShell nella cartella del repository.
+
+### 3.1 Build desktop
+
+1. Attiva l'ambiente MSVC x64 e Qt nella sessione PowerShell (va ripetuto in ogni nuovo terminale; deve stampare in verde «Ambiente MSVC x64 e Qt 6.12.0 attivo.»):
+
+   ```powershell
+   . .\strumenti\ambiente-msvc.ps1
+   ```
+
+   Se PowerShell blocca lo script per i criteri di esecuzione, consentilo solo per la sessione corrente:
+
+   ```powershell
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   ```
+
+2. Controlla che si usino gli strumenti giusti: `cmake --version` deve dire **3.30.5** e `cl` deve rispondere con la versione **19.44**.
+
+   ```powershell
+   cmake --version
+   ```
+
+3. Configura e compila:
+
+   ```powershell
+   cmake --preset desktop
+   ```
+
+   ```powershell
+   cmake --build --preset desktop
+   ```
+
+   La configurazione non deve mostrare l'avviso su `Qt6TaskTree` (se compare, manca il componente Qt TaskTree: vedi 1.3). La compilazione deve finire **senza errori né warning** (il progetto usa `/W4`).
+
+4. Avvia l'app:
+
+   ```powershell
+   .\build\desktop\bilancio.exe
+   ```
+
+   Si apre la finestra con la navigazione laterale e la home (liquidità, riepilogo del mese, movimenti per giorno). Al primo avvio l'app crea il database in `%APPDATA%\Bilancio\bilancio.db` e applica le migrazioni.
+
+### 3.2 Dati di esempio
+
+Riempie il database di sviluppo con sei mesi di movimenti **inventati**, solo se non contiene ancora movimenti:
+
+```powershell
+Start-Process .\build\desktop\bilancio.exe -ArgumentList '--dati-esempio' -Wait -NoNewWindow
+```
+
+Poi riapri `bilancio.exe`: la home e la lista dei movimenti mostrano i dati di esempio. Lo stesso comando è disponibile anche dalla pagina Impostazioni dell'app.
+
+### 3.3 Prova dei calcoli
+
+Esegue i calcoli su un database nuovo **in memoria** con dati inventati fissi (non tocca `bilancio.db`) e scrive un resoconto:
+
+```powershell
+Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
+```
+
+Apri `prova.txt` (non va committato). Nella sezione «4. Riepilogo per mese del conto corrente» i valori attesi della riga **«liquidità a fine mese»** sono:
+
+| Mese | Liquidità a fine mese |
+| --- | --- |
+| gennaio 2026 | **1.814,70 €** |
+| febbraio 2026 | **3.409,71 €** |
+
+Inoltre la riga «Saldo al 2026-02-28 dal database» deve dire «coincide con il saldo progressivo», nella sezione 5 tutti i movimenti non validi devono risultare «rifiutato» e in fondo non deve comparire «ERRORI INATTESI». La stessa prova si lancia anche dalla pagina Impostazioni dell'app («Esegui la prova»).
+
+### 3.4 Build Android
+
+Non serve l'ambiente MSVC: va bene un terminale PowerShell nuovo.
+
+```powershell
+cmake --preset android
+```
+
+```powershell
+cmake --build --preset android-apk
+```
+
+Se `cmake` non è nel PATH di sistema, usa quello di Qt: `& C:\Qt\Tools\CMake_64\bin\cmake.exe --preset android` (idem per il build).
+
+- Il **primo** build Android scarica Gradle 9.5.1 (e il plugin Android 9.2.1) in `%USERPROFILE%\.gradle`: serve la rete e richiede qualche minuto.
+- Avviso atteso e innocuo in configurazione, se non si è installato Qt Quick 3D per Android: `Qt6Quick3DSpatialAudio … dependency Qt6Quick3D could not be found`.
+- L'APK di debug si trova in `build\android\android-build\build\outputs\apk\debug\`.
+
+### 3.5 Prova sul telefono da Qt Creator
+
+1. Sul telefono attiva le **Opzioni sviluppatore** (Impostazioni → Info sul telefono → tocca sette volte «Numero build») e poi il **Debug USB**.
+2. Collega il telefono via USB e autorizza il PC quando il telefono lo chiede. Verifica:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
+   ```
+
+   Il telefono deve comparire con lo stato `device` (non `unauthorized`).
+3. In Qt Creator, con il progetto aperto, seleziona il kit **Android Qt 6.12.0 Clang arm64-v8a** (o il preset `android`) e come dispositivo il telefono.
+4. Premi **Esegui** (triangolo verde). Qt Creator compila, installa l'APK e avvia l'app «Bilancio» sul telefono.
+5. Prove da fare, perché sul vecchio PC **non sono ancora state fatte** per M0, M1 e M4:
+   - l'app parte e crea il database (M0, M1);
+   - dalla pagina Impostazioni si caricano i dati di esempio;
+   - la home mostra liquidità e riepilogo del mese; si aggiunge, modifica ed elimina un movimento; la lista per mese si aggiorna (M4);
+   - inserimento di importi con la virgola e con il punto (`12,50` e `12.50`);
+   - tema chiaro e scuro seguendo il sistema; layout con barra inferiore.
+
+---
+
+## 4. Riprendere il lavoro con Claude Code
+
+La **memoria di Claude Code è locale al PC** (`%USERPROFILE%\.claude\projects\…\memory\`) e non viaggia con il repository. Sul nuovo PC Claude Code legge `CLAUDE.md` e la specifica, ma non sa nulla di quanto segue: va ridetto nel primo messaggio (vedi 4.5) e Claude Code lo può salvare di nuovo nella sua memoria.
+
+### 4.1 Pagina del piano di avanzamento
+
+- L'avanzamento delle tappe è su una pagina Artifact: <https://claude.ai/artifact/VUHTnwApVdiB4SR8E3yLT4> («Piano App Bilancio»).
+- Va **aggiornata alla fine di ogni tappa o sotto-tappa**: Claude Code la legge con lo strumento Artifact, azione `read` sull'URL, aggiorna stato, sotto-passi, barra di avanzamento, riquadro «A che punto siamo» e data, e la ripubblica passando lo stesso `url` (così il link non cambia).
+- Nella pagina non vanno mai dati reali del foglio.
+
+### 4.2 Ordine delle tappe
+
+Deciso durante M1 e scritto nella sezione 14 della specifica: prima tutta la logica e l'interfaccia con **dati fittizi**, il foglio reale solo alla fine.
+
+**M0 → M1 → M4** (fatte) **→ M5 → M6 → M7 → M8 → M3 → M2 → passaggio definitivo → M9**
+
+Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: né Claude Code né le prove devono usare o chiedere dati del foglio.
+
+### 4.3 Stato al momento del passaggio
+
+- **M0, M1 e M4 sono completate e in `main`** (ultimo commit: «Documenta il comando per i dati di esempio»).
+- La **prossima tappa è M5**: filtri, ricerca, riepilogo mensile, riconciliazione. Fatto quando: la discrepanza di riconciliazione è calcolata correttamente.
+- **Domanda aperta all'utente**: se includere in M5 anche il collegamento di un rimborso alla spesa originale (decisione aperta 3 della sezione 15 della specifica: default, rimborsi collegabili alla spesa originale e flag di esclusione dalle statistiche). Claude Code deve chiederlo prima di iniziare M5.
+- **La prova sul telefono di M0, M1 e M4 non è ancora stata fatta**: va fatta sul nuovo PC (sezione 3.5) prima o all'inizio di M5.
+
+### 4.4 Regole di lavoro principali (da `CLAUDE.md`)
+
+- Un ramo **`sviluppo/mN`** per tappa (per la prossima: `sviluppo/m5`), mai lavoro diretto su `main`.
+- Una tappa o sotto-tappa per volta, senza anticipare le successive; **un commit per sotto-tappa**, in italiano al presente, con il progetto che compila senza errori e senza warning nuovi.
+- **Merge in `main` solo dopo la prova a mano dell'utente.**
+- Niente test automatici; a fine task il resoconto dice come provare a mano sull'app desktop.
+- Schema del database o regole di calcolo: non si cambiano senza conferma e senza aggiornare `documentazione/specifica.md` nello stesso commit.
+- Dominio in C++ puro senza header di Qt; importi in centesimi `int64_t`; saldi calcolati, mai memorizzati.
+- Nessun dato reale o segreto nei commit.
+
+### 4.5 Primo messaggio da dare a Claude Code sul nuovo PC
+
+Da adattare (per esempio se l'edizione di Visual Studio è diversa):
+
+```text
+Riprendiamo lo sviluppo dell'app Bilancio su un nuovo PC. Leggi CLAUDE.md,
+documentazione/specifica.md (soprattutto sezioni 3, 14 e 15) e
+documentazione/setup-nuovo-pc.md.
+
+1. Verifica l'ambiente come da sezione 3 di setup-nuovo-pc.md: versioni e percorsi
+   di VS 2022 (qui è l'edizione Community), Qt 6.12.0, CMake 3.30.5, JDK 21,
+   SDK e NDK. Non installare nulla senza chiedermelo. Se i percorsi in
+   CMakePresets.json o strumenti/ambiente-msvc.ps1 non corrispondono, proponimi la
+   modifica e aggiorna la sezione «Ambiente di sviluppo» di CLAUDE.md.
+2. Compila il preset desktop ed esegui --prova-calcoli: gennaio 2026 deve dare
+   liquidità 1.814,70 €, febbraio 3.409,71 €. Poi compila l'APK con il preset android.
+
+Contesto da ricordare (salvalo nella tua memoria, sul vecchio PC c'era):
+- Pagina del piano: https://claude.ai/artifact/VUHTnwApVdiB4SR8E3yLT4, da leggere
+  (azione read) e ripubblicare con url a fine di ogni tappa o sotto-tappa.
+- Ordine delle tappe: M0, M1, M4 (fatte), poi M5, M6, M7, M8, M3, M2, passaggio
+  definitivo, M9. Fino a M2 solo dati inventati, niente dati del foglio.
+- Prossima tappa: M5 (filtri, ricerca, riepilogo mensile, riconciliazione), su un
+  ramo sviluppo/m5. Prima di iniziare chiedimi se includere in M5 anche il
+  collegamento di un rimborso alla spesa originale.
+- La prova su telefono di M0, M1 e M4 non è ancora stata fatta.
+```
+
+---
+
+## 5. Note sui dati
+
+- La cartella **`dati_foglio/`** (il foglio reale dell'utente) e i file **`*.db`** sono nel `.gitignore`: non sono nel repository e **non vanno copiati dentro il repository** né committati. Se servono sul nuovo PC (per M2, alla fine), si copiano a mano fuori dal controllo di versione, nella cartella `dati_foglio/` del clone, che Git ignora.
+- Il database di sviluppo del vecchio PC (`%APPDATA%\Bilancio\bilancio.db`) contiene **solo dati di esempio inventati**: non serve trasferirlo. Sul nuovo PC lo crea l'app al primo avvio e si riempie con `--dati-esempio` (sezione 3.2).
+- Restano fuori dal repository anche keystore (`*.jks`, `*.keystore`), le cartelle `build*/`, `CMakeLists.txt.user` e `CMakeUserPresets.json`.
+
+---
+
+## 6. Proposta: preset indipendenti dalla macchina (non implementata)
+
+Oggi passare a un'edizione diversa di Visual Studio o a un'altra cartella di Qt richiede di modificare file versionati (sezione 2). Due modifiche possibili, da decidere con l'utente in una tappa a parte:
+
+1. **`CMakeUserPresets.json` locale.** È già nel `.gitignore`. In `CMakePresets.json` resterebbero i preset con i valori comuni, e ogni PC avrebbe un `CMakeUserPresets.json` che li eredita e imposta solo i percorsi propri. Per esempio:
+
+   ```json
+   {
+     "version": 6,
+     "configurePresets": [
+       {
+         "name": "desktop-locale",
+         "inherits": "desktop",
+         "cacheVariables": {
+           "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
+         }
+       }
+     ]
+   }
+   ```
+
+   In alternativa, i preset versionati potrebbero leggere i percorsi da variabili d'ambiente (`$env{QT_DIR}`, `$env{VS_DIR}`) impostate una volta per utente.
+
+2. **vswhere nello script.** `strumenti/ambiente-msvc.ps1` potrebbe trovare Visual Studio 2022 da solo invece di avere `$vs` fisso, per esempio con
+   `vswhere -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`.
+   Siccome lo script mette già nel PATH le cartelle di VS e di Ninja, nel preset `base` basterebbe allora `"CMAKE_MAKE_PROGRAM": "ninja"`, togliendo il percorso di Ninja (per il preset `android`, che gira senza lo script, servirebbe comunque un Ninja nel PATH o in `CMakeUserPresets.json`).

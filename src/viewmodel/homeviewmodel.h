@@ -27,6 +27,7 @@ class HomeViewModel : public QObject
     QML_UNCREATABLE("Creato dal C++")
 
     Q_PROPERTY(QString titoloMese READ titoloMese NOTIFY datiCambiati)
+    Q_PROPERTY(QString meseIso READ meseIso NOTIFY datiCambiati)
     Q_PROPERTY(bool meseDiOggi READ meseDiOggi NOTIFY datiCambiati)
     Q_PROPERTY(QString liquidita READ liquidita NOTIFY datiCambiati)
     Q_PROPERTY(bool liquiditaNegativa READ liquiditaNegativa NOTIFY datiCambiati)
@@ -56,6 +57,8 @@ public:
                   QObject *parent = nullptr);
 
     QString titoloMese() const { return m_titoloMese; }
+    // Primo giorno del mese mostrato, ISO.
+    QString meseIso() const { return QString::fromStdString(m_mese.primoGiorno().iso()); }
     bool meseDiOggi() const;
     QString liquidita() const { return m_liquidita; }
     bool liquiditaNegativa() const { return m_liquiditaNegativa; }

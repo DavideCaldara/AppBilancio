@@ -89,6 +89,8 @@ qt_add_executable(bilancio
     src/viewmodel/modellospese.h
     src/viewmodel/modulomovimentoviewmodel.cpp
     src/viewmodel/modulomovimentoviewmodel.h
+    src/viewmodel/riepilogoviewmodel.cpp
+    src/viewmodel/riepilogoviewmodel.h
     src/viewmodel/statoviewmodel.cpp
     src/viewmodel/statoviewmodel.h
 )
@@ -108,6 +110,7 @@ qt_add_qml_module(bilancio
         qml/Main.qml
         qml/PaginaImpostazioni.qml
         qml/PaginaModulo.qml
+        qml/PaginaRiepilogo.qml
         qml/PaginaMovimenti.qml
         qml/PaginaSegnaposto.qml
         qml/RiepilogoMese.qml

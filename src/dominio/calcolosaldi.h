@@ -5,6 +5,7 @@
 #include "dominio/entita.h"
 
 #include <span>
+#include <vector>
 
 namespace bilancio {
 
@@ -45,5 +46,22 @@ struct RiepilogoPeriodo
 RiepilogoPeriodo riepilogoPeriodo(Id contoId,
                                   std::span<const Movimento> movimentiPeriodo,
                                   std::span<const Movimento> rimborsiCollegati);
+
+// Totali di una categoria nel periodo, con le stesse regole di riepilogoPeriodo():
+// la somma dei netti delle uscite è uguale alle uscite effettive, quella delle
+// entrate alle entrate.
+struct TotaleCategoria
+{
+    Id categoriaId = 0;
+    TipoMovimento tipo = TipoMovimento::Uscita; // Uscita o Entrata
+    int movimenti = 0;
+    Denaro lordo;
+    Denaro rimborsi;  // solo per le uscite
+    Denaro netto;     // lordo − rimborsi
+};
+
+std::vector<TotaleCategoria> totaliPerCategoria(Id contoId,
+                                                std::span<const Movimento> movimentiPeriodo,
+                                                std::span<const Movimento> rimborsiCollegati);
 
 } // namespace bilancio

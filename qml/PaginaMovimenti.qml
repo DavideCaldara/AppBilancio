@@ -12,6 +12,7 @@ Page {
 
     signal apriMovimento(var idMovimento)
     signal nuovoMovimento()
+    signal apriRiepilogo()
 
     header: ToolBar {
         Material.background: "transparent"
@@ -77,6 +78,7 @@ Page {
                 Layout.bottomMargin: 8
                 home: pagina.home
                 largo: pagina.largo
+                onApriRiepilogo: pagina.apriRiepilogo()
             }
 
             BarraFiltri {

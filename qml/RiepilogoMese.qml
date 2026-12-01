@@ -10,6 +10,8 @@ Pane {
     required property HomeViewModel home
     property bool largo: false
 
+    signal apriRiepilogo()
+
     padding: 18
     Material.elevation: 1
     Material.roundedScale: Material.MediumScale
@@ -61,6 +63,14 @@ Pane {
                 valore: riepilogo.home.versato
                 colore: Stile.trasferimento
             }
+        }
+
+        Button {
+            Layout.alignment: Qt.AlignRight
+            flat: true
+            text: qsTr("Riepilogo per categoria ›")
+            font.capitalization: Font.MixedCase
+            onClicked: riepilogo.apriRiepilogo()
         }
     }
 

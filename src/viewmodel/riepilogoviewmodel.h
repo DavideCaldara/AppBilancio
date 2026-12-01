@@ -1,0 +1,113 @@
+#pragma once
+
+#include "dominio/data.h"
+#include "servizi/serviziosaldi.h"
+
+#include <QAbstractListModel>
+#include <QObject>
+#include <QString>
+#include <QtQml/qqmlregistration.h>
+
+#include <vector>
+
+namespace bilancio {
+
+class ServizioMovimenti;
+
+// Righe del riepilogo mensile: intestazioni di sezione, gruppi e categorie.
+class ModelloRiepilogo : public QAbstractListModel
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Creato dal C++")
+
+public:
+    enum Ruolo {
+        RuoloLivello = Qt::UserRole + 1, // 0 sezione, 1 gruppo, 2 categoria
+        RuoloNome,
+        RuoloColore,
+        RuoloImporto,
+        RuoloPercentuale,  // del totale della sezione, «34 %»
+        RuoloFrazione,     // 0..1, per la barra
+        RuoloDettaglio,    // «3 movimenti · rimborsati 30,00 €»
+        RuoloUscita,       // la riga appartiene alle uscite
+    };
+
+    struct Riga
+    {
+        int livello = 0;
+        QString nome;
+        QString colore;
+        QString importo;
+        QString percentuale;
+        double frazione = 0.0;
+        QString dettaglio;
+        bool uscita = true;
+    };
+
+    explicit ModelloRiepilogo(QObject *parent = nullptr);
+
+    void imposta(std::vector<Riga> righe);
+
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+private:
+    std::vector<Riga> m_righe;
+};
+
+// Pagina «Riepilogo del mese»: totali per gruppo e categoria.
+class RiepilogoViewModel : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Creato dal C++")
+
+    Q_PROPERTY(QString titoloMese READ titoloMese NOTIFY datiCambiati)
+    Q_PROPERTY(QString entrate READ entrate NOTIFY datiCambiati)
+    Q_PROPERTY(QString usciteEffettive READ usciteEffettive NOTIFY datiCambiati)
+    Q_PROPERTY(QString variazione READ variazione NOTIFY datiCambiati)
+    Q_PROPERTY(int segnoVariazione READ segnoVariazione NOTIFY datiCambiati)
+    Q_PROPERTY(QString controllo READ controllo NOTIFY datiCambiati)
+    Q_PROPERTY(bool controlloOk READ controlloOk NOTIFY datiCambiati)
+    Q_PROPERTY(ModelloRiepilogo *righe READ righe CONSTANT)
+
+public:
+    RiepilogoViewModel(ServizioSaldi &saldi, ServizioMovimenti &movimenti, QObject *parent = nullptr);
+
+    QString titoloMese() const { return m_titoloMese; }
+    QString entrate() const { return m_entrate; }
+    QString usciteEffettive() const { return m_usciteEffettive; }
+    QString variazione() const { return m_variazione; }
+    int segnoVariazione() const { return m_segnoVariazione; }
+    QString controllo() const { return m_controllo; }
+    bool controlloOk() const { return m_controlloOk; }
+    ModelloRiepilogo *righe() { return &m_righe; }
+
+    // Mostra il mese della data ISO indicata (di solito quello della home).
+    Q_INVOKABLE void mostraMese(const QString &dataIso);
+    Q_INVOKABLE void mesePrecedente();
+    Q_INVOKABLE void meseSuccessivo();
+
+signals:
+    void datiCambiati();
+
+private:
+    void aggiorna();
+
+    ServizioSaldi &m_servizioSaldi;
+    ServizioMovimenti &m_servizioMovimenti;
+    Mese m_mese;
+
+    QString m_titoloMese;
+    QString m_entrate;
+    QString m_usciteEffettive;
+    QString m_variazione;
+    int m_segnoVariazione = 0;
+    QString m_controllo;
+    bool m_controlloOk = true;
+    ModelloRiepilogo m_righe;
+};
+
+} // namespace bilancio

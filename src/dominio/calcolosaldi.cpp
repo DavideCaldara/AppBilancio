@@ -1,6 +1,8 @@
 #include "dominio/calcolosaldi.h"
 
+#include <map>
 #include <set>
+#include <utility>
 
 namespace bilancio {
 
@@ -98,6 +100,56 @@ RiepilogoPeriodo riepilogoPeriodo(Id contoId,
     riepilogo.usciteEffettive = riepilogo.usciteLorde - riepilogo.rimborsi;
     riepilogo.variazione = riepilogo.entrate - riepilogo.usciteEffettive - riepilogo.trasferimentiInUscita;
     return riepilogo;
+}
+
+std::vector<TotaleCategoria> totaliPerCategoria(Id contoId,
+                                                std::span<const Movimento> movimentiPeriodo,
+                                                std::span<const Movimento> rimborsiCollegati)
+{
+    // Stessi criteri di riepilogoPeriodo(), ripartiti per categoria.
+    std::map<std::pair<TipoMovimento, Id>, TotaleCategoria> totali;
+    std::map<Id, Id> categoriaDellaSpesa; // uscite conteggiate -> loro categoria
+
+    for (const Movimento &movimento : movimentiPeriodo) {
+        if (movimento.traccia.eliminato() || movimento.contoId != contoId || movimento.esclusaDalleStatistiche)
+            continue;
+        if (movimento.tipo == TipoMovimento::Trasferimento)
+            continue;
+        if (movimento.tipo == TipoMovimento::Entrata && movimento.rimborsaMovimentoId)
+            continue;
+        const Id categoria = movimento.categoriaId.value_or(0);
+        TotaleCategoria &totale = totali[{movimento.tipo, categoria}];
+        totale.categoriaId = categoria;
+        totale.tipo = movimento.tipo;
+        ++totale.movimenti;
+        totale.lordo += movimento.importo;
+        if (movimento.tipo == TipoMovimento::Uscita)
+            categoriaDellaSpesa[movimento.id] = categoria;
+    }
+
+    std::set<Id> rimborsiVisti;
+    auto conteggiaRimborso = [&](const Movimento &movimento) {
+        if (!rimborsoValido(movimento))
+            return;
+        const auto spesa = categoriaDellaSpesa.find(*movimento.rimborsaMovimentoId);
+        if (spesa == categoriaDellaSpesa.end())
+            return;
+        if (movimento.id != 0 && !rimborsiVisti.insert(movimento.id).second)
+            return;
+        totali[{TipoMovimento::Uscita, spesa->second}].rimborsi += movimento.importo;
+    };
+    for (const Movimento &movimento : movimentiPeriodo)
+        conteggiaRimborso(movimento);
+    for (const Movimento &movimento : rimborsiCollegati)
+        conteggiaRimborso(movimento);
+
+    std::vector<TotaleCategoria> risultato;
+    risultato.reserve(totali.size());
+    for (auto &[chiave, totale] : totali) {
+        totale.netto = totale.lordo - totale.rimborsi;
+        risultato.push_back(totale);
+    }
+    return risultato;
 }
 
 } // namespace bilancio

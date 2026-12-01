@@ -279,6 +279,23 @@ std::string ServizioProvaCalcoli::esegui()
         totaliGennaioFebbraio("dopo l'eliminazione");
         movimenti.ripristina(regalo, scollegati);
         totaliGennaioFebbraio("dopo l'annullamento");
+        out << '\n';
+
+        // --- 7. Riepilogo per categoria -------------------------------------------
+        out << "7. Riepilogo per categoria di gennaio 2026\n";
+        const RiepilogoCategorie perCategoria = saldi.riepilogoCategorie(cc, Mese{2026, 1});
+        for (const GruppoRiepilogo &gruppo : perCategoria.uscite)
+            for (const VoceRiepilogoCategoria &voce : gruppo.categorie)
+                out << "   uscita  " << aSinistra(gruppo.nome + " > " + voce.nome, 34) << aDestra(voce.netto.formatta(), 12)
+                    << (voce.rimborsi.zero() ? "" : "   (lordo " + voce.lordo.formatta() + ", rimborsi " + voce.rimborsi.formatta() + ")")
+                    << '\n';
+        for (const GruppoRiepilogo &gruppo : perCategoria.entrate)
+            for (const VoceRiepilogoCategoria &voce : gruppo.categorie)
+                out << "   entrata " << aSinistra(gruppo.nome + " > " + voce.nome, 34) << aDestra(voce.netto.formatta(), 12) << '\n';
+        out << "   somma uscite per categoria " << perCategoria.totaleUscite.formatta()
+            << (perCategoria.totaleUscite == perCategoria.totali.usciteEffettive ? " = uscite effettive" : " DIVERSA dalle uscite effettive!")
+            << "; somma entrate " << perCategoria.totaleEntrate.formatta()
+            << (perCategoria.totaleEntrate == perCategoria.totali.entrate ? " = entrate" : " DIVERSA dalle entrate!") << '\n';
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

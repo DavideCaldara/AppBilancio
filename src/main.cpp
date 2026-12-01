@@ -8,6 +8,7 @@
 #include "servizi/serviziostato.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/modulomovimentoviewmodel.h"
+#include "viewmodel/riepilogoviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
 
 #include <QCoreApplication>
@@ -109,6 +110,7 @@ int main(int argc, char *argv[])
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, erroreAvvio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie);
+    RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
 
     QQmlApplicationEngine motore;
@@ -120,6 +122,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("stato"), QVariant::fromValue(&stato)},
         {QStringLiteral("home"), QVariant::fromValue(&home)},
         {QStringLiteral("modulo"), QVariant::fromValue(&modulo)},
+        {QStringLiteral("riepilogo"), QVariant::fromValue(&riepilogo)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

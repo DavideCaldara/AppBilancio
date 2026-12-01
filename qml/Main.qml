@@ -10,6 +10,7 @@ ApplicationWindow {
     required property StatoViewModel stato
     required property HomeViewModel home
     required property ModuloMovimentoViewModel modulo
+    required property RiepilogoViewModel riepilogo
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -87,6 +88,10 @@ ApplicationWindow {
                         finestra.modulo.nuovo()
                         pila.push(paginaModulo)
                     }
+                    onApriRiepilogo: {
+                        finestra.riepilogo.mostraMese(finestra.home.meseIso)
+                        pila.push(paginaRiepilogo)
+                    }
                     onApriMovimento: (idMovimento) => {
                         if (finestra.modulo.carica(idMovimento))
                             pila.push(paginaModulo)
@@ -111,6 +116,16 @@ ApplicationWindow {
                 pila.pop()
                 finestra.home.elimina(idMovimento)
             }
+        }
+    }
+
+    Component {
+        id: paginaRiepilogo
+
+        PaginaRiepilogo {
+            riepilogo: finestra.riepilogo
+            largo: finestra.largo
+            onChiudi: pila.pop()
         }
     }
 

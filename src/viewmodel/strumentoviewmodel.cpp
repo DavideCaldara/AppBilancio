@@ -39,6 +39,7 @@ void StrumentoViewModel::setIdentificativo(const QString &valore) { BILANCIO_IMP
 void StrumentoViewModel::setVersatoInizialeTesto(const QString &valore) { BILANCIO_IMPOSTA(m_versatoInizialeTesto, valore) }
 void StrumentoViewModel::setValoreInizialeTesto(const QString &valore) { BILANCIO_IMPOSTA(m_valoreInizialeTesto, valore) }
 void StrumentoViewModel::setArchiviato(bool valore) { BILANCIO_IMPOSTA(m_archiviato, valore) }
+void StrumentoViewModel::setEsclusoDalPatrimonio(bool valore) { BILANCIO_IMPOSTA(m_esclusoDalPatrimonio, valore) }
 void StrumentoViewModel::setNuovoValoreTesto(const QString &valore) { BILANCIO_IMPOSTA(m_nuovoValoreTesto, valore) }
 
 #undef BILANCIO_IMPOSTA
@@ -106,6 +107,7 @@ void StrumentoViewModel::nuovo()
     m_dataApertura = m_servizio.oggi();
     m_valoreInizialeTesto.clear();
     m_archiviato = false;
+    m_esclusoDalPatrimonio = false;
     m_valore.clear();
     m_versato.clear();
     m_rendimento.clear();
@@ -136,6 +138,7 @@ bool StrumentoViewModel::carica(qint64 id)
     m_versatoInizialeTesto = QString::fromStdString(strumento->versatoIniziale.formattaSenzaSimbolo());
     m_dataApertura = strumento->dataApertura.value_or(m_servizio.oggi());
     m_archiviato = strumento->archiviato;
+    m_esclusoDalPatrimonio = strumento->esclusoDalPatrimonio;
     aggiornaSituazione();
     emit moduloCambiato();
     return true;
@@ -150,10 +153,12 @@ void StrumentoViewModel::aggiornaSituazione()
         for (const SituazioneStrumento &st : m_servizio.situazione(true).strumenti) {
             if (st.strumento.id != m_strumento.id)
                 continue;
-            m_valore = formato::importo(st.valore);
+            m_valore = st.ultima ? formato::importo(st.valore) : tr("Da valutare");
             m_versato = formato::importo(st.versato);
-            m_rendimento = formato::importoConSegno(st.rendimento)
-                + (st.rendimentoCentesimiDiPunto ? QStringLiteral(" (%1)").arg(formato::percentualeDaCentesimi(*st.rendimentoCentesimiDiPunto)) : QString());
+            m_rendimento = st.ultima
+                ? formato::importoConSegno(st.rendimento)
+                    + (st.rendimentoCentesimiDiPunto ? QStringLiteral(" (%1)").arg(formato::percentualeDaCentesimi(*st.rendimentoCentesimiDiPunto)) : QString())
+                : tr("Non disponibile");
             m_segnoRendimento = st.rendimento.positivo() ? 1 : (st.rendimento.negativo() ? -1 : 0);
         }
         for (const Valutazione &v : m_servizio.valutazioni(m_strumento.id))
@@ -177,6 +182,7 @@ bool StrumentoViewModel::salva()
     s.identificativo = identificativo.isEmpty() ? std::nullopt : std::optional<std::string>(identificativo.toStdString());
     s.dataApertura = m_dataApertura;
     s.archiviato = m_archiviato;
+    s.esclusoDalPatrimonio = m_esclusoDalPatrimonio;
 
     std::vector<std::string> errori;
     const QString versatoTesto = m_versatoInizialeTesto.trimmed();

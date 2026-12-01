@@ -29,6 +29,7 @@ class StrumentoViewModel : public QObject
     Q_PROPERTY(QString dataAperturaTesto READ dataAperturaTesto NOTIFY moduloCambiato)
     Q_PROPERTY(QString valoreInizialeTesto READ valoreInizialeTesto WRITE setValoreInizialeTesto NOTIFY moduloCambiato)
     Q_PROPERTY(bool archiviato READ archiviato WRITE setArchiviato NOTIFY moduloCambiato)
+    Q_PROPERTY(bool esclusoDalPatrimonio READ esclusoDalPatrimonio WRITE setEsclusoDalPatrimonio NOTIFY moduloCambiato)
     // Situazione dello strumento salvato.
     Q_PROPERTY(QString valore READ valore NOTIFY moduloCambiato)
     Q_PROPERTY(QString versato READ versato NOTIFY moduloCambiato)
@@ -63,6 +64,8 @@ public:
     void setValoreInizialeTesto(const QString &valore);
     bool archiviato() const { return m_archiviato; }
     void setArchiviato(bool valore);
+    bool esclusoDalPatrimonio() const { return m_esclusoDalPatrimonio; }
+    void setEsclusoDalPatrimonio(bool valore);
     QString valore() const { return m_valore; }
     QString versato() const { return m_versato; }
     QString rendimento() const { return m_rendimento; }
@@ -99,6 +102,7 @@ private:
     Data m_dataApertura;
     QString m_valoreInizialeTesto;
     bool m_archiviato = false;
+    bool m_esclusoDalPatrimonio = false;
     QString m_valore;
     QString m_versato;
     QString m_rendimento;

@@ -191,6 +191,62 @@ void datiIniziali(const QSqlDatabase &db, const Orologio &orologio)
     sql::esegui(meta);
 }
 
+// --- Migrazione 3: esclusione puntuale dal patrimonio -----------------------
+void aggiungiEsclusioneDalPatrimonio(const QSqlDatabase &db, const Orologio &)
+{
+    sql::eseguiDiretto(db, QStringLiteral(
+        "ALTER TABLE strumento ADD COLUMN escluso_dal_patrimonio INTEGER NOT NULL DEFAULT 0"));
+}
+
+// --- Migrazione 4: categorie richieste per l'import iniziale ---------------
+void aggiungiCategoriaPersonalizzata(const QSqlDatabase &db, const Orologio &orologio,
+                                     const QString &nomeGruppo, const QString &nomeCategoria)
+{
+    QSqlQuery gruppo = sql::prepara(db, QStringLiteral(
+        "SELECT id, colore, natura FROM categoria WHERE nome = ? AND padre_id IS NULL AND eliminato_il IS NULL"));
+    gruppo.addBindValue(nomeGruppo);
+    sql::esegui(gruppo);
+    if (!gruppo.next())
+        throw ErroreDati("Gruppo di categorie non trovato: " + nomeGruppo.toStdString());
+    const qint64 idGruppo = gruppo.value(0).toLongLong();
+    const QVariant colore = gruppo.value(1);
+    const QString natura = gruppo.value(2).toString();
+
+    QSqlQuery esistente = sql::prepara(db, QStringLiteral(
+        "SELECT 1 FROM categoria WHERE padre_id = ? AND nome = ? AND eliminato_il IS NULL"));
+    esistente.addBindValue(idGruppo);
+    esistente.addBindValue(nomeCategoria);
+    sql::esegui(esistente);
+    if (esistente.next())
+        return;
+
+    QSqlQuery ordine = sql::prepara(db, QStringLiteral(
+        "SELECT COALESCE(MAX(ordine), 0) + 1 FROM categoria WHERE padre_id = ?"));
+    ordine.addBindValue(idGruppo);
+    sql::esegui(ordine);
+    ordine.next();
+
+    const QString adesso = QString::fromStdString(orologio.istanteUtc());
+    QSqlQuery inserisci = sql::prepara(db, QStringLiteral(
+        "INSERT INTO categoria(uuid, padre_id, nome, colore, natura, ordine, archiviata, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?, 0, ?, ?)"));
+    inserisci.addBindValue(sql::nuovoUuid());
+    inserisci.addBindValue(idGruppo);
+    inserisci.addBindValue(nomeCategoria);
+    inserisci.addBindValue(colore);
+    inserisci.addBindValue(natura);
+    inserisci.addBindValue(ordine.value(0).toInt());
+    inserisci.addBindValue(adesso);
+    inserisci.addBindValue(adesso);
+    sql::esegui(inserisci);
+}
+
+void aggiungiCategorieImportazione(const QSqlDatabase &db, const Orologio &orologio)
+{
+    aggiungiCategoriaPersonalizzata(db, orologio, QStringLiteral("Cibo"), QStringLiteral("Snack"));
+    aggiungiCategoriaPersonalizzata(db, orologio, QStringLiteral("Altro"), QStringLiteral("Varie"));
+}
+
 // --- Elenco delle migrazioni ---------------------------------------------------
 
 struct Migrazione
@@ -201,9 +257,11 @@ struct Migrazione
 
 // Aggiungere qui le nuove migrazioni, con versione crescente. Mai modificare
 // una migrazione già rilasciata: si aggiunge una migrazione nuova.
-constexpr std::array<Migrazione, 2> migrazioni{{
+constexpr std::array<Migrazione, 4> migrazioni{{
     {1, &schemaIniziale},
     {2, &datiIniziali},
+    {3, &aggiungiEsclusioneDalPatrimonio},
+    {4, &aggiungiCategorieImportazione},
 }};
 
 } // namespace

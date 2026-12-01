@@ -146,6 +146,8 @@ Page {
                                     const parti = [voce.modelData.tipo, voce.modelData.esterno ? qsTr("esterno") : qsTr("conto investimenti")]
                                     if (voce.modelData.archiviato)
                                         parti.push(qsTr("chiuso"))
+                                    else if (voce.modelData.esclusoDalPatrimonio)
+                                        parti.push(qsTr("escluso dal patrimonio"))
                                     else if (voce.modelData.ultimaValutazione.length > 0)
                                         parti.push(qsTr("valore al %1").arg(voce.modelData.ultimaValutazione))
                                     return parti.join(" · ")

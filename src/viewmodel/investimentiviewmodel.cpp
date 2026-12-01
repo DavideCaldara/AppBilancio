@@ -59,9 +59,10 @@ void InvestimentiViewModel::aggiorna()
                 {QStringLiteral("tipo"), QString::fromStdString(nomeTipoStrumento(st.strumento.tipo))},
                 {QStringLiteral("esterno"), st.strumento.custodia == Custodia::Esterno},
                 {QStringLiteral("archiviato"), st.strumento.archiviato},
-                {QStringLiteral("valore"), formato::importo(st.valore)},
+                {QStringLiteral("esclusoDalPatrimonio"), st.strumento.esclusoDalPatrimonio},
+                {QStringLiteral("valore"), st.ultima ? formato::importo(st.valore) : tr("Da valutare")},
                 {QStringLiteral("versato"), formato::importo(st.versato)},
-                {QStringLiteral("rendimento"), formato::importoConSegno(st.rendimento)},
+                {QStringLiteral("rendimento"), st.ultima ? formato::importoConSegno(st.rendimento) : tr("Non disponibile")},
                 {QStringLiteral("percentuale"), st.rendimentoCentesimiDiPunto
                                                     ? formato::percentualeDaCentesimi(*st.rendimentoCentesimiDiPunto)
                                                     : QString()},

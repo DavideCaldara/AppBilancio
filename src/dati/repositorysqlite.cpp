@@ -680,7 +680,7 @@ void RepositorioOccorrenzeSqlite::aggiornaStato(Id id, StatoOccorrenza stato, st
 namespace {
 
 const QString colonneStrumento = QStringLiteral(
-    "id, nome, tipo, custodia, identificativo, versato_iniziale_centesimi, data_apertura, archiviato,"
+    "id, nome, tipo, custodia, identificativo, versato_iniziale_centesimi, data_apertura, archiviato, escluso_dal_patrimonio,"
     " uuid, creato_il, aggiornato_il, eliminato_il");
 
 Strumento leggiStrumento(const QSqlQuery &q)
@@ -694,7 +694,8 @@ Strumento leggiStrumento(const QSqlQuery &q)
     s.versatoIniziale = Denaro::daCentesimi(q.value(5).toLongLong());
     s.dataApertura = dataOpzionale(q.value(6));
     s.archiviato = q.value(7).toInt() != 0;
-    s.traccia = leggiTraccia(q, 8);
+    s.esclusoDalPatrimonio = q.value(8).toInt() != 0;
+    s.traccia = leggiTraccia(q, 9);
     return s;
 }
 
@@ -707,6 +708,7 @@ void legaCampiStrumento(QSqlQuery &q, const Strumento &s)
     q.addBindValue(static_cast<qint64>(s.versatoIniziale.centesimi()));
     q.addBindValue(valore(s.dataApertura));
     q.addBindValue(s.archiviato ? 1 : 0);
+    q.addBindValue(s.esclusoDalPatrimonio ? 1 : 0);
 }
 
 } // namespace
@@ -737,7 +739,7 @@ void RepositorioStrumentiSqlite::inserisci(Strumento &strumento)
     Tracciamento traccia = nuovaTraccia(m_orologio);
     QSqlQuery q = prepara(m_db, QStringLiteral(
         "INSERT INTO strumento(nome, tipo, custodia, identificativo, versato_iniziale_centesimi, data_apertura,"
-        " archiviato, uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+        " archiviato, escluso_dal_patrimonio, uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
     legaCampiStrumento(q, strumento);
     q.addBindValue(testo(traccia.uuid));
     q.addBindValue(testo(traccia.creatoIl));
@@ -752,7 +754,7 @@ void RepositorioStrumentiSqlite::aggiorna(Strumento &strumento)
     const std::string adesso = m_orologio.istanteUtc();
     QSqlQuery q = prepara(m_db, QStringLiteral(
         "UPDATE strumento SET nome = ?, tipo = ?, custodia = ?, identificativo = ?, versato_iniziale_centesimi = ?,"
-        " data_apertura = ?, archiviato = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+        " data_apertura = ?, archiviato = ?, escluso_dal_patrimonio = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
     legaCampiStrumento(q, strumento);
     q.addBindValue(testo(adesso));
     q.addBindValue(static_cast<qint64>(strumento.id));

@@ -116,8 +116,10 @@ SituazioneStrumento situazioneStrumento(const Strumento &strumento, std::span<co
     situazione.versato = versatoStrumento(strumento, movimenti, contoInvestimenti);
     situazione.ultima = ultimaValutazione(valutazioni, strumento.id, finoA);
     situazione.valore = situazione.ultima ? situazione.ultima->valore : Denaro{};
-    situazione.rendimento = situazione.valore - situazione.versato;
-    situazione.rendimentoCentesimiDiPunto = rendimentoPercentuale(situazione.rendimento, situazione.versato);
+    if (situazione.ultima) {
+        situazione.rendimento = situazione.valore - situazione.versato;
+        situazione.rendimentoCentesimiDiPunto = rendimentoPercentuale(situazione.rendimento, situazione.versato);
+    }
     return situazione;
 }
 
@@ -127,7 +129,8 @@ Patrimonio calcolaPatrimonio(Denaro liquidita, std::span<const SituazioneStrumen
     patrimonio.liquidita = liquidita;
     patrimonio.includeEsterni = includiEsterni;
     for (const SituazioneStrumento &situazione : strumenti) {
-        if (situazione.strumento.archiviato || situazione.strumento.traccia.eliminato())
+        if (situazione.strumento.archiviato || situazione.strumento.esclusoDalPatrimonio
+            || situazione.strumento.traccia.eliminato())
             continue;
         if (situazione.strumento.custodia == Custodia::ContoInvestimenti)
             patrimonio.contoInvestimenti += situazione.valore;

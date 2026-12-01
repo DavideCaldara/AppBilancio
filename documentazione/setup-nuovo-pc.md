@@ -364,9 +364,9 @@ La **memoria di Claude Code è locale al PC** (`%USERPROFILE%\.claude\projects\�
 
 ### 4.1 Pagina del piano di avanzamento
 
-- L'avanzamento delle tappe è su una pagina Artifact: <https://claude.ai/artifact/VUHTnwApVdiB4SR8E3yLT4> («Piano App Bilancio»).
-- Va **aggiornata alla fine di ogni tappa o sotto-tappa**: Claude Code la legge con lo strumento Artifact, azione `read` sull'URL, aggiorna stato, sotto-passi, barra di avanzamento, riquadro «A che punto siamo» e data, e la ripubblica passando lo stesso `url` (così il link non cambia).
-- Nella pagina non vanno mai dati reali del foglio.
+- Il piano operativo è `documentazione/piano-implementazione.html`, apribile in Codex e modificabile direttamente nel repository.
+- Va **aggiornato alla fine di ogni tappa o sotto-tappa**, insieme allo stato in questo file.
+- Nel piano non vanno mai inseriti dati reali del foglio.
 
 ### 4.2 Ordine delle tappe
 
@@ -383,9 +383,9 @@ Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: 
   - M6: sezione Statistiche (torta, barre per gruppo, discesa nelle categorie, ultimi 6 mesi);
   - M7: spese ricorrenti (regole, arretrati, idempotenza, scadenze da confermare, «Rendi ricorrente»);
   - M8: investimenti (strumenti, valutazioni, versato, rendimento, patrimonio con interruttore per gli esterni, strumento nei trasferimenti e nelle regole).
-- La **prossima tappa è M3**: backup e ripristino del file del database (snapshot con `VACUUM INTO`), export CSV, condivisione con il menu di Android. Fatto quando: il database preparato sul PC si ripristina sul telefono. Poi M2 (importer del foglio), il passaggio definitivo e M9.
-- **M3 in corso su questo PC:** snapshot, ripristino ed export CSV desktop sono implementati e confermati dall'utente. È implementata la condivisione Android di backup/CSV e la selezione del backup dal selettore documenti; da compilare e provare manualmente sul Galaxy.
-- **La prova funzionale sul telefono resta da fare**: l'app si è avviata correttamente; per M3 vanno confermati menu di condivisione, selezione del backup e applicazione del ripristino (sezione 3.5).
+- **M3 è completata e confermata dall'utente**, inclusi backup, ripristino, export CSV, condivisione Android e prova sul Galaxy A52s 5G. Commit sul ramo `sviluppo/m3`: `bed98fa`.
+- **Prossima tappa M2:** importer del foglio. Ramo corrente `sviluppo/m2`; il workbook sorgente è stato fornito in una cartella esterna al repository. Il passaggio definitivo e M9 verranno dopo.
+- La prova funzionale Android di M0/M1/M4–M8 resta da fare; M3 è stata verificata sul telefono.
 - **Lavoro rimandato a M9 (rifiniture)**: icone nella barra di navigazione (ora solo testo); avvisi di stile di `qmllint` (`cmake --build --preset desktop --target bilancio_qmllint`): accessi non qualificati, dimensioni fissate dentro i layout, tipi dei modelli C++ non risolti; tasto «±» per un saldo bancario negativo nel tastierino; ricerca che non distingue le maiuscole accentate.
 - Il database di sviluppo del vecchio PC non aveva strumenti: sul nuovo PC, con `--dati-esempio` su un database vuoto, si parte direttamente con fondo e polizza di esempio.
 
@@ -398,7 +398,7 @@ Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: 
 
 ### 4.5 Regole di lavoro principali (da `CLAUDE.md`)
 
-- Un ramo **`sviluppo/mN`** per tappa (per la prossima: `sviluppo/m3`), mai lavoro diretto su `main`.
+- Un ramo **`sviluppo/mN`** per tappa (per la prossima: `sviluppo/m2`), mai lavoro diretto su `main`.
 - Una tappa o sotto-tappa per volta, senza anticipare le successive; **un commit per sotto-tappa**, in italiano al presente, con il progetto che compila senza errori e senza warning nuovi.
 - **Merge in `main` solo dopo la prova a mano dell'utente.**
 - Niente test automatici; a fine task il resoconto dice come provare a mano sull'app desktop.
@@ -424,12 +424,12 @@ documentazione/setup-nuovo-pc.md.
    della sezione 3.3 di setup-nuovo-pc.md. Poi compila l'APK con il preset android.
 
 Contesto da ricordare (salvalo nella tua memoria, sul vecchio PC c'era):
-- Pagina del piano: https://claude.ai/artifact/VUHTnwApVdiB4SR8E3yLT4, da leggere
-  (azione read) e ripubblicare con url a fine di ogni tappa o sotto-tappa.
+- Piano operativo: documentazione/piano-implementazione.html, da aggiornare a fine
+  di ogni tappa o sotto-tappa.
 - Ordine delle tappe: M0, M1, M4, M5, M6, M7, M8 (fatte), poi M3, M2, passaggio
   definitivo, M9. Fino a M2 solo dati inventati, niente dati del foglio.
-- Prossima tappa: M3 (backup, ripristino, export CSV), su un ramo sviluppo/m3.
-- L'app si è avviata sul Galaxy A52s 5G; le prove funzionali delle tappe restano da fare sul telefono.
+- M3 è stata completata e provata sul Galaxy; prossima tappa M2 sul ramo sviluppo/m2.
+- Le prove funzionali Android di M0/M1/M4–M8 restano da fare.
 - Le indicazioni di lavoro emerse finora e il lavoro
   rimandato a M9 sono nelle sezioni 4.3 e 4.4 di setup-nuovo-pc.md.
 ```

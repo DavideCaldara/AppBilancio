@@ -214,6 +214,12 @@ Page {
                 onToggled: pagina.strumento.archiviato = checked
             }
 
+            Switch {
+                text: qsTr("Escludi dal patrimonio")
+                checked: pagina.strumento.esclusoDalPatrimonio
+                onToggled: pagina.strumento.esclusoDalPatrimonio = checked
+            }
+
             Label {
                 Layout.fillWidth: true
                 visible: pagina.strumento.errori.length > 0

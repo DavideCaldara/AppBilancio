@@ -182,6 +182,24 @@ target_link_libraries(bilancio PRIVATE
     Qt6::QuickControls2
 )
 
+# Importatore XLSX per PC: usa il reader OOXML privato di Qt Core solo qui,
+# senza aggiungere dipendenze nell'app o nel pacchetto Android.
+if(WIN32)
+    find_package(Qt6 6.12 REQUIRED COMPONENTS CorePrivate)
+    qt_add_executable(bilancio_importatore
+        src/importazione/main.cpp
+        src/importazione/lettorexlsx.cpp
+        src/importazione/lettorexlsx.h
+    )
+    target_link_libraries(bilancio_importatore PRIVATE
+        bilancio_dati
+        bilancio_servizi
+        Qt6::Core
+        Qt6::CorePrivate
+    )
+    bilancio_imposta_avvisi(bilancio_importatore)
+endif()
+
 include(GNUInstallDirs)
 install(TARGETS bilancio
     BUNDLE DESTINATION .

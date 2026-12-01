@@ -103,6 +103,7 @@ struct Strumento
     Denaro versatoIniziale;
     std::optional<Data> dataApertura;
     bool archiviato = false;
+    bool esclusoDalPatrimonio = false;
 };
 
 struct Valutazione

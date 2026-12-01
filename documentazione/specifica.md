@@ -52,7 +52,7 @@ Vincoli: nessuna dipendenza esterna oltre Qt; importi in **centesimi interi** (`
 
 **Primo avvio: analisi dell'ambiente (compito di Claude Code).** Prima di scrivere codice, Claude Code ispeziona il PC Windows dell'utente e riporta una tabella con ciò che è presente, la versione e ciò che manca. Non dà per scontato nulla di quanto scritto in questo documento: usa gli strumenti già installati quando sono adeguati e propone la scelta migliore quando ce ne sono più di uno.
 
-- **Da verificare:** Claude Code stesso, Git, CMake, Ninja, Visual Studio 2026 e il toolset MSVC presente, Qt (cartelle, versioni, kit `msvc2022_64` e `android_arm64_v8a`), Qt Creator, JDK, Android SDK e NDK (nelle versioni richieste dalla versione di Qt scelta), `adb` e il telefono collegato con debug USB. Su questo PC la build desktop da Qt Creator è riuscita; JDK e SDK/NDK Android restano da configurare e il telefono non è ancora disponibile.
+- **Ambiente verificato su questo PC:** la build desktop da Qt Creator 21 compila con il kit `msvc2022_64` e Visual Studio 2026/MSVC 14.52. JDK 21, Android SDK API 36, Build Tools 36.0.0, NDK r27c e `adb` sono configurati; Galaxy A52s 5G autorizzato e app avviata. Percorsi e procedura sono in `documentazione/setup-nuovo-pc.md`.
 - **Ciò che manca** lo installa o lo scarica Claude Code, **dopo aver mostrato all'utente l'elenco e ricevuto conferma**: cosa si scarica, da dove, dove viene installato. Per Qt si può usare il Qt Online Installer oppure `aqtinstall` da riga di comando, a seconda di cosa è più affidabile sul PC; per SDK e NDK le impostazioni Android di Qt Creator oppure `sdkmanager`.
 - **Versioni da fissare** (Qt, NDK, JDK, CMake): scelte consultando la documentazione ufficiale «Qt for Android» della versione di Qt adottata e riportate in questo documento.
 - **Risultato dell'analisi:** le versioni trovate o installate e i comandi di build si annotano in una sezione «Ambiente di sviluppo» di `CLAUDE.md`.
@@ -119,7 +119,8 @@ CREATE TABLE strumento(
   custodia TEXT NOT NULL CHECK(custodia IN ('conto_investimenti','esterno')),
   identificativo TEXT,                          -- ISIN o altro, opzionale
   versato_iniziale_centesimi INTEGER NOT NULL DEFAULT 0, data_apertura TEXT,
-  archiviato INTEGER NOT NULL DEFAULT 0);
+  archiviato INTEGER NOT NULL DEFAULT 0,
+  escluso_dal_patrimonio INTEGER NOT NULL DEFAULT 0);
 
 CREATE TABLE valutazione(
   id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,
@@ -188,7 +189,7 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
 - **Saldo del conto investimenti** = somma dell'ultima valutazione di ogni strumento con `custodia = 'conto_investimenti'`. Non deriva dai movimenti.
 - **Versato di uno strumento** = `versato_iniziale_centesimi` + trasferimenti verso lo strumento − trasferimenti dallo strumento.
 - **Rendimento** = ultimo valore di mercato − versato; **rendimento %** = rendimento / versato.
-- **Patrimonio** = liquidità + valore degli strumenti nel conto investimenti + (opzionale, interruttore) valore degli strumenti esterni, come le polizze.
+- **Patrimonio** = liquidità + valore degli strumenti nel conto investimenti + (opzionale, interruttore) valore degli strumenti esterni, come le polizze. Gli strumenti con `escluso_dal_patrimonio = 1` non entrano mai in nessun totale patrimoniale, ma restano visibili e possono avere versamenti e valutazioni. Senza una valutazione non si mostra un rendimento: valore e rendimento sono indicati come da inserire/non disponibili.
   - Dettagli decisi in M8: un trasferimento con uno strumento è un **versamento** se arriva dove sta lo strumento (il conto investimenti, oppure nessun conto per uno strumento esterno) e un **prelievo** se parte da lì. Il **rendimento %** si calcola in centesimi di punto con interi (arrotondato). La **liquidità** del patrimonio è il saldo del conto corrente a oggi. Gli strumenti **chiusi** (archiviati) non entrano nel patrimonio. Una nuova valutazione nella stessa data sostituisce la precedente. Un nuovo strumento parte con una prima valutazione alla data di apertura (di default pari al versato iniziale). L'interruttore «includi strumenti esterni» è ricordato tra un avvio e l'altro (file `impostazioni.ini` nella cartella dell'app).
   - I trasferimenti verso il conto investimenti senza strumento non entrano nel versato di nessuno strumento: la sezione Investimenti li segnala.
 - **Uscite effettive** = movimenti `uscita` con `esclusa_dalle_statistiche = 0`, al netto degli eventuali rimborsi collegati (`rimborsa_movimento_id`). I trasferimenti non sono mai spesa.
@@ -212,7 +213,7 @@ Due livelli: gruppo › categoria. I gruppi hanno `padre_id` NULL. Colori dei gr
 | --- | --- |
 | Auto | Rata auto · Carburante · Bollo e tasse auto · Parcheggi e pedaggi |
 | Trasporti | Bus, treni e metro |
-| Cibo | Spesa · Cibo a domicilio · Uscite e locali |
+| Cibo | Spesa · Cibo a domicilio · Uscite e locali · Snack |
 | Svago | Cinema e concerti · Giochi · Fiere ed eventi · Attività e parchi |
 | Persone | Regali · Aiuti e spese condivise |
 | Shopping | Vestiti · Online · Casa e oggetti |
@@ -222,7 +223,7 @@ Due livelli: gruppo › categoria. I gruppi hanno `padre_id` NULL. Colori dei gr
 | Viaggi | Vacanze e gite |
 | Entrate (natura entrata) | Stipendio · Rimborsi · Famiglia · Cedole e rendimenti · Vendite · Altre entrate |
 | Casa (create e archiviate) | Affitto · Bollette · Condominio · Internet casa · Arredamento e corredo · Spese iniziali e notaio |
-| Altro | Non classificato |
+| Altro | Non classificato · Varie |
 
 **Eliminate rispetto al foglio:** Investimenti (ora sono trasferimenti attribuiti a uno strumento), Bonifico, Varie (sostituita da Altro e dalle nuove categorie), Pranzi al lavoro, Collezionismo e gadget.
 
@@ -288,7 +289,7 @@ Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: pro
 | --- | --- |
 | Abbonamenti, Telefono | Fisse › Abbonamenti / Telefono (Iliad sempre Telefono) |
 | Auto | benzina → Carburante; rata → Rata auto; bollo auto → Bollo e tasse auto; autostrada, parcheggio → Parcheggi e pedaggi |
-| Cibo | «pizza» → Cibo a domicilio; il resto → Uscite e locali (inclusa la macchinetta del lavoro, in attesa di decisione) |
+| Cibo | «pizza» → Cibo a domicilio; macchinetta del lavoro → Snack; il resto → Uscite e locali |
 | Spesa | Cibo › Spesa; eccezioni (es. biglietti TPer) → Trasporti |
 | Viaggi | Flixbus, Itabus, Marinobus, TPer, pullman, treno, metro, bus → Trasporti; autostrada, parcheggio, benzina → Auto; il resto in revisione, di norma Vacanze e gite |
 | Svago, Giochi, Concerti | per parola chiave verso Cinema e concerti, Giochi, Fiere ed eventi, Attività e parchi |
@@ -395,16 +396,17 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 - Strumenti: Qt Creator, repository Git privato su GitHub, sviluppo con Claude Code.
 - Due conti (corrente principale e investimenti); polizze come strumenti esterni.
 - Grafici custom in QML.
+- Cibo › Snack per le spese della macchinetta del lavoro.
+- Altro › Varie per le spese residue mappabili ma prive di una classificazione più precisa; righe incomplete o con tipo incerto restano escluse e segnalate.
+- Le due polizze sono ferme e restano strumenti esterni; due altri strumenti non hanno versamenti periodici. Tre strumenti sono PAC e c'è un fondo pensione assente dal foglio Investimenti. Il fondo pensione viene tracciato come strumento esterno escluso dal patrimonio, con i soli versamenti 2026 identificabili e senza valutazione iniziale; le ricorrenze mensili partono il 15/12/2026 e richiedono conferma. Nomi e importi puntuali restano nel mapping locale escluso da Git. Senza valutazione il rendimento non è mostrato.
 
 **Aperte (con default)**
 
-1. **Macchinetta del lavoro:** default in Uscite e locali; alternativa, una categoria snack dedicata.
-2. **Polizze:** non è chiaro se ricevano ancora versamenti dal conto corrente. Default: strumenti esterni con versato iniziale e sole valutazioni; i premi si modellano come trasferimenti senza conto di destinazione se servono.
-3. **Rimborsi e rata auto:** i rimborsi collegabili alla spesa originale e il flag di esclusione dalle statistiche sono realizzati (M5, regole nella sezione 6); resta da decidere se la rata rimborsata conti come spesa effettiva.
-4. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
-5. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata in M0: Qt 6.12.0, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36. Su questo PC il desktop usa Qt Creator 21 e Visual Studio 2026 Community con MSVC 14.52.37025; la toolchain Android va ancora configurata (sezione 3).
-6. **Nome del progetto** e convenzioni del repository.
-7. **Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.
+1. **Rimborsi e rata auto:** i rimborsi collegabili alla spesa originale e il flag di esclusione dalle statistiche sono realizzati (M5, regole nella sezione 6); resta da decidere se la rata rimborsata conti come spesa effettiva.
+2. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
+3. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata e configurata in M0: Qt 6.12.0, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36. Su questo PC il desktop usa Qt Creator 21 e Visual Studio 2026 Community con MSVC 14.52.37025; l'app è stata avviata sul Galaxy A52s 5G.
+4. **Nome del progetto** e convenzioni del repository.
+5. **Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.
 
 ## 16. Modalità di lavoro con Claude Code
 

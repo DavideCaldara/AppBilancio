@@ -1,0 +1,400 @@
+# Specifica implementativa – App Bilancio Personale
+
+Documento di riferimento per lo sviluppo con Claude Code. Raccoglie le decisioni prese finora; dove manca una decisione è indicato un **default proposto** (sezione 15). Lingua dell'interfaccia, del codice, dei commenti, dei commit e dei nomi di tabelle, colonne e cartelle: **italiano**. Non sono previsti test automatici (decisione dell'utente).
+
+## 1. Contesto e obiettivo
+
+Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo, compilato a mano controllando l'app della banca. Obiettivo: un'app personale **Android** (con build desktop Windows per sviluppo e prove) per registrare entrate, uscite e trasferimenti, consultarli per mese o filtrati, modificarli e analizzarli. L'app parte da zero ma deve **importare lo storico del foglio 2026** (sezione 9). Una volta in uso, il foglio non verrà più compilato.
+
+**Principio guida:** la schermata principale mostra la **liquidità reale disponibile**, cioè il saldo del conto corrente, riconciliabile con la banca. Investimenti e patrimonio sono viste secondarie.
+
+## 2. Ambito
+
+**Prima versione**
+
+- Inserimento manuale di entrate, uscite e trasferimenti
+- Lista per mese con filtri e ricerca, modifica ed eliminazione
+- Riepilogo mensile e statistiche (grafico a torta, barre per gruppo, ultimi 6 mesi)
+- Due conti: conto corrente (principale) e conto investimenti
+- Strumenti di investimento (fondi, polizze, certificati) con versato, valore e rendimento
+- Spese ricorrenti automatiche
+- Riconciliazione del saldo con la banca
+- Backup, export e ripristino dei dati
+- Import una tantum del foglio attuale
+
+**Fuori dalla prima versione (non precludere)**
+
+- Sincronizzazione con il PC (solo locale per ora)
+- Import dell'estratto conto bancario
+- Budget per categoria
+- Crediti e debiti verso persone
+- Cifratura del database (SQLCipher), blocco biometrico
+- **Salvadanaio (idea da valutare):** accantonare un importo periodico (per esempio 10 € al mese) per un obiettivo, senza che il denaro esca dal conto corrente. Sarebbe un accantonamento virtuale: il saldo reale resta invariato e la quota accantonata si sottrae solo dalla liquidità libera. Richiederà tabelle dedicate (obiettivi e accantonamenti), da progettare più avanti.
+
+## 3. Stack, strumenti e vincoli
+
+| Ambito | Scelta |
+| --- | --- |
+| Linguaggio | C++17 o C++20 |
+| Framework | Qt 6 (versione da fissare in M0, preferibilmente LTS) con Qt Quick / QML e Qt Quick Controls 2 |
+| Build | CMake con `CMakePresets.json`: preset desktop (Ninja e MSVC) e preset Android |
+| IDE | Qt Creator (kit MSVC desktop e kit Android); Visual Studio 2026 facoltativo per il debug |
+| Compilatore | MSVC con il kit Qt `msvc2022_64`; installare anche il toolset MSVC v143. Con il generatore di Visual Studio 2026 serve CMake 4.2 o successivo |
+| Android | SDK, NDK e JDK installati dalle impostazioni di Qt Creator nelle versioni richieste da Qt; telefono fisico con debug USB |
+| Database | SQLite tramite QtSql, migrazioni con `PRAGMA user_version` |
+| Grafici | Componenti custom in QML (Canvas o Shape) per torta e barre |
+| Localizzazione | Interfaccia in italiano tramite `tr()`, formati `it_IT`, valuta EUR |
+| Tema | Chiaro e scuro, segue il sistema |
+| Verifica | Nessun test automatico: prove manuali a fine tappa; l'importer ha una verifica integrata dei saldi |
+| Repository | Git, repository privato su GitHub |
+
+Vincoli: nessuna dipendenza esterna oltre Qt; importi in **centesimi interi** (`int64_t`), mai `double`; date come testo ISO `AAAA-MM-GG` (data locale, senza fuso); ogni record ha `uuid`, `creato_il`, `aggiornato_il` e `eliminato_il` per rendere possibile la sync futura.
+
+**Primo avvio: analisi dell'ambiente (compito di Claude Code).** Prima di scrivere codice, Claude Code ispeziona il PC Windows dell'utente e riporta una tabella con ciò che è presente, la versione e ciò che manca. Non dà per scontato nulla di quanto scritto in questo documento: usa gli strumenti già installati quando sono adeguati e propone la scelta migliore quando ce ne sono più di uno.
+
+- **Da verificare:** Claude Code stesso, Git, CMake (versione), Ninja, Visual Studio 2026 e i toolset MSVC installati (serve il v143), Qt (cartelle, versioni, kit `msvc2022_64` e `android_arm64_v8a`), Qt Creator, JDK, Android SDK e NDK (nelle versioni richieste dalla versione di Qt scelta), `adb` e il telefono collegato con debug USB.
+- **Ciò che manca** lo installa o lo scarica Claude Code, **dopo aver mostrato all'utente l'elenco e ricevuto conferma**: cosa si scarica, da dove, dove viene installato. Per Qt si può usare il Qt Online Installer oppure `aqtinstall` da riga di comando, a seconda di cosa è più affidabile sul PC; per SDK e NDK le impostazioni Android di Qt Creator oppure `sdkmanager`.
+- **Versioni da fissare** (Qt, NDK, JDK, CMake): scelte consultando la documentazione ufficiale «Qt for Android» della versione di Qt adottata e riportate in questo documento.
+- **Risultato dell'analisi:** le versioni trovate o installate e i comandi di build si annotano in una sezione «Ambiente di sviluppo» di `CLAUDE.md`.
+- Se un'installazione fallisce o richiede privilegi di amministratore, Claude Code si ferma e spiega cosa deve fare l'utente.
+
+## 4. Architettura
+
+```
+QML (UI)
+  ↓
+ViewModel (QObject, QAbstractListModel)
+  ↓
+Servizi applicativi (casi d'uso)
+  ↓
+Dominio (C++ puro: Denaro, Movimento, Conto, Categoria, Strumento, RegolaRicorrente…)
+  ↓
+Repository (interfacce)
+  ↓
+SQLite (QtSql) + migrazioni
+```
+
+Regole: il dominio non dipende da Qt; la UI parla solo con i ViewModel; i ViewModel solo con i servizi; il database è dietro interfacce di repository; le modifiche di schema passano da migrazioni numerate.
+
+```
+bilancio/
+  CMakeLists.txt
+  CMakePresets.json
+  CLAUDE.md
+  documentazione/
+    specifica.md
+  src/
+    dominio/         # Denaro, entità, regole di ricorrenza, calcolo saldi
+    dati/            # repository SQLite, migrazioni
+    servizi/         # casi d'uso (aggiungi movimento, riepilogo, riconciliazione…)
+    viewmodel/       # modelli esposti a QML
+    importazione/    # importer del foglio (riga di comando, solo PC)
+  qml/               # schermate e componenti
+  dati_foglio/       # export del foglio, fuori dal controllo di versione
+```
+
+## 5. Modello dati
+
+Tutte le tabelle hanno anche `creato_il`, `aggiornato_il` (ISO UTC) ed `eliminato_il` (NULL se attivo); sono omesse sotto per brevità.
+
+```sql
+CREATE TABLE conto(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
+  tipo TEXT NOT NULL CHECK(tipo IN ('corrente','investimenti')),
+  valuta TEXT NOT NULL DEFAULT 'EUR',
+  saldo_apertura_centesimi INTEGER NOT NULL DEFAULT 0, data_apertura TEXT,
+  principale INTEGER NOT NULL DEFAULT 0, archiviato INTEGER NOT NULL DEFAULT 0);
+
+CREATE TABLE categoria(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,
+  padre_id INTEGER REFERENCES categoria(id),   -- NULL = gruppo, valorizzato = categoria
+  nome TEXT NOT NULL, colore TEXT,
+  natura TEXT NOT NULL CHECK(natura IN ('uscita','entrata')),
+  ordine INTEGER NOT NULL DEFAULT 0, archiviata INTEGER NOT NULL DEFAULT 0);
+
+CREATE TABLE strumento(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
+  tipo TEXT NOT NULL CHECK(tipo IN ('fondo','certificato','polizza','previdenza','altro')),
+  custodia TEXT NOT NULL CHECK(custodia IN ('conto_investimenti','esterno')),
+  identificativo TEXT,                          -- ISIN o altro, opzionale
+  versato_iniziale_centesimi INTEGER NOT NULL DEFAULT 0, data_apertura TEXT,
+  archiviato INTEGER NOT NULL DEFAULT 0);
+
+CREATE TABLE valutazione(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,
+  strumento_id INTEGER NOT NULL REFERENCES strumento(id),
+  data TEXT NOT NULL, valore_centesimi INTEGER NOT NULL,
+  UNIQUE(strumento_id, data));
+
+CREATE TABLE regola_ricorrente(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
+  tipo TEXT NOT NULL CHECK(tipo IN ('entrata','uscita','trasferimento')),
+  importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0),
+  conto_id INTEGER REFERENCES conto(id), conto_destinazione_id INTEGER REFERENCES conto(id),
+  categoria_id INTEGER REFERENCES categoria(id), strumento_id INTEGER REFERENCES strumento(id),
+  descrizione TEXT NOT NULL DEFAULT '',
+  frequenza TEXT NOT NULL CHECK(frequenza IN ('giornaliera','settimanale','mensile','annuale')),
+  intervallo INTEGER NOT NULL DEFAULT 1, giorno_del_mese INTEGER, giorno_settimana INTEGER,
+  data_inizio TEXT NOT NULL, data_fine TEXT, prossima_scadenza TEXT NOT NULL,
+  modalita TEXT NOT NULL CHECK(modalita IN ('automatica','conferma')) DEFAULT 'automatica',
+  attiva INTEGER NOT NULL DEFAULT 1);
+
+CREATE TABLE movimento(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,
+  data TEXT NOT NULL,                                        -- AAAA-MM-GG
+  importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0),
+  tipo TEXT NOT NULL CHECK(tipo IN ('entrata','uscita','trasferimento')),
+  conto_id INTEGER REFERENCES conto(id),                     -- conto di origine; NULL solo per trasferimento da strumento esterno
+  conto_destinazione_id INTEGER REFERENCES conto(id),        -- solo trasferimenti; NULL se verso strumento esterno
+  categoria_id INTEGER REFERENCES categoria(id),             -- obbligatoria per entrata/uscita, NULL per trasferimento
+  strumento_id INTEGER REFERENCES strumento(id),             -- strumento coinvolto in un trasferimento
+  descrizione TEXT NOT NULL DEFAULT '', nota TEXT,
+  rimborsa_movimento_id INTEGER REFERENCES movimento(id),    -- entrata che rimborsa una spesa
+  esclusa_dalle_statistiche INTEGER NOT NULL DEFAULT 0,
+  regola_ricorrente_id INTEGER REFERENCES regola_ricorrente(id));
+CREATE INDEX ix_movimento_data ON movimento(data);
+CREATE INDEX ix_movimento_categoria_data ON movimento(categoria_id, data);
+
+CREATE TABLE occorrenza_ricorrente(
+  id INTEGER PRIMARY KEY, regola_id INTEGER NOT NULL REFERENCES regola_ricorrente(id),
+  scadenza TEXT NOT NULL, stato TEXT NOT NULL CHECK(stato IN ('in_attesa','registrata','saltata')),
+  movimento_id INTEGER REFERENCES movimento(id), UNIQUE(regola_id, scadenza));
+
+CREATE TABLE riconciliazione(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,
+  conto_id INTEGER NOT NULL REFERENCES conto(id),
+  data TEXT NOT NULL, saldo_reale_centesimi INTEGER NOT NULL, nota TEXT);
+
+CREATE TABLE rifornimento(
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, data TEXT NOT NULL,
+  km_totali INTEGER NOT NULL, importo_centesimi INTEGER NOT NULL, litri REAL,
+  movimento_id INTEGER REFERENCES movimento(id), nota TEXT);
+
+CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo, versione schema…
+```
+
+**Vincoli applicati dal dominio** (non tutti esprimibili in SQL):
+
+- `entrata` e `uscita`: `conto_id` obbligatorio, `categoria_id` obbligatoria con `natura` coerente, `conto_destinazione_id` e `strumento_id` NULL.
+- `trasferimento`: nessuna categoria; almeno uno tra `conto_id` e `conto_destinazione_id` valorizzato; `strumento_id` valorizzato quando c'è uno strumento.
+- Importo sempre positivo: il segno deriva dal tipo e dalla direzione.
+
+## 6. Regole di calcolo
+
+- **Saldo del conto corrente** a una data = saldo di apertura + entrate − uscite − trasferimenti in uscita + trasferimenti in entrata. Non è memorizzato, si calcola.
+- **Liquidità disponibile** = saldo calcolato del conto principale a fine del mese selezionato.
+- **Riconciliazione:** si registra il saldo reale della banca a una data; la discrepanza = saldo calcolato − saldo reale, mostrata all'utente.
+- **Saldo del conto investimenti** = somma dell'ultima valutazione di ogni strumento con `custodia = 'conto_investimenti'`. Non deriva dai movimenti.
+- **Versato di uno strumento** = `versato_iniziale_centesimi` + trasferimenti verso lo strumento − trasferimenti dallo strumento.
+- **Rendimento** = ultimo valore di mercato − versato; **rendimento %** = rendimento / versato.
+- **Patrimonio** = liquidità + valore degli strumenti nel conto investimenti + (opzionale, interruttore) valore degli strumenti esterni, come le polizze.
+- **Uscite effettive** = movimenti `uscita` con `esclusa_dalle_statistiche = 0`, al netto degli eventuali rimborsi collegati (`rimborsa_movimento_id`). I trasferimenti non sono mai spesa.
+- **Variazione del mese** = entrate − uscite effettive − trasferimenti in uscita dal conto corrente.
+- **Ordinamento** movimenti: data decrescente, poi `id` decrescente.
+- **Cancellazione:** sempre logica (`eliminato_il`).
+- **Importi:** parsing di `12,50` e `12.50`, formattazione `it_IT` con simbolo €.
+
+## 7. Categorie
+
+Due livelli: gruppo › categoria. I gruppi hanno `padre_id` NULL. Colori dei gruppi proposti (modificabili): Auto `#ef4444`, Cibo `#f59e0b`, Trasporti `#0ea5e9`, Svago `#8b5cf6`, Persone `#ec4899`, Shopping `#14b8a6`, Fisse `#64748b`, Viaggi `#22c55e`, Entrate `#16a34a`, Salute e cura `#06b6d4`, Tasse e banca `#78716c`, Casa `#a16207`, Altro `#94a3b8`.
+
+| Gruppo | Categorie |
+| --- | --- |
+| Auto | Rata auto · Carburante · Bollo e tasse auto · Parcheggi e pedaggi |
+| Trasporti | Bus, treni e metro |
+| Cibo | Spesa · Cibo a domicilio · Uscite e locali |
+| Svago | Cinema e concerti · Giochi · Fiere ed eventi · Attività e parchi |
+| Persone | Regali · Aiuti e spese condivise |
+| Shopping | Vestiti · Online · Casa e oggetti |
+| Fisse | Telefono · Abbonamenti |
+| Salute e cura | Salute · Cura personale |
+| Tasse e banca | Imposta di bollo e competenze · Imposte su investimenti |
+| Viaggi | Vacanze e gite |
+| Entrate (natura entrata) | Stipendio · Rimborsi · Famiglia · Cedole e rendimenti · Vendite · Altre entrate |
+| Casa (create e archiviate) | Affitto · Bollette · Condominio · Internet casa · Arredamento e corredo · Spese iniziali e notaio |
+| Altro | Non classificato |
+
+**Eliminate rispetto al foglio:** Investimenti (ora sono trasferimenti attribuiti a uno strumento), Bonifico, Varie (sostituita da Altro e dalle nuove categorie), Pranzi al lavoro, Collezionismo e gadget.
+
+L'utente deve poter aggiungere, rinominare, riordinare, archiviare ed eliminare categorie dalle impostazioni; una categoria con movimenti si archivia, non si elimina.
+
+## 8. Interfaccia
+
+Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore di circa 900 px) barra laterale e tabella più ricca. Un prototipo web interattivo, usato come riferimento di comportamento, è qui: https://claude.ai/artifact/MkewAuXGQ8E9vwRZgjBPwA
+
+**Movimenti (home)**
+
+- Selettore del mese con frecce.
+- In evidenza la **liquidità disponibile a fine mese**; sotto variazione del mese, entrate, uscite effettive e versato in investimenti.
+- Ricerca testuale e filtro per categoria.
+- Lista raggruppata per giorno; tocco per modificare, scorrimento per eliminare. Importo con segno e colore (uscita, entrata, trasferimento).
+- Pulsante flottante «+» per aggiungere.
+
+**Aggiungi movimento** (obiettivo: pochi tocchi)
+
+- Selettore Uscita / Entrata / Investimento (trasferimento).
+- Importo per primo, con tastierino numerico che compone l'importo cifra per cifra.
+- Descrizione con **autocompletamento** dalle voci già inserite; selezionando una descrizione nota si preselezionano categoria e importo abituale.
+- Categorie come chip, con le più usate in evidenza; data preimpostata a oggi.
+- Per il trasferimento: scelta dello strumento (e del conto di destinazione).
+- Salvataggio e opzione «aggiungi un altro».
+
+**Statistiche**
+
+- Grafico a torta delle uscite effettive per gruppo del mese, con legenda a colori.
+- Barre per gruppo con importo e percentuale.
+- Confronto entrate e uscite effettive degli ultimi 6 mesi.
+- Tocco su un gruppo per scendere alle sue categorie.
+
+**Ricorrenti:** elenco regole, prossime scadenze, occorrenze da confermare.
+
+**Investimenti:** elenco strumenti con valore, versato, rendimento e rendimento %; aggiornamento del valore con valutazione datata; patrimonio totale con interruttore «includi strumenti esterni».
+
+**Impostazioni:** categorie, conti, riconciliazione, backup/export/import, tema.
+
+## 9. Import del foglio attuale
+
+Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: produce il file del database (e il report) che poi si copia sul telefono, quindi il ripristino da file (M3) serve già alla prima messa in uso. Usa dominio e repository e può essere rieseguito su un database vuoto.
+
+**Struttura sorgente**
+
+- Un foglio per mese (Gennaio … Novembre 2026) con colonne `Data, Categoria, Descrizione, Entrata (€), Uscita (€), Saldo (€)`, seguite sulla destra da un riepilogo per categoria, da **ignorare** (serve come riferimento per i controlli).
+- Formato italiano: date `g/m/aaaa`, numeri `1.234,56 €`.
+- Da saltare: righe «Totale mese», righe vuote e righe con il solo saldo ripetuto.
+- Fogli ulteriori: Investimenti (strumenti con importo, valore, piano mensile), Benzina (rifornimenti e km), Categorie (elenco e colori).
+- **Esclusi dall'import:** il foglio «Archivio ContoCorrente» (duplicato dei mensili, fermo ad agosto), il foglio di dicembre (vuoto) e la tabellina a lato nel foglio Investimenti.
+- Gli export (CSV o XLSX) stanno in `dati_foglio/`, fuori dal controllo di versione.
+
+**Anomalie note da segnalare, non correggere in silenzio**
+
+- Righe con data fuori dal mese del foglio, per errori di digitazione (esempi: righe di Aprile con data `5/6/2026`, di Marzo con `20/2/2026`, di Maggio con `9/4/2026`, di Luglio con `28/6/2026`, di Giugno con `15/5/2026`). Il **mese del foglio è il riferimento**: l'importer propone la data con il mese corretto e scrive la riga nel report.
+- Righe non in ordine cronologico: usare data e poi ordine originale.
+- Categorie incoerenti tra mesi (Giochi/Svago, Abbonamenti/Telefono per Iliad, TPer sotto Spesa).
+- Importi del registro benzina che differiscono di pochi centesimi dal movimento corrispondente.
+
+**Rimappatura delle categorie** (regole in un file dati modificabile, non nel codice; ciò che non corrisponde va in una **coda di revisione**, mai assegnato a caso)
+
+| Categoria foglio | Regola |
+| --- | --- |
+| Abbonamenti, Telefono | Fisse › Abbonamenti / Telefono (Iliad sempre Telefono) |
+| Auto | benzina → Carburante; rata → Rata auto; bollo auto → Bollo e tasse auto; autostrada, parcheggio → Parcheggi e pedaggi |
+| Cibo | «pizza» → Cibo a domicilio; il resto → Uscite e locali (inclusa la macchinetta del lavoro, in attesa di decisione) |
+| Spesa | Cibo › Spesa; eccezioni (es. biglietti TPer) → Trasporti |
+| Viaggi | Flixbus, Itabus, Marinobus, TPer, pullman, treno, metro, bus → Trasporti; autostrada, parcheggio, benzina → Auto; il resto in revisione, di norma Vacanze e gite |
+| Svago, Giochi, Concerti | per parola chiave verso Cinema e concerti, Giochi, Fiere ed eventi, Attività e parchi |
+| Imposte | bollo e competenze → Imposta di bollo e competenze; capital gain → Imposte su investimenti |
+| Stipendio | Entrate › Stipendio |
+| Bonifico | entrate da familiari → Famiglia; rimborsi → Rimborsi |
+| Varie | per parola chiave: «rimborso» (entrate) → Rimborsi; «regalo», «torta» → Regali; «aiuto» → Aiuti e spese condivise; «amazon» → Online; «cinema» → Cinema e concerti; «parcheggio» → Parcheggi e pedaggi; vendite (es. Vinted) → Vendite; resto → Altro con segnalazione |
+| Vestiti | Shopping › Vestiti |
+| Salute, Visite, Paypal | Salute e cura › Salute o revisione manuale |
+| Investimenti | diventano **trasferimenti** (vedi sotto); le cedole (entrate) → Cedole e rendimenti |
+
+**Investimenti**
+
+- Righe «Piano di accumulo N», «Piano Accumulo N», «Fondo pensione», «Japan JPM», «Anima …» → trasferimento dal conto corrente al conto investimenti, attribuito a uno strumento.
+- Dal foglio Investimenti si creano gli strumenti (nome, tipo, importo versato, valore di mercato, piano mensile) con una prima valutazione datata.
+- Le **polizze** sono strumenti con `custodia = 'esterno'`.
+- La corrispondenza tra «Piano di accumulo 1…4» e gli strumenti non è ricostruibile dal solo foglio: l'importer chiede un file di mapping compilato dall'utente.
+- **Versato iniziale per strumento** = versato attuale del foglio meno i versamenti 2026 importati, per non contarli due volte.
+
+**Benzina:** ogni rifornimento diventa una riga di `rifornimento`, collegata al movimento con stessa data e importo più vicino; i non abbinati finiscono nel report.
+
+**Saldo iniziale e verifica integrata**
+
+- Saldo di apertura del conto corrente al 1 gennaio 2026: **11.614,62 €**.
+- Al termine, l'importer ricalcola il saldo riga per riga e lo confronta con la colonna Saldo del foglio; ogni scostamento va nel report.
+- Criterio di accettazione: i saldi di fine mese devono coincidere con questi valori del foglio.
+
+| Mese | Saldo a fine mese |
+| --- | --- |
+| Gennaio | 13.011,82 € |
+| Febbraio | 14.026,90 € |
+| Marzo | 14.772,76 € |
+| Aprile | 15.499,71 € |
+| Maggio | 15.940,50 € |
+| Giugno | 17.520,00 € |
+| Luglio | 18.255,68 € |
+| Agosto | 19.557,46 € |
+| Settembre | 20.760,63 € |
+| Ottobre | 21.793,00 € |
+| Novembre | 22.254,65 € |
+
+Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un importo fisso che sembra includere investimenti e rata dell'auto. Non va replicata: l'app calcola le uscite effettive con la definizione della sezione 6 (la gestione della rata rimborsata è una decisione aperta).
+
+**Passaggio definitivo dal foglio all'app.** Dopo la messa in uso l'utente non compilerà più il foglio, che resta come archivio in sola lettura: l'app diventa l'unica fonte dei dati. Di conseguenza l'import va eseguito una sola volta sui dati aggiornati alla data del passaggio, con report e verifica dei saldi senza scostamenti. Prima del passaggio l'app deve coprire tutto ciò che faceva il foglio (riepiloghi mensili e per categoria, registro benzina, investimenti) e la tappa di backup e ripristino (M3) deve essere completata, perché non esisterà più un'altra copia dei dati. Ciò che l'import esclude, come la tabellina a lato nel foglio Investimenti, va ricollocato nell'app o lasciato solo nell'archivio: da decidere.
+
+## 10. Spese ricorrenti
+
+- **Regola:** frequenza giornaliera, settimanale, mensile o annuale con intervallo; per le mensili giorno del mese (se non esiste, ultimo giorno del mese); data di inizio, fine opzionale, `prossima_scadenza`.
+- **Modalità:** `automatica` crea subito il movimento; `conferma` crea un'occorrenza `in_attesa` da approvare o saltare.
+- **Generazione:** all'avvio dell'app e al ritorno in primo piano si generano tutte le occorrenze con scadenza fino a oggi, **recuperando gli arretrati**. L'**idempotenza** è garantita dal vincolo `UNIQUE(regola_id, scadenza)`.
+- I movimenti generati sono normali movimenti, modificabili singolarmente; modificare una regola vale dalle occorrenze future.
+- Supportate anche regole di tipo `trasferimento` (versamenti periodici verso uno strumento).
+- Notifiche e servizi in background: fuori dalla prima versione.
+- **Candidate da proporre dopo l'import:** rata auto (mensile, intorno al 15), telefono (mensile, fine mese), abbonamento musicale (mensile), piani di accumulo (mensili, intorno al 15), fondo pensione (mensile).
+
+## 11. Rimborsi e movimenti straordinari
+
+Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Va ancora deciso se la rata auto debba contare come spesa effettiva (sezione 15).
+
+## 12. Backup, export e sicurezza
+
+- Esportazione e ripristino del **file del database** (con snapshot coerente tramite `VACUUM INTO`) ed export CSV, condivisibili con il menu di condivisione di Android.
+- Promemoria periodico di backup.
+- Database nella cartella privata dell'app.
+- Dopo la prima versione: cifratura con SQLCipher e blocco con biometria.
+
+## 13. Predisposizione alla sincronizzazione
+
+Non si implementa ora. Si predispone: identificativi `uuid`, `aggiornato_il`, cancellazioni logiche, `id_dispositivo` in `meta_app`, logica di business solo in dominio e servizi. Strategia prevista: API REST con risoluzione *last-write-wins* per record, da progettare quando servirà.
+
+## 14. Roadmap e criteri di completamento
+
+Una tappa è finita quando compila senza errori e il comportamento previsto si prova a mano.
+
+| Tappa | Contenuto | Fatto quando |
+| --- | --- | --- |
+| M0 | Analisi dell'ambiente e installazione di ciò che manca (sezione 3), repository Git privato, `CMakePresets.json` (desktop e Android), finestra QML di prova | l'app parte su Windows e sul telefono |
+| M1 | Dominio (Denaro, entità, calcolo saldi), schema SQLite con migrazioni, repository, categorie iniziali | l'app crea il database e applica le migrazioni; i saldi su dati inventati tornano |
+| M2 | Importer del foglio (riga di comando, PC) con report e verifica saldi | i saldi di fine mese coincidono con la tabella della sezione 9 |
+| M3 | Backup e ripristino da file, export CSV | il database importato sul PC si ripristina sul telefono |
+| M4 | Movimenti: aggiungi, lista per mese, modifica, elimina; home con liquidità | flusso completo su telefono |
+| M5 | Filtri, ricerca, riepilogo mensile, riconciliazione | la discrepanza di riconciliazione è calcolata correttamente |
+| M6 | Statistiche e grafici (torta, barre, ultimi 6 mesi) | i totali coincidono con il riepilogo mensile |
+| M7 | Ricorrenti | giorno 31, arretrati e riapertura dell'app senza doppioni |
+| M8 | Investimenti, valutazioni, rendimenti, patrimonio | rendimento e patrimonio corretti con strumenti esterni inclusi ed esclusi |
+| M9 | Rifiniture, tema, promemoria di backup | uso quotidiano senza intoppi |
+
+Il passaggio definitivo dal foglio all'app avviene dopo M8. Dopo: sync con il PC, import da banca, budget, crediti e debiti, salvadanaio.
+
+**Verifiche manuali di riferimento:** inserimento di importi con virgola e punto; trasferimento verso uno strumento che non cambia le spese effettive; ricorrenza al 31 e riapertura dell'app dopo giorni; riconciliazione con saldo diverso; ripristino del database su un telefono pulito.
+
+## 15. Decisioni
+
+**Prese**
+
+- Tutto in italiano: interfaccia, codice, commenti, commit, nomi di tabelle, colonne e cartelle.
+- Nessun test automatico.
+- Strumenti: Qt Creator, repository Git privato su GitHub, sviluppo con Claude Code.
+- Due conti (corrente principale e investimenti); polizze come strumenti esterni.
+- Grafici custom in QML.
+
+**Aperte (con default)**
+
+1. **Macchinetta del lavoro:** default in Uscite e locali; alternativa, una categoria snack dedicata.
+2. **Polizze:** non è chiaro se ricevano ancora versamenti dal conto corrente. Default: strumenti esterni con versato iniziale e sole valutazioni; i premi si modellano come trasferimenti senza conto di destinazione se servono.
+3. **Rimborsi e rata auto:** default, rimborsi collegabili alla spesa originale e flag di esclusione dalle statistiche; da decidere se la rata rimborsata conti come spesa effettiva.
+4. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
+5. **Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.
+6. **Nome del progetto** e convenzioni del repository.
+7. **Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.
+
+## 16. Modalità di lavoro con Claude Code
+
+- Procedere **per tappe** (M0, M1…), un commit per tappa o sotto-tappa, con il progetto che compila.
+- Prima di cambiare lo schema o una regola di calcolo di questo documento, **chiedere conferma** e aggiornare il documento.
+- Mantenere il dominio privo di dipendenze Qt. Nomi di classi, funzioni, variabili, commenti e messaggi di commit in italiano.
+- Nessun test automatico: a fine tappa riportare **come provare a mano** il risultato.
+- In caso di ambiguità tra questo documento e il prototipo web, **vale il documento**.
+- Dati reali e sensibili del foglio non vanno committati: la cartella `dati_foglio/` va esclusa dal controllo di versione.

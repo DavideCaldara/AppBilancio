@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Piano App Bilancio</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --panel: #fff;
+      --ink: #17212b;
+      --muted: #5c6975;
+      --line: #dce2e7;
+      --done: #19764b;
+      --active: #a45b00;
+      --todo: #64748b;
+      --accent: #2867c7;
+      --soft-done: #e7f5ed;
+      --soft-active: #fff2dd;
+      --soft-todo: #edf1f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111820;
+        --panel: #1b2530;
+        --ink: #edf2f7;
+        --muted: #afbdc9;
+        --line: #34414d;
+        --done: #6fd19b;
+        --active: #ffc26b;
+        --todo: #b6c2ce;
+        --accent: #8db9ff;
+        --soft-done: #203b2e;
+        --soft-active: #44341d;
+        --soft-todo: #29333d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 52px; }
+    header { margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.03em; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    h3 { margin: 0; font-size: 16px; }
+    p { margin: 6px 0; }
+    .subtitle, .muted { color: var(--muted); }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .chip, .status {
+      display: inline-flex; align-items: center; border-radius: 999px;
+      padding: 4px 10px; font-size: 12px; font-weight: 700;
+    }
+    .chip { background: var(--soft-todo); color: var(--muted); }
+    .status.done { background: var(--soft-done); color: var(--done); }
+    .status.active { background: var(--soft-active); color: var(--active); }
+    .status.todo { background: var(--soft-todo); color: var(--todo); }
+    section, .callout {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 20px; margin: 16px 0;
+    }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .metric { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+    .metric strong { display: block; font-size: 24px; }
+    .meter { height: 8px; margin: 12px 0 5px; border-radius: 10px; background: var(--soft-todo); overflow: hidden; }
+    .meter span { display: block; width: 70%; height: 100%; background: var(--done); }
+    .roadmap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .step {
+      border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px;
+      background: var(--soft-todo); font-size: 13px; white-space: nowrap;
+    }
+    .step.done { background: var(--soft-done); border-color: transparent; color: var(--done); }
+    .step.active { background: var(--soft-active); border-color: transparent; color: var(--active); font-weight: 700; }
+    .arrow { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card { border: 1px solid var(--line); border-radius: 11px; padding: 15px; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    ol, ul { margin: 8px 0 0; padding-left: 22px; }
+    li { margin: 7px 0; }
+    .callout { border-left: 4px solid var(--accent); }
+    a { color: var(--accent); }
+    footer { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+    @media (max-width: 680px) {
+      main { padding: 20px 14px 36px; }
+      .summary, .grid { grid-template-columns: 1fr; }
+      section, .callout { padding: 16px; }
+      .arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Piano App Bilancio</h1>
+      <p class="subtitle">Roadmap operativa ricavata dalla specifica e dalla guida di passaggio al nuovo PC.</p>
+      <div class="meta">
+        <span class="chip">Aggiornato: 1 dicembre 2026</span>
+        <span class="chip">Ramo: sviluppo/m3</span>
+        <span class="chip">Prossima tappa: M3</span>
+      </div>
+    </header>
+
+    <section aria-labelledby="stato">
+      <h2 id="stato">Stato generale</h2>
+      <div class="summary">
+        <div class="metric"><strong>7</strong><span class="muted">tappe completate: M0, M1, M4–M8</span></div>
+        <div class="metric"><strong>1</strong><span class="muted">tappa in corso: M3</span></div>
+        <div class="metric"><strong>2</strong><span class="muted">tappe successive: M2 e M9</span></div>
+      </div>
+      <div class="meter" role="img" aria-label="Sette tappe su dieci completate"><span></span></div>
+      <p class="muted">M3 è in lavorazione; il criterio finale richiede di ripristinare sul telefono il database preparato sul PC.</p>
+    </section>
+
+    <section aria-labelledby="sequenza">
+      <h2 id="sequenza">Ordine di lavoro</h2>
+      <div class="roadmap" aria-label="Sequenza delle tappe">
+        <span class="step done">M0 Ambiente</span><span class="arrow">→</span>
+        <span class="step done">M1 Dominio e dati</span><span class="arrow">→</span>
+        <span class="step done">M4 Movimenti</span><span class="arrow">→</span>
+        <span class="step done">M5 Filtri</span><span class="arrow">→</span>
+        <span class="step done">M6 Statistiche</span><span class="arrow">→</span>
+        <span class="step done">M7 Ricorrenti</span><span class="arrow">→</span>
+        <span class="step done">M8 Investimenti</span><span class="arrow">→</span>
+        <span class="step active">M3 Backup</span><span class="arrow">→</span>
+        <span class="step">M2 Importer</span><span class="arrow">→</span>
+        <span class="step">Passaggio definitivo</span><span class="arrow">→</span>
+        <span class="step">M9 Rifiniture</span>
+      </div>
+      <p class="muted">L’import del foglio viene dopo M3. Il foglio reale resta fuori dal repository e non si usa durante lo sviluppo delle tappe precedenti.</p>
+    </section>
+
+    <section aria-labelledby="m3">
+      <div class="card-head">
+        <h2 id="m3">M3 · Backup, ripristino ed export CSV</h2>
+        <span class="status active">In corso</span>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-head"><h3>1. Snapshot del database</h3><span class="status done">Codice pronto</span></div>
+          <p>Backup coerente con <code>VACUUM INTO</code>, scelto dalle Impostazioni. Il file precedente viene sostituito soltanto se il nuovo snapshot è stato creato.</p>
+          <p class="muted">Build desktop riuscita. Il dialogo si apre solo su richiesta; prova manuale in Qt Creator ancora da fare. Commit: 4186788 e correzione 195f436.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>2. Ripristino da file</h3><span class="status todo">Da fare</span></div>
+          <p>Selezionare un backup, verificarlo e ripristinare il database senza lasciare l’app in uno stato incoerente se il file non è valido.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>3. Export CSV</h3><span class="status todo">Da fare</span></div>
+          <p>Esportare i movimenti in CSV. Colonne e comportamento di scelta del file saranno definiti durante questa sotto-tappa, senza cambiare schema o regole contabili.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>4. Condivisione Android</h3><span class="status todo">Da fare</span></div>
+          <p>Condividere backup ed export dal menu di condivisione Android, come richiesto dalla specifica.</p>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>Accettazione M3:</strong> preparare il database sul PC e ripristinarlo sul telefono. La prova aspetta che il telefono sia collegabile.
+      </div>
+    </section>
+
+    <section aria-labelledby="poi">
+      <h2 id="poi">Dopo M3</h2>
+      <ol>
+        <li><strong>M2 — Importer:</strong> leggere il foglio e generare il database con report e confronto dei saldi secondo la specifica.</li>
+        <li><strong>Passaggio definitivo:</strong> importare i dati aggiornati una volta completate le funzionalità richieste; poi l’app diventa la fonte dei dati.</li>
+        <li><strong>M9 — Rifiniture:</strong> icone, avvisi QML, tastierino per saldo negativo, ricerca accentata e promemoria di backup.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="prove">
+      <h2 id="prove">Verifiche Android</h2>
+      <p>Nessuna tappa è ancora stata provata sul telefono. Il collegamento USB non è disponibile al momento.</p>
+      <p class="muted">Qt 6.12.0 per Android ARM64 è installato. JDK 21 e Android SDK/NDK non risultano ancora configurati nei percorsi previsti.</p>
+    </section>
+
+    <section aria-labelledby="regole">
+      <h2 id="regole">Regole di avanzamento</h2>
+      <ul>
+        <li>Una tappa o sotto-tappa per volta sul ramo <code>sviluppo/m3</code>; niente lavoro diretto su <code>main</code>.</li>
+        <li>Nessun test automatico; compilazione e prove manuali secondo la specifica.</li>
+        <li>Merge in <code>main</code> solo dopo la prova manuale dell’utente.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Fonti: <a href="specifica.md">specifica, sezioni 3, 12, 14 e 15</a> ·
+      <a href="setup-nuovo-pc.md">setup e stato trasferito, sezioni 4.1–4.5</a>.
+      Questa vista HTML è il riepilogo operativo apribile in Codex; le decisioni di prodotto restano nella specifica.
+    </footer>
+  </main>
+</body>
+</html>

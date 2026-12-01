@@ -9,6 +9,8 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
+#include <vector>
+
 namespace bilancio {
 
 class ServizioMovimenti;
@@ -35,6 +37,7 @@ class HomeViewModel : public QObject
     Q_PROPERTY(ModelloMovimenti *movimenti READ movimenti CONSTANT)
     Q_PROPERTY(QString errore READ errore NOTIFY datiCambiati)
     Q_PROPERTY(bool annullabile READ annullabile NOTIFY annullabileCambiato)
+    Q_PROPERTY(QString messaggioEliminazione READ messaggioEliminazione NOTIFY annullabileCambiato)
 
 public:
     HomeViewModel(ServizioMovimenti &movimenti, ServizioSaldi &saldi, QObject *parent = nullptr);
@@ -52,6 +55,7 @@ public:
     ModelloMovimenti *movimenti() { return &m_modello; }
     QString errore() const { return m_errore; }
     bool annullabile() const { return m_ultimoEliminato != 0; }
+    QString messaggioEliminazione() const { return m_messaggioEliminazione; }
 
     Q_INVOKABLE void aggiorna();
     Q_INVOKABLE void mesePrecedente();
@@ -88,6 +92,8 @@ private:
     ModelloMovimenti m_modello;
 
     Id m_ultimoEliminato = 0;
+    std::vector<Id> m_rimborsiScollegati; // da ricollegare se si annulla
+    QString m_messaggioEliminazione;
     QTimer m_scadenzaAnnulla;
 };
 

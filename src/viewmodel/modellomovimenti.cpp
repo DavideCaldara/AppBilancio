@@ -75,6 +75,14 @@ QVariant ModelloMovimenti::data(const QModelIndex &index, int role) const
         return m.esclusaDalleStatistiche;
     case RuoloRimborso:
         return m.rimborsaMovimentoId.has_value();
+    case RuoloInfoRimborso:
+        if (m.tipo == TipoMovimento::Uscita && !voce.rimborsato.zero())
+            return tr("rimborsata %1 · netto %2").arg(formato::importo(voce.rimborsato), formato::importo(m.importo - voce.rimborsato));
+        if (m.rimborsaMovimentoId)
+            return voce.descrizioneSpesaRimborsata.empty()
+                ? tr("rimborso")
+                : tr("rimborso di: %1").arg(QString::fromStdString(voce.descrizioneSpesaRimborsata));
+        return QString();
     case RuoloNota:
         return m.nota ? QString::fromStdString(*m.nota) : QString();
     default:
@@ -97,6 +105,7 @@ QHash<int, QByteArray> ModelloMovimenti::roleNames() const
         {RuoloSegno, "segno"},
         {RuoloEsclusa, "esclusa"},
         {RuoloRimborso, "rimborso"},
+        {RuoloInfoRimborso, "infoRimborso"},
         {RuoloNota, "nota"},
     };
 }

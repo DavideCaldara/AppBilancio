@@ -3,6 +3,7 @@
 #include "dominio/entita.h"
 #include "dominio/repository.h"
 #include "viewmodel/modellocategorie.h"
+#include "viewmodel/modellospese.h"
 
 #include <QObject>
 #include <QString>
@@ -42,6 +43,10 @@ class ModuloMovimentoViewModel : public QObject
     Q_PROPERTY(QString nota READ nota WRITE setNota NOTIFY moduloCambiato)
     Q_PROPERTY(bool esclusa READ esclusa WRITE setEsclusa NOTIFY moduloCambiato)
     Q_PROPERTY(QString errori READ errori NOTIFY moduloCambiato)
+    Q_PROPERTY(QString avvisi READ avvisi NOTIFY moduloCambiato)
+    Q_PROPERTY(qint64 rimborsaId READ rimborsaId NOTIFY moduloCambiato)
+    Q_PROPERTY(QString rimborsaTesto READ rimborsaTesto NOTIFY moduloCambiato)
+    Q_PROPERTY(ModelloSpese *spese READ spese CONSTANT)
 
 public:
     ModuloMovimentoViewModel(ServizioMovimenti &movimenti, ServizioCategorie &categorie, QObject *parent = nullptr);
@@ -71,6 +76,10 @@ public:
     bool esclusa() const { return m_esclusa; }
     void setEsclusa(bool esclusa);
     QString errori() const { return m_errori; }
+    QString avvisi() const { return m_avvisi; }
+    qint64 rimborsaId() const { return m_rimborsaId; }
+    QString rimborsaTesto() const { return m_rimborsaTesto; }
+    ModelloSpese *spese() { return &m_spese; }
 
     // Prepara il modulo per un movimento nuovo (uscita, data di oggi).
     Q_INVOKABLE void nuovo();
@@ -82,6 +91,13 @@ public:
     Q_INVOKABLE void cancellaCarattere();
 
     Q_INVOKABLE void scegliSuggerimento(int indice);
+
+    // Rimborsi: nuovo rimborso già collegato a una spesa (entrata, categoria
+    // Rimborsi, data di oggi), oppure collegamento manuale scelto da un elenco.
+    Q_INVOKABLE void nuovoRimborsoDi(qint64 idSpesa);
+    Q_INVOKABLE void cercaSpese(const QString &testo);
+    Q_INVOKABLE void collegaSpesa(qint64 idSpesa);
+    Q_INVOKABLE void scollegaSpesa();
     Q_INVOKABLE void spostaData(int giorni);
 
     // Salva; in caso di successo emette salvato(). Con «aggiungi un altro»
@@ -100,6 +116,8 @@ private:
     void aggiornaSuggerimenti();
     void azzera(bool conservaTipoEData);
     bool salvaInterno();
+    void aggiornaAvvisi();
+    Movimento movimentoDalModulo() const;
 
     ServizioMovimenti &m_servizioMovimenti;
     ServizioCategorie &m_servizioCategorie;
@@ -114,6 +132,9 @@ private:
     QString m_nota;
     bool m_esclusa = false;
     QString m_errori;
+    QString m_avvisi;
+    Id m_rimborsaId = 0;
+    QString m_rimborsaTesto;
 
     Id m_contoCorrente = 0;
     Id m_contoInvestimenti = 0;
@@ -121,6 +142,7 @@ private:
     QString m_nomeContoInvestimenti;
 
     ModelloCategorie m_categorie;
+    ModelloSpese m_spese;
     std::vector<DescrizioneUsata> m_suggerimenti;
     QStringList m_testiSuggerimenti;
 };

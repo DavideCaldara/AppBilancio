@@ -29,7 +29,8 @@ public:
         RuoloImporto,         // con segno rispetto al conto principale
         RuoloSegno,           // -1, 0, +1 rispetto al conto principale
         RuoloEsclusa,
-        RuoloRimborso,
+        RuoloRimborso,        // è un rimborso collegato a una spesa
+        RuoloInfoRimborso,    // «rimborsata 90,00 € · netto 30,00 €» o «rimborso di: Cena»
         RuoloNota,
     };
 

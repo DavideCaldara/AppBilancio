@@ -3,6 +3,7 @@
 #include "dominio/orologio.h"
 #include "dominio/repository.h"
 
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -18,10 +19,19 @@ struct VoceMovimento
     std::string colore;          // della categoria o del gruppo
     std::string nomeContoOrigine;
     std::string nomeContoDestinazione;
+    Denaro rimborsato;                       // per un'uscita: somma dei rimborsi collegati
+    std::string descrizioneSpesaRimborsata;  // per un rimborso: la spesa collegata
+};
+
+// Un'uscita che si può collegare a un rimborso, con quanto è già stato rimborsato.
+struct SpesaRimborsabile
+{
+    Movimento spesa;
+    Denaro rimborsato;
 };
 
 // Casi d'uso sui movimenti: elenco del mese, registrazione, modifica,
-// eliminazione logica (con annullamento) e suggerimenti per l'inserimento.
+// eliminazione logica (con annullamento), rimborsi e suggerimenti.
 class ServizioMovimenti
 {
 public:
@@ -41,10 +51,20 @@ public:
     std::vector<std::string> registra(Movimento &movimento);
     // Come registra(), per un movimento già salvato.
     std::vector<std::string> aggiorna(Movimento &movimento);
+    // Segnalazioni che non impediscono il salvataggio (per esempio rimborsi
+    // che superano la spesa).
+    std::vector<std::string> avvisi(const Movimento &movimento);
 
-    // Cancellazione logica e suo annullamento.
-    void elimina(Id id);
-    void ripristina(Id id);
+    // Cancellazione logica. I rimborsi collegati alla spesa eliminata vengono
+    // scollegati (tornano entrate normali): se ne restituiscono gli id, da
+    // passare a ripristina() per annullare tutto.
+    std::vector<Id> elimina(Id id);
+    void ripristina(Id id, std::span<const Id> rimborsiDaRicollegare = {});
+
+    // Uscite degli ultimi mesi che contengono testo, per collegarvi un rimborso.
+    std::vector<SpesaRimborsabile> spesePerRimborso(std::string_view testo, int mesi = 6);
+    // Somma dei rimborsi collegati alla spesa, escluso eventualmente un movimento.
+    Denaro rimborsatoDi(Id spesa, Id escluso = 0);
 
     // Descrizioni già usate che contengono testo, per l'autocompletamento.
     std::vector<DescrizioneUsata> suggerimenti(std::string_view testo, int limite = 6);

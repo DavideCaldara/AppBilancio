@@ -2,9 +2,31 @@
 
 #include "dominio/regolemovimento.h"
 
+#include <algorithm>
+#include <cctype>
 #include <map>
 
 namespace bilancio {
+
+namespace {
+
+std::string minuscolo(std::string_view testo)
+{
+    std::string risultato(testo);
+    std::transform(risultato.begin(), risultato.end(), risultato.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return risultato;
+}
+
+Data mesiFa(Data oggi, int mesi)
+{
+    Mese mese = Mese::di(oggi);
+    for (int i = 0; i < mesi; ++i)
+        mese = mese.precedente();
+    return mese.primoGiorno();
+}
+
+} // namespace
 
 std::vector<Conto> ServizioMovimenti::conti()
 {
@@ -25,8 +47,19 @@ std::vector<VoceMovimento> ServizioMovimenti::delMese(Mese mese)
     for (const Conto &conto : m_archivio.conti().tutti())
         nomiConti.emplace(conto.id, conto.nome);
 
+    std::vector<Movimento> movimenti = m_archivio.movimenti().nelPeriodo(mese.primoGiorno(), mese.ultimoGiorno());
+
+    // Rimborsi delle uscite del mese, di qualunque data.
+    std::vector<Id> idUscite;
+    for (const Movimento &m : movimenti)
+        if (m.tipo == TipoMovimento::Uscita)
+            idUscite.push_back(m.id);
+    std::map<Id, Denaro> rimborsatoPerSpesa;
+    for (const Movimento &rimborso : m_archivio.movimenti().rimborsiDi(idUscite))
+        rimborsatoPerSpesa[*rimborso.rimborsaMovimentoId] += rimborso.importo;
+
     std::vector<VoceMovimento> voci;
-    for (Movimento &movimento : m_archivio.movimenti().nelPeriodo(mese.primoGiorno(), mese.ultimoGiorno())) {
+    for (Movimento &movimento : movimenti) {
         VoceMovimento voce;
         if (movimento.categoriaId) {
             const auto categoria = categorie.find(*movimento.categoriaId);
@@ -47,6 +80,12 @@ std::vector<VoceMovimento> ServizioMovimenti::delMese(Mese mese)
             voce.nomeContoOrigine = nomiConti[*movimento.contoId];
         if (movimento.contoDestinazioneId && nomiConti.contains(*movimento.contoDestinazioneId))
             voce.nomeContoDestinazione = nomiConti[*movimento.contoDestinazioneId];
+        if (const auto rimborsato = rimborsatoPerSpesa.find(movimento.id); rimborsato != rimborsatoPerSpesa.end())
+            voce.rimborsato = rimborsato->second;
+        if (movimento.rimborsaMovimentoId) {
+            if (const std::optional<Movimento> spesa = m_archivio.movimenti().perId(*movimento.rimborsaMovimentoId))
+                voce.descrizioneSpesaRimborsata = spesa->descrizione;
+        }
         voce.movimento = std::move(movimento);
         voci.push_back(std::move(voce));
     }
@@ -70,6 +109,16 @@ std::vector<std::string> ServizioMovimenti::verifica(const Movimento &movimento)
         errori.emplace_back("Il conto indicato non esiste.");
     if (movimento.contoDestinazioneId && !m_archivio.conti().perId(*movimento.contoDestinazioneId))
         errori.emplace_back("Il conto di destinazione non esiste.");
+
+    // Una spesa con rimborsi collegati deve restare un'uscita.
+    if (movimento.id != 0 && movimento.tipo != TipoMovimento::Uscita) {
+        const std::optional<Movimento> salvato = m_archivio.movimenti().perId(movimento.id);
+        if (salvato && salvato->tipo == TipoMovimento::Uscita) {
+            const Id id = movimento.id;
+            if (!m_archivio.movimenti().rimborsiDi(std::span<const Id>(&id, 1)).empty())
+                errori.emplace_back("Questa spesa ha dei rimborsi collegati: deve restare un'uscita.");
+        }
+    }
     return errori;
 }
 
@@ -91,14 +140,77 @@ std::vector<std::string> ServizioMovimenti::aggiorna(Movimento &movimento)
     return errori;
 }
 
-void ServizioMovimenti::elimina(Id id)
+std::vector<std::string> ServizioMovimenti::avvisi(const Movimento &movimento)
 {
-    m_archivio.movimenti().elimina(id);
+    std::vector<std::string> avvisi;
+    if (movimento.tipo == TipoMovimento::Entrata && movimento.rimborsaMovimentoId) {
+        const std::optional<Movimento> spesa = m_archivio.movimenti().perId(*movimento.rimborsaMovimentoId);
+        if (spesa) {
+            const Denaro totale = rimborsatoDi(spesa->id, movimento.id) + movimento.importo;
+            if (totale > spesa->importo)
+                avvisi.push_back("I rimborsi collegati (" + totale.formatta() + ") superano la spesa ("
+                                 + spesa->importo.formatta() + ").");
+        }
+    }
+    return avvisi;
 }
 
-void ServizioMovimenti::ripristina(Id id)
+std::vector<Id> ServizioMovimenti::elimina(Id id)
 {
-    m_archivio.movimenti().ripristina(id);
+    std::vector<Id> scollegati;
+    m_archivio.inTransazione([&] {
+        for (Movimento &rimborso : m_archivio.movimenti().rimborsiDi(std::span<const Id>(&id, 1))) {
+            rimborso.rimborsaMovimentoId.reset();
+            m_archivio.movimenti().aggiorna(rimborso);
+            scollegati.push_back(rimborso.id);
+        }
+        m_archivio.movimenti().elimina(id);
+    });
+    return scollegati;
+}
+
+void ServizioMovimenti::ripristina(Id id, std::span<const Id> rimborsiDaRicollegare)
+{
+    m_archivio.inTransazione([&] {
+        m_archivio.movimenti().ripristina(id);
+        for (Id idRimborso : rimborsiDaRicollegare) {
+            std::optional<Movimento> rimborso = m_archivio.movimenti().perId(idRimborso);
+            if (rimborso && !rimborso->rimborsaMovimentoId) {
+                rimborso->rimborsaMovimentoId = id;
+                m_archivio.movimenti().aggiorna(*rimborso);
+            }
+        }
+    });
+}
+
+std::vector<SpesaRimborsabile> ServizioMovimenti::spesePerRimborso(std::string_view testo, int mesi)
+{
+    const std::string cercato = minuscolo(testo);
+    std::vector<SpesaRimborsabile> spese;
+    std::vector<Id> idSpese;
+    for (Movimento &m : m_archivio.movimenti().nelPeriodo(mesiFa(oggi(), mesi), oggi())) {
+        if (m.tipo != TipoMovimento::Uscita)
+            continue;
+        if (!cercato.empty() && minuscolo(m.descrizione).find(cercato) == std::string::npos)
+            continue;
+        idSpese.push_back(m.id);
+        spese.push_back({std::move(m), Denaro{}});
+    }
+    std::map<Id, Denaro> rimborsato;
+    for (const Movimento &rimborso : m_archivio.movimenti().rimborsiDi(idSpese))
+        rimborsato[*rimborso.rimborsaMovimentoId] += rimborso.importo;
+    for (SpesaRimborsabile &spesa : spese)
+        spesa.rimborsato = rimborsato[spesa.spesa.id];
+    return spese;
+}
+
+Denaro ServizioMovimenti::rimborsatoDi(Id spesa, Id escluso)
+{
+    Denaro totale;
+    for (const Movimento &rimborso : m_archivio.movimenti().rimborsiDi(std::span<const Id>(&spesa, 1)))
+        if (rimborso.id != escluso)
+            totale += rimborso.importo;
+    return totale;
 }
 
 std::vector<DescrizioneUsata> ServizioMovimenti::suggerimenti(std::string_view testo, int limite)

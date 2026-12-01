@@ -33,6 +33,7 @@ ModuloMovimentoViewModel::ModuloMovimentoViewModel(ServizioMovimenti &movimenti,
     , m_servizioCategorie(categorie)
     , m_data(movimenti.oggi())
     , m_categorie(this)
+    , m_spese(this)
 {
     nuovo();
 }
@@ -51,6 +52,7 @@ void ModuloMovimentoViewModel::setTipo(const QString &tipo)
         return;
     m_tipo = *nuovo;
     caricaCategorie();
+    aggiornaAvvisi();
     emit moduloCambiato();
 }
 
@@ -59,6 +61,7 @@ void ModuloMovimentoViewModel::setImportoTesto(const QString &testo)
     if (testo == m_importoTesto)
         return;
     m_importoTesto = testo;
+    aggiornaAvvisi();
     emit moduloCambiato();
 }
 
@@ -215,6 +218,9 @@ void ModuloMovimentoViewModel::azzera(bool conservaTipoEData)
     m_nota.clear();
     m_esclusa = false;
     m_errori.clear();
+    m_avvisi.clear();
+    m_rimborsaId = 0;
+    m_rimborsaTesto.clear();
     caricaConti();
     caricaCategorie();
     m_suggerimenti.clear();
@@ -252,6 +258,8 @@ bool ModuloMovimentoViewModel::carica(qint64 id)
     m_esclusa = movimento->esclusaDalleStatistiche;
     m_categoriaId = movimento->categoriaId.value_or(0);
     m_versoInvestimenti = movimento->tipo != TipoMovimento::Trasferimento || movimento->contoId == m_contoCorrente;
+    if (movimento->rimborsaMovimentoId)
+        collegaSpesa(*movimento->rimborsaMovimentoId);
     caricaCategorie();
     m_categoriaId = movimento->categoriaId.value_or(0); // anche se archiviata, resta quella del movimento
     emit moduloCambiato();
@@ -323,7 +331,7 @@ void ModuloMovimentoViewModel::spostaData(int giorni)
 
 // --- Salvataggio ---------------------------------------------------------------
 
-bool ModuloMovimentoViewModel::salvaInterno()
+Movimento ModuloMovimentoViewModel::movimentoDalModulo() const
 {
     Movimento m = m_movimento; // conserva id e campi non gestiti dal modulo
     const bool eraTrasferimento = m.id != 0 && m.tipo == TipoMovimento::Trasferimento;
@@ -334,14 +342,7 @@ bool ModuloMovimentoViewModel::salvaInterno()
     const QString nota = m_nota.trimmed();
     m.nota = nota.isEmpty() ? std::nullopt : std::optional<std::string>(nota.toStdString());
     m.esclusaDalleStatistiche = m_esclusa;
-
-    const std::optional<Denaro> importo = Denaro::analizza(m_importoTesto.toStdString());
-    if (!importo || !importo->positivo()) {
-        m_errori = tr("Inserisci un importo maggiore di zero.");
-        emit moduloCambiato();
-        return false;
-    }
-    m.importo = *importo;
+    m.importo = Denaro::analizza(m_importoTesto.toStdString()).value_or(Denaro{});
 
     if (m_tipo == TipoMovimento::Trasferimento) {
         m.categoriaId.reset();
@@ -354,9 +355,20 @@ bool ModuloMovimentoViewModel::salvaInterno()
             m.contoId = m_contoCorrente;
         m.contoDestinazioneId.reset();
         m.strumentoId.reset();
-        if (m_tipo != TipoMovimento::Entrata)
-            m.rimborsaMovimentoId.reset();
+        m.rimborsaMovimentoId = (m_tipo == TipoMovimento::Entrata && m_rimborsaId != 0)
+            ? std::optional<Id>(m_rimborsaId) : std::nullopt;
     }
+    return m;
+}
+
+bool ModuloMovimentoViewModel::salvaInterno()
+{
+    if (!importoValido()) {
+        m_errori = tr("Inserisci un importo maggiore di zero.");
+        emit moduloCambiato();
+        return false;
+    }
+    Movimento m = movimentoDalModulo();
 
     std::vector<std::string> errori;
     try {
@@ -392,6 +404,90 @@ bool ModuloMovimentoViewModel::salvaEAggiungiAltro()
     m_movimento = Movimento{};
     azzera(true);
     return true;
+}
+
+// --- Rimborsi -------------------------------------------------------------------
+
+namespace {
+
+QString testoSpesa(const Movimento &spesa)
+{
+    return QStringLiteral("%1 · %2 · %3").arg(
+        QString::fromStdString(spesa.descrizione),
+        QLocale().toString(formato::data(spesa.data), QStringLiteral("d MMMM yyyy")),
+        formato::importo(spesa.importo));
+}
+
+} // namespace
+
+void ModuloMovimentoViewModel::nuovoRimborsoDi(qint64 idSpesa)
+{
+    nuovo();
+    m_tipo = TipoMovimento::Entrata;
+    caricaCategorie();
+    for (const VoceCategoria &voce : m_categorie.voci())
+        if (voce.categoria.nome == "Rimborsi")
+            m_categoriaId = voce.categoria.id;
+    collegaSpesa(idSpesa);
+    try {
+        if (const std::optional<Movimento> spesa = m_servizioMovimenti.perId(idSpesa))
+            m_descrizione = tr("Rimborso %1").arg(QString::fromStdString(spesa->descrizione));
+    } catch (const std::exception &) {
+        // la descrizione è solo un aiuto
+    }
+    emit moduloCambiato();
+}
+
+void ModuloMovimentoViewModel::cercaSpese(const QString &testo)
+{
+    try {
+        m_spese.imposta(m_servizioMovimenti.spesePerRimborso(testo.trimmed().toStdString()));
+    } catch (const std::exception &errore) {
+        m_spese.imposta({});
+        m_errori = QString::fromUtf8(errore.what());
+        emit moduloCambiato();
+    }
+}
+
+void ModuloMovimentoViewModel::collegaSpesa(qint64 idSpesa)
+{
+    std::optional<Movimento> spesa;
+    try {
+        spesa = m_servizioMovimenti.perId(idSpesa);
+    } catch (const std::exception &errore) {
+        m_errori = QString::fromUtf8(errore.what());
+    }
+    if (!spesa || spesa->tipo != TipoMovimento::Uscita) {
+        scollegaSpesa();
+        return;
+    }
+    m_rimborsaId = spesa->id;
+    m_rimborsaTesto = testoSpesa(*spesa);
+    aggiornaAvvisi();
+    emit moduloCambiato();
+}
+
+void ModuloMovimentoViewModel::scollegaSpesa()
+{
+    m_rimborsaId = 0;
+    m_rimborsaTesto.clear();
+    aggiornaAvvisi();
+    emit moduloCambiato();
+}
+
+void ModuloMovimentoViewModel::aggiornaAvvisi()
+{
+    m_avvisi.clear();
+    if (m_tipo != TipoMovimento::Entrata || m_rimborsaId == 0 || !importoValido())
+        return;
+    try {
+        QStringList testi;
+        for (const std::string &avviso : m_servizioMovimenti.avvisi(movimentoDalModulo()))
+            testi << QString::fromStdString(avviso);
+        m_avvisi = testi.join(u'\n');
+    } catch (const std::exception &) {
+        // gli avvisi sono facoltativi
+    }
 }
 
 } // namespace bilancio

@@ -12,6 +12,7 @@ QtObject {
     readonly property color superficie: scuro ? "#262a2e" : "#f3f5f4"
     readonly property color separatore: scuro ? "#3a3f44" : "#dde1df"
     readonly property color pericolo: scuro ? "#e57373" : "#d32f2f"
+    readonly property color avviso: scuro ? "#ffb74d" : "#b26a00"
 
     // Larghezza oltre la quale si usa il layout da desktop (sezione 8).
     readonly property int larghezzaDesktop: 900

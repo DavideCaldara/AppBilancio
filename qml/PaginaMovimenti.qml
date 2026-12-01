@@ -142,7 +142,8 @@ Page {
             anchors.fill: parent
             Label {
                 Layout.fillWidth: true
-                text: qsTr("Movimento eliminato")
+                text: pagina.home.messaggioEliminazione
+                wrapMode: Text.WordWrap
                 color: Stile.scuro ? "#212121" : "#ffffff"
             }
             Button {

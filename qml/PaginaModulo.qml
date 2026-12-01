@@ -204,6 +204,49 @@ Page {
                 }
             }
 
+            // --- Rimborso di una spesa (solo entrate) --------------------------------
+            ColumnLayout {
+                Layout.fillWidth: true
+                visible: pagina.modulo.tipo === "entrata"
+                spacing: 4
+
+                Label {
+                    text: qsTr("Rimborso di una spesa")
+                    color: Stile.testoSecondario
+                    font.pixelSize: 13
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: pagina.modulo.rimborsaId !== 0
+                    Label {
+                        Layout.fillWidth: true
+                        text: pagina.modulo.rimborsaTesto
+                        wrapMode: Text.WordWrap
+                    }
+                    ToolButton {
+                        text: "✕"
+                        onClicked: pagina.modulo.scollegaSpesa()
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Togli il collegamento")
+                    }
+                }
+                Button {
+                    visible: pagina.modulo.rimborsaId === 0
+                    flat: true
+                    text: qsTr("Collega alla spesa rimborsata")
+                    font.capitalization: Font.MixedCase
+                    onClicked: dialogoSpese.open()
+                }
+                Label {
+                    Layout.fillWidth: true
+                    visible: pagina.modulo.rimborsaId !== 0
+                    text: qsTr("Registralo con la data in cui i soldi arrivano sul conto corrente: nelle statistiche conta comunque nel mese della spesa.")
+                    color: Stile.testoSecondario
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                }
+            }
+
             // --- Trasferimento ------------------------------------------------------
             ColumnLayout {
                 Layout.fillWidth: true
@@ -292,10 +335,27 @@ Page {
 
             Label {
                 Layout.fillWidth: true
+                visible: pagina.modulo.avvisi.length > 0
+                text: pagina.modulo.avvisi
+                color: Stile.avviso
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
                 visible: pagina.modulo.errori.length > 0
                 text: pagina.modulo.errori
                 color: Stile.pericolo
                 wrapMode: Text.WordWrap
+            }
+
+            // Da una spesa già salvata: registra subito chi te la restituisce.
+            Button {
+                Layout.fillWidth: true
+                visible: pagina.modulo.modifica && pagina.modulo.tipo === "uscita"
+                text: qsTr("Aggiungi rimborso di questa spesa")
+                font.capitalization: Font.MixedCase
+                onClicked: pagina.modulo.nuovoRimborsoDi(pagina.modulo.idMovimento)
             }
 
             // --- Salvataggio --------------------------------------------------------
@@ -327,6 +387,11 @@ Page {
 
             Item { Layout.preferredHeight: 16 }
         }
+    }
+
+    DialogoSpese {
+        id: dialogoSpese
+        modulo: pagina.modulo
     }
 
     DialogoData {

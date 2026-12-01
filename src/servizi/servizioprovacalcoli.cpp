@@ -261,6 +261,24 @@ std::string ServizioProvaCalcoli::esegui()
         Movimento zero = prova.entrataOUscita(Uscita, "2026-02-28", "1,00", "Spesa", "Prova", cc);
         zero.importo = Denaro{};
         provaRifiuto("uscita di importo zero", zero);
+        out << '\n';
+
+        // --- 6. Eliminazione di una spesa rimborsata e annullamento ------------
+        ServizioMovimenti movimenti(*archivio, orologio);
+        const auto totaliGennaioFebbraio = [&](std::string_view titolo) {
+            const RiepilogoMese gennaio = saldi.riepilogoMese(cc, Mese{2026, 1});
+            const RiepilogoMese febbraio = saldi.riepilogoMese(cc, Mese{2026, 2});
+            out << "   " << aSinistra(titolo, 34)
+                << "uscite eff. gennaio " << aDestra(gennaio.totali.usciteEffettive.formatta(), 11)
+                << "   entrate febbraio " << aDestra(febbraio.totali.entrate.formatta(), 11) << '\n';
+        };
+        out << "6. Eliminazione della spesa rimborsata (#" << regalo << ") e annullamento\n";
+        totaliGennaioFebbraio("prima");
+        const std::vector<Id> scollegati = movimenti.elimina(regalo);
+        out << "   rimborsi scollegati: " << scollegati.size() << '\n';
+        totaliGennaioFebbraio("dopo l'eliminazione");
+        movimenti.ripristina(regalo, scollegati);
+        totaliGennaioFebbraio("dopo l'annullamento");
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

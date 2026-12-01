@@ -85,6 +85,8 @@ qt_add_executable(bilancio
     src/viewmodel/modellocategorie.h
     src/viewmodel/modellomovimenti.cpp
     src/viewmodel/modellomovimenti.h
+    src/viewmodel/modellospese.cpp
+    src/viewmodel/modellospese.h
     src/viewmodel/modulomovimentoviewmodel.cpp
     src/viewmodel/modulomovimentoviewmodel.h
     src/viewmodel/statoviewmodel.cpp
@@ -100,6 +102,7 @@ qt_add_qml_module(bilancio
     VERSION 1.0
     QML_FILES
         qml/DialogoData.qml
+        qml/DialogoSpese.qml
         qml/FinestraErrore.qml
         qml/Main.qml
         qml/PaginaImpostazioni.qml

@@ -17,6 +17,7 @@ SwipeDelegate {
     required property int segno
     required property bool esclusa
     required property bool rimborso
+    required property string infoRimborso
     required property string nota
     property bool largo: false
 
@@ -30,8 +31,8 @@ SwipeDelegate {
             parti.push(categoria)
         if (esclusa)
             parti.push(qsTr("esclusa dalle statistiche"))
-        if (rimborso)
-            parti.push(qsTr("rimborso"))
+        if (infoRimborso.length > 0)
+            parti.push(infoRimborso)
         return parti.join(" · ")
     }
 

@@ -193,6 +193,8 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
   - Il rimborso collegato si scala **nel mese della spesa**, anche se arriva in un mese successivo (le statistiche mostrano la spesa netta). Non si limita a zero: un rimborso superiore alla spesa la rende negativa, così il totale complessivo resta coerente.
   - Un'entrata collegata come rimborso **non conta tra le entrate**: vale solo come riduzione della spesa, per non contarla due volte nella variazione del mese.
   - Un rimborso conta solo se né il rimborso né la spesa sono esclusi dalle statistiche.
+  - Una spesa può avere più rimborsi; se la superano il salvataggio è permesso con un avviso. Una spesa con rimborsi collegati deve restare un'uscita.
+  - Eliminando una spesa con rimborsi collegati, i rimborsi vengono **scollegati** e tornano entrate normali; annullando l'eliminazione vengono ricollegati.
 - **Entrate** del mese = movimenti `entrata` del conto con `esclusa_dalle_statistiche = 0`, esclusi i rimborsi collegati.
 - Il flag di esclusione non tocca i **saldi**, che restano denaro reale.
 - **Variazione del mese** = entrate − uscite effettive − trasferimenti in uscita dal conto corrente.
@@ -342,7 +344,7 @@ Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un imp
 
 ## 11. Rimborsi e movimenti straordinari
 
-Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Va ancora deciso se la rata auto debba contare come spesa effettiva (sezione 15).
+Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Il collegamento si crea dalla spesa («Aggiungi rimborso di questa spesa») o dall'entrata («Collega alla spesa rimborsata»). Caso tipico: si paga per più persone e una restituisce la sua quota via PayPal, poi spostata sul conto corrente; il rimborso si registra con la data di arrivo sul conto corrente, così il saldo resta riconciliabile con la banca (nelle statistiche conta comunque nel mese della spesa). Se un trasferimento da PayPal copre più spese, si registrano più rimborsi dello stesso giorno. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Va ancora deciso se la rata auto debba contare come spesa effettiva (sezione 15).
 
 ## 12. Backup, export e sicurezza
 

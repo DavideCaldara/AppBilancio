@@ -190,7 +190,6 @@ Page {
 
     FileDialog {
         id: selettoreBackup
-        visible: Qt.platform.os !== "android"
         title: qsTr("Salva backup del database")
         fileMode: FileDialog.SaveFile
         nameFilters: [qsTr("Database SQLite (*.db)")]

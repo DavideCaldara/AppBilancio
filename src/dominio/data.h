@@ -1,6 +1,7 @@
 #pragma once
 
 #include <compare>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -29,6 +30,13 @@ public:
 
     Data inizioMese() const;
     Data fineMese() const;
+
+    // Numero progressivo del giorno (0 = 1970-01-01), per l'aritmetica sulle date.
+    std::int64_t numeroGiorno() const;
+    static Data daNumeroGiorno(std::int64_t numero);
+    Data piuGiorni(std::int64_t giorni) const { return daNumeroGiorno(numeroGiorno() + giorni); }
+    // 1 = lunedì … 7 = domenica.
+    int giornoSettimana() const;
 
     constexpr auto operator<=>(const Data &) const = default;
 

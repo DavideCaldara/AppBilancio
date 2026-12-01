@@ -82,6 +82,41 @@ Data Data::fineMese() const
     return Data(m_anno, m_mese, giorniNelMese(m_anno, m_mese));
 }
 
+// Conversione tra data civile e numero di giorni (algoritmo di H. Hinnant,
+// «days_from_civil» / «civil_from_days»), valida per tutto il calendario gregoriano.
+std::int64_t Data::numeroGiorno() const
+{
+    const std::int64_t a = m_anno - (m_mese <= 2 ? 1 : 0);
+    const std::int64_t era = (a >= 0 ? a : a - 399) / 400;
+    const std::int64_t annoEra = a - era * 400;
+    const std::int64_t m = m_mese;
+    const std::int64_t giornoAnno = (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + m_giorno - 1;
+    const std::int64_t giornoEra = annoEra * 365 + annoEra / 4 - annoEra / 100 + giornoAnno;
+    return era * 146097 + giornoEra - 719468;
+}
+
+Data Data::daNumeroGiorno(std::int64_t numero)
+{
+    numero += 719468;
+    const std::int64_t era = (numero >= 0 ? numero : numero - 146096) / 146097;
+    const std::int64_t giornoEra = numero - era * 146097;
+    const std::int64_t annoEra = (giornoEra - giornoEra / 1460 + giornoEra / 36524 - giornoEra / 146096) / 365;
+    const std::int64_t giornoAnno = giornoEra - (365 * annoEra + annoEra / 4 - annoEra / 100);
+    const std::int64_t mp = (5 * giornoAnno + 2) / 153;
+    const int giorno = static_cast<int>(giornoAnno - (153 * mp + 2) / 5 + 1);
+    const int mese = static_cast<int>(mp < 10 ? mp + 3 : mp - 9);
+    const int anno = static_cast<int>(annoEra + era * 400 + (mese <= 2 ? 1 : 0));
+    return Data(anno, mese, giorno);
+}
+
+int Data::giornoSettimana() const
+{
+    // 1970-01-01 era un giovedì (4).
+    const std::int64_t n = numeroGiorno();
+    const std::int64_t resto = ((n % 7) + 7) % 7; // 0 = giovedì
+    return static_cast<int>((resto + 3) % 7 + 1);
+}
+
 Data Mese::primoGiorno() const
 {
     return *Data::crea(anno, mese, 1);

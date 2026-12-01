@@ -13,6 +13,7 @@ public:
     explicit ServizioBackup(Archivio &archivio) : m_archivio(archivio) {}
 
     void creaBackup(const std::string &percorsoDestinazione);
+    void ripristinaBackup(const std::string &percorsoBackup);
 
 private:
     Archivio &m_archivio;

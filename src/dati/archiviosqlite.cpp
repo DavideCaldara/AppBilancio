@@ -13,6 +13,8 @@
 #include <QSqlQuery>
 #include <QTemporaryFile>
 
+#include <array>
+
 namespace bilancio {
 
 namespace {
@@ -22,7 +24,100 @@ QSqlDatabase connessione(const QString &nome)
     return QSqlDatabase::database(nome, false);
 }
 
+void verificaBackup(const QString &percorso)
+{
+    const QFileInfo info(percorso);
+    if (!info.exists() || !info.isFile() || info.size() == 0)
+        throw ErroreDati("Il file selezionato non è un database valido.");
+
+    const QString nomeConnessione = QStringLiteral("verifica-backup-") + sql::nuovoUuid();
+    QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), nomeConnessione);
+    db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+    db.setDatabaseName(info.absoluteFilePath());
+    if (!db.open()) {
+        const QString errore = db.lastError().text();
+        db = QSqlDatabase();
+        QSqlDatabase::removeDatabase(nomeConnessione);
+        throw ErroreDati("Impossibile aprire il backup: " + errore.toStdString());
+    }
+
+    QString errore;
+    {
+        QSqlQuery query(db);
+        if (!query.exec(QStringLiteral("PRAGMA integrity_check")) || !query.next()
+            || query.value(0).toString() != QStringLiteral("ok")) {
+            errore = QStringLiteral("Il database di backup è danneggiato o incompleto.");
+        } else {
+            const int versione = versioneSchema(db);
+            if (versione < 1 || versione > versioneSchemaAttesa())
+                errore = QStringLiteral("La versione del database selezionato non è compatibile con questa app.");
+        }
+
+        if (errore.isEmpty()) {
+            constexpr std::array<const char *, 10> tabelle{
+                "conto", "categoria", "strumento", "valutazione", "regola_ricorrente",
+                "movimento", "occorrenza_ricorrente", "riconciliazione", "rifornimento", "meta_app"};
+            QSqlQuery tabella(db);
+            tabella.prepare(QStringLiteral("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"));
+            for (const char *nome : tabelle) {
+                tabella.bindValue(0, QString::fromLatin1(nome));
+                if (!tabella.exec() || !tabella.next()) {
+                    errore = QStringLiteral("Il file non contiene tutte le tabelle di Bilancio.");
+                    break;
+                }
+                tabella.finish();
+            }
+        }
+    }
+    db.close();
+    db = QSqlDatabase();
+    QSqlDatabase::removeDatabase(nomeConnessione);
+
+    if (!errore.isEmpty())
+        throw ErroreDati(errore.toStdString());
+}
+
+void copiaFileAtomica(const QString &sorgente, const QString &destinazione, const QString &messaggioErrore)
+{
+    QFile fileSorgente(sorgente);
+    if (!fileSorgente.open(QIODevice::ReadOnly))
+        throw ErroreDati((messaggioErrore + fileSorgente.errorString()).toStdString());
+
+    QSaveFile fileDestinazione(destinazione);
+    if (!fileDestinazione.open(QIODevice::WriteOnly))
+        throw ErroreDati((messaggioErrore + fileDestinazione.errorString()).toStdString());
+    while (!fileSorgente.atEnd()) {
+        const QByteArray blocco = fileSorgente.read(1024 * 1024);
+        if (blocco.isEmpty() && fileSorgente.error() != QFileDevice::NoError)
+            throw ErroreDati((messaggioErrore + fileSorgente.errorString()).toStdString());
+        if (!blocco.isEmpty() && fileDestinazione.write(blocco) != blocco.size())
+            throw ErroreDati((messaggioErrore + fileDestinazione.errorString()).toStdString());
+    }
+    if (!fileDestinazione.commit())
+        throw ErroreDati((messaggioErrore + fileDestinazione.errorString()).toStdString());
+}
+
 } // namespace
+
+bool ArchivioSqlite::applicaRipristinoPendente(const QString &percorsoDatabase, QString *errore)
+{
+    const QString percorsoPendente = percorsoDatabase + QStringLiteral(".ripristino-pendente");
+    if (!QFileInfo::exists(percorsoPendente))
+        return false;
+
+    try {
+        verificaBackup(percorsoPendente);
+        copiaFileAtomica(percorsoPendente, percorsoDatabase,
+                         QStringLiteral("Impossibile applicare il backup: "));
+        if (!QFile::remove(percorsoPendente))
+            throw ErroreDati("Database ripristinato, ma non è stato possibile rimuovere il file temporaneo.");
+        return true;
+    } catch (const std::exception &eccezione) {
+        if (errore)
+            *errore = QString::fromUtf8(eccezione.what());
+        return false;
+    }
+}
 
 std::unique_ptr<ArchivioSqlite> ArchivioSqlite::apri(const QString &percorso, const Orologio &orologio)
 {
@@ -191,6 +286,28 @@ void ArchivioSqlite::creaSnapshot(const std::string &percorsoDestinazione)
     }
     if (!finale.commit())
         throw ErroreDati("Impossibile completare il backup: " + finale.errorString().toStdString());
+}
+
+void ArchivioSqlite::preparaRipristino(const std::string &percorsoBackup)
+{
+    const QString backup = QString::fromUtf8(percorsoBackup.data(), static_cast<qsizetype>(percorsoBackup.size()));
+    if (backup.trimmed().isEmpty())
+        throw ErroreDati("Il percorso del backup non è valido.");
+
+    const QString percorsoBackupAssoluto = QDir::cleanPath(QFileInfo(backup).absoluteFilePath());
+    const QString percorsoDatabaseAssoluto = QDir::cleanPath(QFileInfo(m_percorso).absoluteFilePath());
+#ifdef Q_OS_WIN
+    constexpr Qt::CaseSensitivity sensibilitaPercorso = Qt::CaseInsensitive;
+#else
+    constexpr Qt::CaseSensitivity sensibilitaPercorso = Qt::CaseSensitive;
+#endif
+    if (percorsoBackupAssoluto.compare(percorsoDatabaseAssoluto, sensibilitaPercorso) == 0)
+        throw ErroreDati("Seleziona un file di backup diverso dal database attivo.");
+
+    verificaBackup(percorsoBackupAssoluto);
+    const QString percorsoPendente = m_percorso + QStringLiteral(".ripristino-pendente");
+    copiaFileAtomica(percorsoBackupAssoluto, percorsoPendente,
+                     QStringLiteral("Impossibile preparare il ripristino: "));
 }
 
 void ArchivioSqlite::inTransazione(const std::function<void()> &operazione)

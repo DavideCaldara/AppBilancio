@@ -9,6 +9,7 @@ Page {
     id: pagina
 
     required property StatoViewModel stato
+    property url backupSelezionato: ""
 
     signal apriRiconciliazione()
 
@@ -140,6 +141,29 @@ Page {
                         text: pagina.stato.esitoBackup
                         wrapMode: Text.WordWrap
                     }
+                    Button {
+                        visible: Qt.platform.os !== "android"
+                        text: qsTr("Ripristina da backup")
+                        onClicked: selettoreRipristino.open()
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: pagina.stato.esitoRipristino
+                        wrapMode: Text.WordWrap
+                    }
+                    Button {
+                        visible: pagina.stato.ripristinoPronto
+                        text: qsTr("Chiudi l'app e applica il ripristino")
+                        onClicked: Qt.quit()
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("La selezione e il ripristino dei backup su Android saranno aggiunti con la condivisione file.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
                 }
             }
 
@@ -196,5 +220,29 @@ Page {
         onAccepted: {
             pagina.stato.creaBackup(selectedFile)
         }
+    }
+
+    FileDialog {
+        id: selettoreRipristino
+        title: qsTr("Seleziona un backup da ripristinare")
+        fileMode: FileDialog.OpenFile
+        nameFilters: [qsTr("Database SQLite (*.db)")]
+        onAccepted: {
+            pagina.backupSelezionato = selectedFile
+            confermaRipristino.open()
+        }
+    }
+
+    Dialog {
+        id: confermaRipristino
+        title: qsTr("Conferma ripristino")
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        Label {
+            width: 360
+            wrapMode: Text.WordWrap
+            text: qsTr("Il database attuale verrà sostituito dal backup selezionato. Dopo la verifica l'app si chiuderà e applicherà il ripristino al successivo avvio.")
+        }
+        onAccepted: pagina.stato.ripristinaBackup(pagina.backupSelezionato)
     }
 }

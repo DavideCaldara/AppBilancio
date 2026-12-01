@@ -32,6 +32,7 @@ public:
     // Apre (o crea) il database e lo porta all'ultima versione dello schema.
     // Solleva ErroreDati in caso di errore.
     static std::unique_ptr<ArchivioSqlite> apri(const QString &percorso, const Orologio &orologio);
+    static bool applicaRipristinoPendente(const QString &percorsoDatabase, QString *errore = nullptr);
 
     ~ArchivioSqlite() override;
 
@@ -48,6 +49,7 @@ public:
     RepositorioValutazioni &valutazioni() override;
     InformazioniArchivio informazioni() override;
     void creaSnapshot(const std::string &percorsoDestinazione) override;
+    void preparaRipristino(const std::string &percorsoBackup) override;
     void inTransazione(const std::function<void()> &operazione) override;
 
     ArchivioSqlite(Chiave, QString nomeConnessione, QString percorso, const Orologio &orologio);

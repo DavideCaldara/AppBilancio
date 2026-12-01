@@ -7,4 +7,9 @@ void ServizioBackup::creaBackup(const std::string &percorsoDestinazione)
     m_archivio.creaSnapshot(percorsoDestinazione);
 }
 
+void ServizioBackup::ripristinaBackup(const std::string &percorsoBackup)
+{
+    m_archivio.preparaRipristino(percorsoBackup);
+}
+
 } // namespace bilancio

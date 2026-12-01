@@ -29,6 +29,8 @@ class StatoViewModel : public QObject
     Q_PROPERTY(bool datiEsempioDisponibili READ datiEsempioDisponibili NOTIFY statoCambiato)
     Q_PROPERTY(QString esitoDatiEsempio READ esitoDatiEsempio NOTIFY statoCambiato)
     Q_PROPERTY(QString esitoBackup READ esitoBackup NOTIFY statoCambiato)
+    Q_PROPERTY(QString esitoRipristino READ esitoRipristino NOTIFY statoCambiato)
+    Q_PROPERTY(bool ripristinoPronto READ ripristinoPronto NOTIFY statoCambiato)
     Q_PROPERTY(QString resocontoProva READ resocontoProva NOTIFY resocontoProvaCambiato)
 
 public:
@@ -47,12 +49,15 @@ public:
     bool datiEsempioDisponibili() const { return m_datiEsempioDisponibili; }
     QString esitoDatiEsempio() const { return m_esitoDatiEsempio; }
     QString esitoBackup() const { return m_esitoBackup; }
+    QString esitoRipristino() const { return m_esitoRipristino; }
+    bool ripristinoPronto() const { return m_ripristinoPronto; }
     QString resocontoProva() const { return m_resocontoProva; }
 
     Q_INVOKABLE void aggiorna();
     Q_INVOKABLE void generaDatiEsempio();
     Q_INVOKABLE void eseguiProvaCalcoli();
     Q_INVOKABLE void creaBackup(const QUrl &urlDestinazione);
+    Q_INVOKABLE void ripristinaBackup(const QUrl &urlBackup);
 
 signals:
     void statoCambiato();
@@ -75,6 +80,8 @@ private:
     bool m_datiEsempioDisponibili = false;
     QString m_esitoDatiEsempio;
     QString m_esitoBackup;
+    QString m_esitoRipristino;
+    bool m_ripristinoPronto = false;
     QString m_resocontoProva;
 };
 

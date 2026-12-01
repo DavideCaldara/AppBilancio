@@ -96,4 +96,28 @@ void StatoViewModel::creaBackup(const QUrl &urlDestinazione)
     emit statoCambiato();
 }
 
+void StatoViewModel::ripristinaBackup(const QUrl &urlBackup)
+{
+    if (!m_servizioBackup)
+        return;
+
+    const QString percorsoBackup = urlBackup.toLocalFile();
+    if (percorsoBackup.isEmpty()) {
+        m_esitoRipristino = tr("Il percorso selezionato non è un file locale.");
+        m_ripristinoPronto = false;
+        emit statoCambiato();
+        return;
+    }
+
+    try {
+        m_servizioBackup->ripristinaBackup(percorsoBackup.toUtf8().toStdString());
+        m_esitoRipristino = tr("Backup verificato. Chiudi l'app e riaprila per applicare il ripristino.");
+        m_ripristinoPronto = true;
+    } catch (const std::exception &errore) {
+        m_esitoRipristino = tr("Ripristino non riuscito: %1").arg(QString::fromUtf8(errore.what()));
+        m_ripristinoPronto = false;
+    }
+    emit statoCambiato();
+}
+
 } // namespace bilancio

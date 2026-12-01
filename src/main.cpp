@@ -88,6 +88,12 @@ int main(int argc, char *argv[])
         indice >= 0 && indice + 1 < argomentiAvvio.size())
         percorsoDatabase = argomentiAvvio.at(indice + 1);
 
+    QString erroreRipristino;
+    if (ArchivioSqlite::applicaRipristinoPendente(percorsoDatabase, &erroreRipristino))
+        qInfo() << "Backup ripristinato all'avvio.";
+    else if (!erroreRipristino.isEmpty())
+        qWarning().noquote() << "Ripristino del backup non riuscito:" << erroreRipristino;
+
     std::unique_ptr<ArchivioSqlite> archivio;
     QString erroreAvvio;
     try {

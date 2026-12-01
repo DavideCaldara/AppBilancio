@@ -143,14 +143,14 @@
         <article class="card">
           <div class="card-head"><h3>1. Snapshot del database</h3><span class="status done">Codice pronto</span></div>
           <p>Backup coerente con <code>VACUUM INTO</code>, scelto dalle Impostazioni. Il file precedente viene sostituito soltanto se il nuovo snapshot è stato creato.</p>
-          <p class="muted">Prova manuale confermata: il backup viene creato correttamente e, dopo la correzione, resta un solo file. Commit: 4186788, 195f436 e correzione temporanei (in corso).</p>
+          <p class="muted">Prova manuale confermata: il backup viene creato correttamente e resta un solo file. Commit: 4186788, 195f436 e 0f69e94.</p>
         </article>
         <article class="card">
-          <div class="card-head"><h3>2. Ripristino da file</h3><span class="status todo">Da fare</span></div>
-          <p>Selezionare un backup, verificarlo e ripristinare il database senza lasciare l’app in uno stato incoerente se il file non è valido.</p>
+          <div class="card-head"><h3>2. Ripristino da file</h3><span class="status active">In prova</span></div>
+          <p>Prova manuale desktop confermata: il backup viene verificato e applicato al successivo avvio. File non validi o incompatibili vengono rifiutati. Selezione file Android rinviata alla condivisione Android.</p>
         </article>
         <article class="card">
-          <div class="card-head"><h3>3. Export CSV</h3><span class="status todo">Da fare</span></div>
+          <div class="card-head"><h3>3. Export CSV</h3><span class="status active">In corso</span></div>
           <p>Esportare i movimenti in CSV. Colonne e comportamento di scelta del file saranno definiti durante questa sotto-tappa, senza cambiare schema o regole contabili.</p>
         </article>
         <article class="card">

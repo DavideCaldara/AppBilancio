@@ -400,7 +400,7 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 
 1. **Macchinetta del lavoro:** default in Uscite e locali; alternativa, una categoria snack dedicata.
 2. **Polizze:** non è chiaro se ricevano ancora versamenti dal conto corrente. Default: strumenti esterni con versato iniziale e sole valutazioni; i premi si modellano come trasferimenti senza conto di destinazione se servono.
-3. **Rimborsi e rata auto:** default, rimborsi collegabili alla spesa originale e flag di esclusione dalle statistiche; da decidere se la rata rimborsata conti come spesa effettiva.
+3. **Rimborsi e rata auto:** i rimborsi collegabili alla spesa originale e il flag di esclusione dalle statistiche sono realizzati (M5, regole nella sezione 6); resta da decidere se la rata rimborsata conti come spesa effettiva.
 4. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
 5. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata in M0: Qt 6.12.0, VS 2022 v143, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36 (sezione 3).
 6. **Nome del progetto** e convenzioni del repository.

@@ -55,7 +55,7 @@ L'ordine conta: Visual Studio prima di Qt (Qt usa il suo compilatore), il JDK pr
    git clone --branch main https://github.com/DavideCaldara/AppBilancio.git "$env:USERPROFILE\Documents\AppBilancio"
    ```
 
-Su GitHub c'è solo `main`, che contiene già M0, M1 e M4. I rami `sviluppo/m0`, `sviluppo/m1` e `sviluppo/m4` erano locali al vecchio PC e sono già confluiti in `main`: non servono.
+Su GitHub c'è solo `main`, che contiene già M0, M1 e M4–M8. I rami `sviluppo/mN` del vecchio PC sono confluiti in `main` e sono stati eliminati: non servono.
 
 ### 1.2 Visual Studio 2022
 
@@ -268,7 +268,7 @@ Tutti i comandi si danno da PowerShell nella cartella del repository.
    .\build\desktop\bilancio.exe
    ```
 
-   Si apre la finestra con la navigazione laterale e la home (liquidità, riepilogo del mese, movimenti per giorno). Al primo avvio l'app crea il database in `%APPDATA%\Bilancio\bilancio.db` e applica le migrazioni.
+   Si apre la finestra con la navigazione laterale (Movimenti, Statistiche, Ricorrenti, Investimenti, Impostazioni) e la home (liquidità, riepilogo del mese, movimenti per giorno). Al primo avvio l'app crea il database in `%APPDATA%\Bilancio\bilancio.db` e applica le migrazioni.
 
 ### 3.2 Dati di esempio
 
@@ -278,7 +278,15 @@ Riempie il database di sviluppo con sei mesi di movimenti **inventati**, solo se
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--dati-esempio' -Wait -NoNewWindow
 ```
 
-Poi riapri `bilancio.exe`: la home e la lista dei movimenti mostrano i dati di esempio. Lo stesso comando è disponibile anche dalla pagina Impostazioni dell'app.
+Poi riapri `bilancio.exe`: la home e la lista dei movimenti mostrano i dati di esempio. Oltre ai movimenti vengono creati un fondo nel conto investimenti (con i versamenti mensili del «Piano di accumulo» collegati e una valutazione a fine mese) e una polizza esterna, così la sezione Investimenti ha già qualcosa da mostrare. Lo stesso comando è disponibile anche dalla pagina Impostazioni dell'app.
+
+Per provare senza toccare il database dell'app si può indicare un altro file con `--database`:
+
+```powershell
+Start-Process .\build\desktop\bilancio.exe -ArgumentList '--database',"$env:TEMP\prova.db",'--dati-esempio' -Wait -NoNewWindow
+```
+
+e poi aprire l'app su quel file con `.\build\desktop\bilancio.exe --database "$env:TEMP\prova.db"`. Nota: su Windows Qt non usa la variabile `APPDATA` per trovare la cartella dati, quindi per cambiare database serve questa opzione.
 
 ### 3.3 Prova dei calcoli
 
@@ -295,7 +303,16 @@ Apri `prova.txt` (non va committato). Nella sezione «4. Riepilogo per mese del 
 | gennaio 2026 | **1.814,70 €** |
 | febbraio 2026 | **3.409,71 €** |
 
-Inoltre la riga «Saldo al 2026-02-28 dal database» deve dire «coincide con il saldo progressivo», nella sezione 5 tutti i movimenti non validi devono risultare «rifiutato» e in fondo non deve comparire «ERRORI INATTESI». La stessa prova si lancia anche dalla pagina Impostazioni dell'app («Esegui la prova»).
+Inoltre:
+
+- la riga «Saldo al 2026-02-28 dal database» deve dire «coincide con il saldo progressivo»;
+- nella sezione 5 tutti i movimenti non validi devono risultare «rifiutato»;
+- sezioni 6–9 (rimborsi, riepilogo per categoria, riconciliazione, andamento): nessuna riga con «DIVERSO» o «ACCETTATA (errore!)»; a gennaio 2026 la somma delle categorie è 155,30 € = uscite effettive;
+- sezione 10 (ricorrenti): la regola del giorno 31 genera 31 dicembre, 31 gennaio e 28 febbraio e la prossima scadenza è il 31 marzo; la seconda generazione dice «nessun doppione»;
+- sezione 11 (investimenti): il fondo ha versato 1.200,00 €, valore 1.320,00 €, rendimento 120,00 € (10,00 %); la polizza rendimento −50,00 € (−0,96 %); il patrimonio non riporta «ERRORE!»;
+- in fondo non deve comparire «ERRORI INATTESI».
+
+Controllo rapido: `Select-String -Path prova.txt -Pattern 'ERRORE|DIVERS|DOPPIONI|ACCETTAT'` non deve trovare nulla. La stessa prova si lancia anche dalla pagina Impostazioni dell'app («Esegui la prova»).
 
 ### 3.4 Build Android
 
@@ -327,18 +344,22 @@ Se `cmake` non è nel PATH di sistema, usa quello di Qt: `& C:\Qt\Tools\CMake_64
    Il telefono deve comparire con lo stato `device` (non `unauthorized`).
 3. In Qt Creator, con il progetto aperto, seleziona il kit **Android Qt 6.12.0 Clang arm64-v8a** (o il preset `android`) e come dispositivo il telefono.
 4. Premi **Esegui** (triangolo verde). Qt Creator compila, installa l'APK e avvia l'app «Bilancio» sul telefono.
-5. Prove da fare, perché sul vecchio PC **non sono ancora state fatte** per M0, M1 e M4:
+5. Prove da fare, perché sul vecchio PC **non sono ancora state fatte sul telefono** per nessuna tappa (M0, M1, M4–M8 sono state provate solo su desktop):
    - l'app parte e crea il database (M0, M1);
    - dalla pagina Impostazioni si caricano i dati di esempio;
-   - la home mostra liquidità e riepilogo del mese; si aggiunge, modifica ed elimina un movimento; la lista per mese si aggiorna (M4);
-   - inserimento di importi con la virgola e con il punto (`12,50` e `12.50`);
+   - home: liquidità e riepilogo; aggiunta con il tastierino, modifica, eliminazione con scorrimento e «Annulla»; tasto indietro di Android che chiude il modulo (M4);
+   - importi con la virgola e con il punto (`12,50` e `12.50`);
+   - «Cerca» nella barra in alto, filtro per categoria, riepilogo per categoria con la torta, riconciliazione con il tastierino (M5);
+   - Statistiche: torta, barre, discesa nel gruppo, ultimi 6 mesi (M6);
+   - Ricorrenti: regola con arretrati, chiusura e riapertura dell'app senza doppioni, avviso in home (M7);
+   - Investimenti: patrimonio con interruttore, nuovo strumento, aggiornamento del valore (M8);
    - tema chiaro e scuro seguendo il sistema; layout con barra inferiore.
 
 ---
 
 ## 4. Riprendere il lavoro con Claude Code
 
-La **memoria di Claude Code è locale al PC** (`%USERPROFILE%\.claude\projects\…\memory\`) e non viaggia con il repository. Sul nuovo PC Claude Code legge `CLAUDE.md` e la specifica, ma non sa nulla di quanto segue: va ridetto nel primo messaggio (vedi 4.5) e Claude Code lo può salvare di nuovo nella sua memoria.
+La **memoria di Claude Code è locale al PC** (`%USERPROFILE%\.claude\projects\…\memory\`) e non viaggia con il repository. Sul nuovo PC Claude Code legge `CLAUDE.md` e la specifica, ma non sa nulla di quanto segue: va ridetto nel primo messaggio (vedi 4.6) e Claude Code lo può salvare di nuovo nella sua memoria.
 
 ### 4.1 Pagina del piano di avanzamento
 
@@ -350,20 +371,32 @@ La **memoria di Claude Code è locale al PC** (`%USERPROFILE%\.claude\projects\�
 
 Deciso durante M1 e scritto nella sezione 14 della specifica: prima tutta la logica e l'interfaccia con **dati fittizi**, il foglio reale solo alla fine.
 
-**M0 → M1 → M4** (fatte) **→ M5 → M6 → M7 → M8 → M3 → M2 → passaggio definitivo → M9**
+**M0 → M1 → M4 → M5 → M6 → M7 → M8** (fatte) **→ M3 → M2 → passaggio definitivo → M9**
 
 Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: né Claude Code né le prove devono usare o chiedere dati del foglio.
 
 ### 4.3 Stato al momento del passaggio
 
-- **M0, M1 e M4 sono completate e in `main`** (ultimo commit: «Documenta il comando per i dati di esempio»).
-- La **prossima tappa è M5**: filtri, ricerca, riepilogo mensile, riconciliazione. Fatto quando: la discrepanza di riconciliazione è calcolata correttamente.
-- **Domanda aperta all'utente**: se includere in M5 anche il collegamento di un rimborso alla spesa originale (decisione aperta 3 della sezione 15 della specifica: default, rimborsi collegabili alla spesa originale e flag di esclusione dalle statistiche). Claude Code deve chiederlo prima di iniziare M5.
-- **La prova sul telefono di M0, M1 e M4 non è ancora stata fatta**: va fatta sul nuovo PC (sezione 3.5) prima o all'inizio di M5.
+- **M0, M1, M4, M5, M6, M7 e M8 sono completate e in `main`**, provate a mano su desktop dall'utente. Cosa contengono:
+  - M5: rimborsi collegati alle spese, ricerca e filtro per categoria (anche in tutti i mesi), riepilogo per categoria con torta, riconciliazione con il saldo della banca;
+  - M6: sezione Statistiche (torta, barre per gruppo, discesa nelle categorie, ultimi 6 mesi);
+  - M7: spese ricorrenti (regole, arretrati, idempotenza, scadenze da confermare, «Rendi ricorrente»);
+  - M8: investimenti (strumenti, valutazioni, versato, rendimento, patrimonio con interruttore per gli esterni, strumento nei trasferimenti e nelle regole).
+- La **prossima tappa è M3**: backup e ripristino del file del database (snapshot con `VACUUM INTO`), export CSV, condivisione con il menu di Android. Fatto quando: il database preparato sul PC si ripristina sul telefono. Poi M2 (importer del foglio), il passaggio definitivo e M9.
+- **La prova sul telefono non è ancora stata fatta per nessuna tappa**: va fatta sul nuovo PC (sezione 3.5), al più tardi durante M3, che la richiede comunque.
+- **Lavoro rimandato a M9 (rifiniture)**: icone nella barra di navigazione (ora solo testo); avvisi di stile di `qmllint` (`cmake --build --preset desktop --target bilancio_qmllint`): accessi non qualificati, dimensioni fissate dentro i layout, tipi dei modelli C++ non risolti; tasto «±» per un saldo bancario negativo nel tastierino; ricerca che non distingue le maiuscole accentate.
+- Il database di sviluppo del vecchio PC non aveva strumenti: sul nuovo PC, con `--dati-esempio` su un database vuoto, si parte direttamente con fondo e polizza di esempio.
 
-### 4.4 Regole di lavoro principali (da `CLAUDE.md`)
+### 4.4 Indicazioni di lavoro emerse finora
 
-- Un ramo **`sviluppo/mN`** per tappa (per la prossima: `sviluppo/m5`), mai lavoro diretto su `main`.
+- **Rimborsi:** il caso d'uso principale (spese pagate per più persone, quote restituite in un secondo momento) è descritto nelle sezioni 6 e 11 della specifica; il flusso «Aggiungi rimborso di questa spesa» deve restare rapido.
+- **Piani di accumulo:** ogni piano è uno strumento con una regola ricorrente di tipo Investimento. In M2 le righe «Piano di accumulo 1…4» del foglio andranno attribuite agli strumenti tramite un file di mapping da compilare a mano (sezione 9 della specifica).
+- **Grafici:** la torta è la vista principale dei riepiloghi; i colori delle categorie devono restare ben distinguibili.
+- **Prove:** ogni tappa si prova a mano prima del merge in `main`, che si fa dopo l'«ok».
+
+### 4.5 Regole di lavoro principali (da `CLAUDE.md`)
+
+- Un ramo **`sviluppo/mN`** per tappa (per la prossima: `sviluppo/m3`), mai lavoro diretto su `main`.
 - Una tappa o sotto-tappa per volta, senza anticipare le successive; **un commit per sotto-tappa**, in italiano al presente, con il progetto che compila senza errori e senza warning nuovi.
 - **Merge in `main` solo dopo la prova a mano dell'utente.**
 - Niente test automatici; a fine task il resoconto dice come provare a mano sull'app desktop.
@@ -371,7 +404,7 @@ Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: 
 - Dominio in C++ puro senza header di Qt; importi in centesimi `int64_t`; saldi calcolati, mai memorizzati.
 - Nessun dato reale o segreto nei commit.
 
-### 4.5 Primo messaggio da dare a Claude Code sul nuovo PC
+### 4.6 Primo messaggio da dare a Claude Code sul nuovo PC
 
 Da adattare (per esempio se l'edizione di Visual Studio è diversa):
 
@@ -385,18 +418,18 @@ documentazione/setup-nuovo-pc.md.
    SDK e NDK. Non installare nulla senza chiedermelo. Se i percorsi in
    CMakePresets.json o strumenti/ambiente-msvc.ps1 non corrispondono, proponimi la
    modifica e aggiorna la sezione «Ambiente di sviluppo» di CLAUDE.md.
-2. Compila il preset desktop ed esegui --prova-calcoli: gennaio 2026 deve dare
-   liquidità 1.814,70 €, febbraio 3.409,71 €. Poi compila l'APK con il preset android.
+2. Compila il preset desktop ed esegui --prova-calcoli e controlla i valori attesi
+   della sezione 3.3 di setup-nuovo-pc.md. Poi compila l'APK con il preset android.
 
 Contesto da ricordare (salvalo nella tua memoria, sul vecchio PC c'era):
 - Pagina del piano: https://claude.ai/artifact/VUHTnwApVdiB4SR8E3yLT4, da leggere
   (azione read) e ripubblicare con url a fine di ogni tappa o sotto-tappa.
-- Ordine delle tappe: M0, M1, M4 (fatte), poi M5, M6, M7, M8, M3, M2, passaggio
+- Ordine delle tappe: M0, M1, M4, M5, M6, M7, M8 (fatte), poi M3, M2, passaggio
   definitivo, M9. Fino a M2 solo dati inventati, niente dati del foglio.
-- Prossima tappa: M5 (filtri, ricerca, riepilogo mensile, riconciliazione), su un
-  ramo sviluppo/m5. Prima di iniziare chiedimi se includere in M5 anche il
-  collegamento di un rimborso alla spesa originale.
-- La prova su telefono di M0, M1 e M4 non è ancora stata fatta.
+- Prossima tappa: M3 (backup, ripristino, export CSV), su un ramo sviluppo/m3.
+- La prova su telefono non è ancora stata fatta per nessuna tappa.
+- Le indicazioni di lavoro emerse finora e il lavoro
+  rimandato a M9 sono nelle sezioni 4.3 e 4.4 di setup-nuovo-pc.md.
 ```
 
 ---

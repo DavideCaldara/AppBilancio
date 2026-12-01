@@ -42,7 +42,7 @@ Dialog {
                 id: voce
                 required property var idSpesa
                 required property string descrizione
-                required property string data
+                required property string dataSpesa
                 required property string importo
                 required property string rimborsato
 
@@ -64,7 +64,7 @@ Dialog {
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: voce.rimborsato.length > 0 ? voce.data + " · " + voce.rimborsato : voce.data
+                            text: voce.rimborsato.length > 0 ? voce.dataSpesa + " · " + voce.rimborsato : voce.dataSpesa
                             elide: Text.ElideRight
                             font.pixelSize: 12
                             color: Stile.testoSecondario

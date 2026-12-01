@@ -49,7 +49,7 @@ QHash<int, QByteArray> ModelloSpese::roleNames() const
     return {
         {RuoloId, "idSpesa"},
         {RuoloDescrizione, "descrizione"},
-        {RuoloData, "data"},
+        {RuoloData, "dataSpesa"},
         {RuoloImporto, "importo"},
         {RuoloRimborsato, "rimborsato"},
     };

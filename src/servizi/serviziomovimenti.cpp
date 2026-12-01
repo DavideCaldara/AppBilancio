@@ -38,7 +38,12 @@ std::optional<Movimento> ServizioMovimenti::perId(Id id)
     return m_archivio.movimenti().perId(id);
 }
 
-std::vector<VoceMovimento> ServizioMovimenti::delMese(Mese mese)
+std::vector<VoceMovimento> ServizioMovimenti::delMese(Mese mese, const FiltroMovimenti &filtro)
+{
+    return nelPeriodo(mese.primoGiorno(), mese.ultimoGiorno(), filtro);
+}
+
+std::vector<VoceMovimento> ServizioMovimenti::nelPeriodo(Data da, Data a, const FiltroMovimenti &filtro)
 {
     std::map<Id, Categoria> categorie;
     for (Categoria &categoria : m_archivio.categorie().tutte(true))
@@ -47,7 +52,8 @@ std::vector<VoceMovimento> ServizioMovimenti::delMese(Mese mese)
     for (const Conto &conto : m_archivio.conti().tutti())
         nomiConti.emplace(conto.id, conto.nome);
 
-    std::vector<Movimento> movimenti = m_archivio.movimenti().nelPeriodo(mese.primoGiorno(), mese.ultimoGiorno());
+    std::vector<Movimento> movimenti = m_archivio.movimenti().nelPeriodo(da, a);
+    const std::string cercato = minuscolo(filtro.testo);
 
     // Rimborsi delle uscite del mese, di qualunque data.
     std::vector<Id> idUscite;
@@ -86,6 +92,28 @@ std::vector<VoceMovimento> ServizioMovimenti::delMese(Mese mese)
             if (const std::optional<Movimento> spesa = m_archivio.movimenti().perId(*movimento.rimborsaMovimentoId))
                 voce.descrizioneSpesaRimborsata = spesa->descrizione;
         }
+
+        // Filtri
+        if (filtro.soloTrasferimenti && movimento.tipo != TipoMovimento::Trasferimento)
+            continue;
+        if (filtro.categoria) {
+            bool corrisponde = movimento.categoriaId == filtro.categoria;
+            if (!corrisponde && movimento.categoriaId) {
+                const auto categoria = categorie.find(*movimento.categoriaId);
+                corrisponde = categoria != categorie.end() && categoria->second.padreId == filtro.categoria;
+            }
+            if (!corrisponde)
+                continue;
+        }
+        if (!cercato.empty()) {
+            const bool trovato = minuscolo(movimento.descrizione).find(cercato) != std::string::npos
+                || (movimento.nota && minuscolo(*movimento.nota).find(cercato) != std::string::npos)
+                || minuscolo(voce.nomeCategoria).find(cercato) != std::string::npos
+                || minuscolo(voce.nomeGruppo).find(cercato) != std::string::npos;
+            if (!trovato)
+                continue;
+        }
+
         voce.movimento = std::move(movimento);
         voci.push_back(std::move(voce));
     }

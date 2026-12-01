@@ -10,12 +10,36 @@ ModelloMovimenti::ModelloMovimenti(QObject *parent)
 {
 }
 
-void ModelloMovimenti::imposta(std::vector<VoceMovimento> voci, Id contoPrincipale)
+namespace {
+
+Denaro importoFirmato(const Movimento &m, Id contoPrincipale)
+{
+    // Per entrate e uscite il segno dipende dal tipo; per i trasferimenti
+    // dalla direzione rispetto al conto principale.
+    if (m.tipo == TipoMovimento::Trasferimento) {
+        const Denaro effetto = effettoSulConto(m, contoPrincipale);
+        return effetto.zero() ? m.importo : effetto;
+    }
+    return m.tipo == TipoMovimento::Entrata ? m.importo : -m.importo;
+}
+
+} // namespace
+
+void ModelloMovimenti::imposta(std::vector<VoceMovimento> voci, Id contoPrincipale, bool mostraAnno)
 {
     beginResetModel();
     m_voci = std::move(voci);
     m_contoPrincipale = contoPrincipale;
+    m_mostraAnno = mostraAnno;
     endResetModel();
+}
+
+Denaro ModelloMovimenti::totale() const
+{
+    Denaro somma;
+    for (const VoceMovimento &voce : m_voci)
+        somma += importoFirmato(voce.movimento, m_contoPrincipale);
+    return somma;
 }
 
 int ModelloMovimenti::rowCount(const QModelIndex &parent) const
@@ -30,15 +54,7 @@ QVariant ModelloMovimenti::data(const QModelIndex &index, int role) const
     const VoceMovimento &voce = m_voci[static_cast<std::size_t>(index.row())];
     const Movimento &m = voce.movimento;
 
-    // Per entrate e uscite il segno dipende dal tipo; per i trasferimenti
-    // dalla direzione rispetto al conto principale.
-    const auto importoFirmato = [&]() -> Denaro {
-        if (m.tipo == TipoMovimento::Trasferimento) {
-            const Denaro effetto = effettoSulConto(m, m_contoPrincipale);
-            return effetto.zero() ? m.importo : effetto;
-        }
-        return m.tipo == TipoMovimento::Entrata ? m.importo : -m.importo;
-    };
+    const auto firmato = [&]() { return importoFirmato(m, m_contoPrincipale); };
 
     switch (role) {
     case RuoloId:
@@ -46,7 +62,9 @@ QVariant ModelloMovimenti::data(const QModelIndex &index, int role) const
     case RuoloGiorno:
         return QString::fromStdString(m.data.iso());
     case RuoloTitoloGiorno:
-        return formato::titoloGiorno(m.data);
+        return m_mostraAnno
+            ? formato::maiuscolaIniziale(QLocale().toString(formato::data(m.data), QStringLiteral("dddd d MMMM yyyy")))
+            : formato::titoloGiorno(m.data);
     case Qt::DisplayRole:
     case RuoloDescrizione:
         if (!m.descrizione.empty())
@@ -66,10 +84,10 @@ QVariant ModelloMovimenti::data(const QModelIndex &index, int role) const
     case RuoloTipo:
         return QString::fromUtf8(testo(m.tipo).data(), static_cast<qsizetype>(testo(m.tipo).size()));
     case RuoloImporto:
-        return formato::importoConSegno(importoFirmato());
+        return formato::importoConSegno(firmato());
     case RuoloSegno: {
-        const Denaro firmato = importoFirmato();
-        return firmato.positivo() ? 1 : (firmato.negativo() ? -1 : 0);
+        const Denaro valore = firmato();
+        return valore.positivo() ? 1 : (valore.negativo() ? -1 : 0);
     }
     case RuoloEsclusa:
         return m.esclusaDalleStatistiche;

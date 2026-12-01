@@ -74,6 +74,15 @@ Page {
             RiepilogoMese {
                 Layout.fillWidth: true
                 Layout.margins: 16
+                Layout.bottomMargin: 8
+                home: pagina.home
+                largo: pagina.largo
+            }
+
+            BarraFiltri {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 home: pagina.home
                 largo: pagina.largo
             }
@@ -82,7 +91,9 @@ Page {
                 Layout.fillWidth: true
                 Layout.margins: 32
                 visible: pagina.home.numeroMovimenti === 0
-                text: qsTr("Nessun movimento in questo mese.\nTocca «+» per aggiungerne uno.")
+                text: pagina.home.filtroAttivo
+                      ? qsTr("Nessun movimento corrisponde alla ricerca.")
+                      : qsTr("Nessun movimento in questo mese.\nTocca «+» per aggiungerne uno.")
                 horizontalAlignment: Text.AlignHCenter
                 color: Stile.testoSecondario
                 wrapMode: Text.WordWrap

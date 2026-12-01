@@ -36,7 +36,10 @@ public:
 
     explicit ModelloMovimenti(QObject *parent = nullptr);
 
-    void imposta(std::vector<VoceMovimento> voci, Id contoPrincipale);
+    // mostraAnno: i titoli dei giorni includono l'anno (ricerca in tutti i mesi).
+    void imposta(std::vector<VoceMovimento> voci, Id contoPrincipale, bool mostraAnno = false);
+    // Somma degli importi con segno rispetto al conto principale.
+    Denaro totale() const;
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -45,6 +48,7 @@ public:
 private:
     std::vector<VoceMovimento> m_voci;
     Id m_contoPrincipale = 0;
+    bool m_mostraAnno = false;
 };
 
 } // namespace bilancio

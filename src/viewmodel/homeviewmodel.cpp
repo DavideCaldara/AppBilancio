@@ -1,5 +1,6 @@
 #include "viewmodel/homeviewmodel.h"
 
+#include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/serviziosaldi.h"
 #include "viewmodel/formato.h"
@@ -10,16 +11,19 @@ namespace {
 constexpr int durataAnnullaMs = 6000;
 }
 
-HomeViewModel::HomeViewModel(ServizioMovimenti &movimenti, ServizioSaldi &saldi, QObject *parent)
+HomeViewModel::HomeViewModel(ServizioMovimenti &movimenti, ServizioSaldi &saldi, ServizioCategorie &categorie,
+                             QObject *parent)
     : QObject(parent)
     , m_servizioMovimenti(movimenti)
     , m_servizioSaldi(saldi)
+    , m_servizioCategorie(categorie)
     , m_mese(Mese::di(movimenti.oggi()))
     , m_modello(this)
 {
     m_scadenzaAnnulla.setSingleShot(true);
     m_scadenzaAnnulla.setInterval(durataAnnullaMs);
     connect(&m_scadenzaAnnulla, &QTimer::timeout, this, [this] { impostaAnnullabile(0); });
+    aggiornaOpzioniFiltro();
     aggiorna();
 }
 
@@ -53,12 +57,96 @@ void HomeViewModel::ricarica()
         m_entrate = formato::importo(riepilogo.totali.entrate);
         m_usciteEffettive = formato::importo(riepilogo.totali.usciteEffettive);
         m_versato = formato::importo(riepilogo.totali.trasferimentiInUscita);
-        m_modello.imposta(m_servizioMovimenti.delMese(m_mese), principale);
+        FiltroMovimenti filtro;
+        filtro.testo = m_testoRicerca.trimmed().toStdString();
+        if (m_filtroCategoria == soloTrasferimenti)
+            filtro.soloTrasferimenti = true;
+        else if (m_filtroCategoria > 0)
+            filtro.categoria = m_filtroCategoria;
+
+        // La ricerca in tutti i mesi vale solo se c'è un testo da cercare.
+        const bool ovunque = m_cercaInTuttiIMesi && !filtro.testo.empty();
+        m_modello.imposta(ovunque
+                              ? m_servizioMovimenti.nelPeriodo(*Data::crea(1, 1, 1), *Data::crea(9999, 12, 31), filtro)
+                              : m_servizioMovimenti.delMese(m_mese, filtro),
+                          principale, ovunque);
+        const int trovati = m_modello.rowCount();
+        m_riepilogoFiltro = filtro.attivo()
+            ? (trovati == 1 ? tr("1 movimento trovato%1 · totale %2") : tr("%3 movimenti trovati%1 · totale %2").arg(trovati))
+                  .arg(ovunque ? tr(" in tutti i mesi") : QString(), formato::importoConSegno(m_modello.totale()))
+            : QString();
     } catch (const std::exception &errore) {
         m_errore = tr("Impossibile leggere i movimenti: %1").arg(QString::fromUtf8(errore.what()));
         m_modello.imposta({}, 0);
     }
     emit datiCambiati();
+}
+
+bool HomeViewModel::filtroAttivo() const
+{
+    return !m_testoRicerca.trimmed().isEmpty() || m_filtroCategoria != tutteLeCategorie;
+}
+
+void HomeViewModel::setTestoRicerca(const QString &testo)
+{
+    if (testo == m_testoRicerca)
+        return;
+    m_testoRicerca = testo;
+    emit filtriCambiati();
+    aggiorna();
+}
+
+void HomeViewModel::setFiltroCategoria(qint64 id)
+{
+    if (id == m_filtroCategoria)
+        return;
+    m_filtroCategoria = id;
+    emit filtriCambiati();
+    aggiorna();
+}
+
+void HomeViewModel::setCercaInTuttiIMesi(bool ovunque)
+{
+    if (ovunque == m_cercaInTuttiIMesi)
+        return;
+    m_cercaInTuttiIMesi = ovunque;
+    emit filtriCambiati();
+    aggiorna();
+}
+
+void HomeViewModel::azzeraFiltri()
+{
+    m_testoRicerca.clear();
+    m_filtroCategoria = tutteLeCategorie;
+    m_cercaInTuttiIMesi = false;
+    emit filtriCambiati();
+    aggiorna();
+}
+
+void HomeViewModel::aggiornaOpzioniFiltro()
+{
+    QVariantList opzioni;
+    const auto aggiungi = [&opzioni](qint64 id, const QString &nome, bool gruppo) {
+        opzioni.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("nome"), nome},
+                                   {QStringLiteral("gruppo"), gruppo}});
+    };
+    aggiungi(tutteLeCategorie, tr("Tutte le categorie"), true);
+    aggiungi(soloTrasferimenti, tr("Investimenti (trasferimenti)"), true);
+    try {
+        // Gruppi seguiti dalle loro categorie, comprese le archiviate (servono per cercare nel passato).
+        std::optional<Id> gruppoCorrente;
+        for (const VoceCategoria &voce : m_servizioCategorie.elenco(true)) {
+            if (voce.categoria.padreId != gruppoCorrente) {
+                gruppoCorrente = voce.categoria.padreId;
+                aggiungi(*gruppoCorrente, QString::fromStdString(voce.nomeGruppo), true);
+            }
+            aggiungi(voce.categoria.id, QStringLiteral("    ") + QString::fromStdString(voce.categoria.nome), false);
+        }
+    } catch (const std::exception &errore) {
+        m_errore = tr("Impossibile leggere le categorie: %1").arg(QString::fromUtf8(errore.what()));
+    }
+    m_opzioniFiltro = opzioni;
+    emit opzioniFiltroCambiate();
 }
 
 void HomeViewModel::mesePrecedente()

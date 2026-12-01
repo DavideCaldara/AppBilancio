@@ -23,6 +23,16 @@ struct VoceMovimento
     std::string descrizioneSpesaRimborsata;  // per un rimborso: la spesa collegata
 };
 
+// Filtri della lista dei movimenti (sezione 8: ricerca e filtro per categoria).
+struct FiltroMovimenti
+{
+    std::string testo;                 // cercato in descrizione, nota e categoria
+    std::optional<Id> categoria;       // una categoria o un gruppo (con tutte le sue categorie)
+    bool soloTrasferimenti = false;
+
+    bool attivo() const { return !testo.empty() || categoria || soloTrasferimenti; }
+};
+
 // Un'uscita che si può collegare a un rimborso, con quanto è già stato rimborsato.
 struct SpesaRimborsabile
 {
@@ -44,7 +54,9 @@ public:
     std::optional<Movimento> perId(Id id);
 
     // Movimenti del mese nell'ordine della sezione 6 (data e id decrescenti).
-    std::vector<VoceMovimento> delMese(Mese mese);
+    std::vector<VoceMovimento> delMese(Mese mese, const FiltroMovimenti &filtro = {});
+    // Come delMese() ma su un intervallo qualsiasi (per la ricerca in tutti i mesi).
+    std::vector<VoceMovimento> nelPeriodo(Data da, Data a, const FiltroMovimenti &filtro = {});
 
     // Verifica i vincoli del dominio e, se il movimento è valido, lo salva
     // assegnandogli id e tracciamento. Restituisce gli errori (vuoto = salvato).

@@ -107,7 +107,7 @@ int main(int argc, char *argv[])
     ServizioCategorie servizioCategorie(*archivio);
 
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, erroreAvvio);
-    HomeViewModel home(servizioMovimenti, servizioSaldi);
+    HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie);
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
 

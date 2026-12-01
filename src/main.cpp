@@ -2,6 +2,7 @@
 #include "dati/orologiosistema.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziobackup.h"
+#include "servizi/servizioesportazionecsv.h"
 #include "servizi/serviziodatiesempio.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/servizioprovacalcoli.h"
@@ -124,6 +125,7 @@ int main(int argc, char *argv[])
 
     ServizioStato servizioStato(*archivio);
     ServizioBackup servizioBackup(*archivio);
+    ServizioEsportazioneCsv servizioEsportazioneCsv(*archivio);
     ServizioMovimenti servizioMovimenti(*archivio, orologio);
     ServizioSaldi servizioSaldi(*archivio);
     ServizioDatiEsempio servizioDatiEsempio(*archivio, orologio);
@@ -137,7 +139,8 @@ int main(int argc, char *argv[])
     RicorrentiViewModel ricorrenti(servizioRicorrenze);
     ricorrenti.genera();
 
-    StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, &servizioBackup, erroreAvvio);
+    StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, &servizioBackup,
+                         &servizioEsportazioneCsv, erroreAvvio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie);
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);

@@ -111,6 +111,42 @@ Page {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
+                title: qsTr("Esporta movimenti")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Esporta tutti i movimenti attivi in CSV UTF-8, con conti, categorie, descrizioni e importi in euro.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                    Button {
+                        visible: Qt.platform.os !== "android"
+                        text: qsTr("Esporta CSV")
+                        onClicked: selettoreCsv.open()
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: pagina.stato.esitoEsportazioneCsv
+                        wrapMode: Text.WordWrap
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("La condivisione del CSV su Android sarà aggiunta nella prossima sotto-tappa.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                }
+            }
+
+            GroupBox {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 title: qsTr("Backup database")
 
                 ColumnLayout {
@@ -205,7 +241,7 @@ Page {
             Label {
                 Layout.margins: 16
                 Layout.fillWidth: true
-                text: qsTr("Gestione di categorie, ripristino ed export arriveranno nelle prossime sotto-tappe.")
+                text: qsTr("Gestione delle categorie e condivisione dei file su Android arriveranno nelle prossime sotto-tappe.")
                 color: Stile.testoSecondario
                 wrapMode: Text.WordWrap
             }
@@ -231,6 +267,15 @@ Page {
             pagina.backupSelezionato = selectedFile
             confermaRipristino.open()
         }
+    }
+
+    FileDialog {
+        id: selettoreCsv
+        title: qsTr("Salva l'export CSV")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "csv"
+        nameFilters: [qsTr("File CSV (*.csv)")]
+        onAccepted: pagina.stato.esportaCsv(selectedFile)
     }
 
     Dialog {

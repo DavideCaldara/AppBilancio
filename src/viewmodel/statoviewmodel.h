@@ -10,6 +10,7 @@ namespace bilancio {
 class ServizioDatiEsempio;
 class ServizioProvaCalcoli;
 class ServizioBackup;
+class ServizioEsportazioneCsv;
 class ServizioStato;
 
 // Viewmodel della sezione «Informazioni e sviluppo» delle impostazioni:
@@ -31,6 +32,7 @@ class StatoViewModel : public QObject
     Q_PROPERTY(QString esitoBackup READ esitoBackup NOTIFY statoCambiato)
     Q_PROPERTY(QString esitoRipristino READ esitoRipristino NOTIFY statoCambiato)
     Q_PROPERTY(bool ripristinoPronto READ ripristinoPronto NOTIFY statoCambiato)
+    Q_PROPERTY(QString esitoEsportazioneCsv READ esitoEsportazioneCsv NOTIFY statoCambiato)
     Q_PROPERTY(QString resocontoProva READ resocontoProva NOTIFY resocontoProvaCambiato)
 
 public:
@@ -38,6 +40,7 @@ public:
     // in quel caso la finestra mostra erroreAvvio.
     StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEsempio, ServizioProvaCalcoli *prova,
                    ServizioBackup *backup,
+                   ServizioEsportazioneCsv *esportazioneCsv,
                    QString erroreAvvio, QObject *parent = nullptr);
 
     QString erroreAvvio() const { return m_erroreAvvio; }
@@ -51,6 +54,7 @@ public:
     QString esitoBackup() const { return m_esitoBackup; }
     QString esitoRipristino() const { return m_esitoRipristino; }
     bool ripristinoPronto() const { return m_ripristinoPronto; }
+    QString esitoEsportazioneCsv() const { return m_esitoEsportazioneCsv; }
     QString resocontoProva() const { return m_resocontoProva; }
 
     Q_INVOKABLE void aggiorna();
@@ -58,6 +62,7 @@ public:
     Q_INVOKABLE void eseguiProvaCalcoli();
     Q_INVOKABLE void creaBackup(const QUrl &urlDestinazione);
     Q_INVOKABLE void ripristinaBackup(const QUrl &urlBackup);
+    Q_INVOKABLE void esportaCsv(const QUrl &urlDestinazione);
 
 signals:
     void statoCambiato();
@@ -70,6 +75,7 @@ private:
     ServizioDatiEsempio *m_servizioDatiEsempio;
     ServizioProvaCalcoli *m_servizioProva;
     ServizioBackup *m_servizioBackup;
+    ServizioEsportazioneCsv *m_servizioEsportazioneCsv;
 
     QString m_erroreAvvio;
     QString m_percorsoDatabase;
@@ -82,6 +88,7 @@ private:
     QString m_esitoBackup;
     QString m_esitoRipristino;
     bool m_ripristinoPronto = false;
+    QString m_esitoEsportazioneCsv;
     QString m_resocontoProva;
 };
 

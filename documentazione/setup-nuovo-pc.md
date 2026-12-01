@@ -21,14 +21,14 @@ Le versioni e i percorsi indicati qui sono quelli di `CLAUDE.md` (sezione «Ambi
 | Visual Studio Community 2026 | 18.12.1, MSVC **14.52.37025** (cl 19.52), Windows SDK 10.0.26100.0 | `C:\Program Files\Microsoft Visual Studio\18\Community` |
 | Ninja | 1.13.2, fornito con gli strumenti CMake di Visual Studio | `…\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
 | Qt | **6.12.0**, kit `msvc2022_64` e `android_arm64_v8a` | `C:\Qt\6.12.0\…` |
-| Qt Creator | 21.0.0 | `C:\Qt\Tools\QtCreator` |
+| Qt Creator | 21.0.0; impostazioni Android OK, kit `arm64-v8a` e Galaxy rilevati; app avviata sul telefono | `C:\Qt\Tools\QtCreator` |
 | CMake | **3.30.5**, quello fornito da Qt | `C:\Qt\Tools\CMake_64\bin` |
-| JDK | **21** (Microsoft Build of OpenJDK), da installare | `%LOCALAPPDATA%\Programs\jdk-21` |
-| Android SDK | cmdline-tools latest, platform-tools, `platforms;android-36`, `build-tools;36.0.0`, USB driver; da installare | `%LOCALAPPDATA%\Android\Sdk` |
-| Android NDK | **r27c (27.2.12479018)**, da installare | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
+| JDK | **21.0.13.1** (Microsoft Build of OpenJDK), installato | `%LOCALAPPDATA%\Programs\jdk-21` |
+| Android SDK | command-line tools **15859902**, Platform Tools **37.0.3**, API 36 e Build Tools 36.0.0 installati; licenze accettate | `%LOCALAPPDATA%\Android\Sdk` |
+| Android NDK | **r27c (27.2.12479018)**, installato | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
 | Gradle / AGP | 9.5.1 / 9.2.1, scaricati in automatico al primo build Android | `%USERPROFILE%\.gradle` |
 
-Questo è l'ambiente rilevato sul PC corrente. La build desktop in Qt Creator 21 è riuscita usando MSVC 14.52.37025 con il kit Qt `msvc2022_64`. JDK, Android SDK e NDK restano da configurare; il telefono non è ancora disponibile per la prova.
+Questo è l'ambiente rilevato sul PC corrente. La build desktop in Qt Creator 21 è riuscita usando MSVC 14.52.37025 con il kit Qt `msvc2022_64`. JDK 21, Android SDK API 36, Build Tools 36.0.0 e NDK r27c sono installati; il Galaxy A52s 5G (`SM-A528B`) è autorizzato in ADB e compare in Qt Creator. Il kit Android `arm64-v8a` è stato rilevato e l'app è stata avviata correttamente sul telefono. Gli avvisi OpenSSL sono opzionali per questo progetto.
 
 ---
 
@@ -117,21 +117,21 @@ Si usa lo zip della Microsoft Build of OpenJDK, senza installer.
 
 Tutto va in **`%LOCALAPPDATA%\Android\Sdk`**. Non serve Android Studio.
 
-1. Scarica i command-line tools: <https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip>. Lo SHA-256 atteso è:
+1. Scarica i command-line tools: <https://dl.google.com/android/repository/commandlinetools-win-15859902_latest.zip>. Lo SHA-256 atteso è:
 
    ```text
-   4d6931209eebb1bfb7c7e8b240a6a3cb3ab24479ea294f3539429574b1eec862
+   90ae805d20434428bffcb699c290860f19bb5f66a67e6b330067e3de801fb04a
    ```
 
    ```powershell
-   (Get-FileHash "$env:USERPROFILE\Downloads\commandlinetools-win-11076708_latest.zip" -Algorithm SHA256).Hash
+   (Get-FileHash "$env:USERPROFILE\Downloads\commandlinetools-win-15859902_latest.zip" -Algorithm SHA256).Hash
    ```
 
 2. Lo zip contiene una cartella `cmdline-tools` con dentro `bin`, `lib`, ecc. Va estratto in modo che il percorso finale sia **`%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat`** (cioè il contenuto di `cmdline-tools` dello zip va dentro una cartella chiamata `latest`):
 
    ```powershell
    $sdk = "$env:LOCALAPPDATA\Android\Sdk"
-   Expand-Archive "$env:USERPROFILE\Downloads\commandlinetools-win-11076708_latest.zip" "$sdk\tmp-cmdline"
+   Expand-Archive "$env:USERPROFILE\Downloads\commandlinetools-win-15859902_latest.zip" "$sdk\tmp-cmdline"
    New-Item -ItemType Directory -Force "$sdk\cmdline-tools" | Out-Null
    Move-Item "$sdk\tmp-cmdline\cmdline-tools" "$sdk\cmdline-tools\latest"
    Remove-Item "$sdk\tmp-cmdline"
@@ -146,7 +146,7 @@ Tutto va in **`%LOCALAPPDATA%\Android\Sdk`**. Non serve Android Studio.
 4. Installa i pacchetti (circa 2–3 GB, l'NDK è la parte più grossa):
 
    ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="$env:LOCALAPPDATA\Android\Sdk" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "extras;google;usb_driver"
+   & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="$env:LOCALAPPDATA\Android\Sdk" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
    ```
 
 5. Verifica:
@@ -157,7 +157,7 @@ Tutto va in **`%LOCALAPPDATA%\Android\Sdk`**. Non serve Android Studio.
 
    Devono comparire i cinque pacchetti del punto 4 e `ndk\27.2.12479018` deve esistere.
 
-6. Driver USB per il telefono: il pacchetto `extras;google;usb_driver` finisce in `%LOCALAPPDATA%\Android\Sdk\extras\google\usb_driver`. Per molti telefoni Windows installa da solo il driver giusto; se `adb devices` non vede il telefono, da Gestione dispositivi → aggiorna driver → «Cerca il driver nel computer» indica quella cartella (serve un account amministratore).
+6. Driver USB facoltativo: il pacchetto `extras;google;usb_driver` serve solo se `adb devices` non rileva il telefono. Se necessario, installalo con `sdkmanager "extras;google;usb_driver"`; poi da Gestione dispositivi → aggiorna driver → «Cerca il driver nel computer» indica `%LOCALAPPDATA%\Android\Sdk\extras\google\usb_driver` (serve un account amministratore). Su questo PC ADB rileva già il Galaxy, quindi il driver extra non serve.
 
 `sdkmanager` non richiede che `ANDROID_HOME` o `ANDROID_SDK_ROOT` siano impostate: i preset CMake passano i percorsi esplicitamente.
 
@@ -345,7 +345,7 @@ Se `cmake` non è nel PATH di sistema, usa quello di Qt: `& C:\Qt\Tools\CMake_64
    Il telefono deve comparire con lo stato `device` (non `unauthorized`).
 3. In Qt Creator, con il progetto aperto, seleziona il kit **Android Qt 6.12.0 Clang arm64-v8a** (o il preset `android`) e come dispositivo il telefono.
 4. Premi **Esegui** (triangolo verde). Qt Creator compila, installa l'APK e avvia l'app «Bilancio» sul telefono.
-5. Prove da fare, perché sul vecchio PC **non sono ancora state fatte sul telefono** per nessuna tappa (M0, M1, M4–M8 sono state provate solo su desktop):
+5. L'avvio dell'app è stato verificato sul nuovo PC. Prove funzionali ancora da fare sul telefono (M0, M1, M4–M8 sono state provate solo su desktop):
    - l'app parte e crea il database (M0, M1);
    - dalla pagina Impostazioni si caricano i dati di esempio;
    - home: liquidità e riepilogo; aggiunta con il tastierino, modifica, eliminazione con scorrimento e «Annulla»; tasto indietro di Android che chiude il modulo (M4);
@@ -384,8 +384,8 @@ Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: 
   - M7: spese ricorrenti (regole, arretrati, idempotenza, scadenze da confermare, «Rendi ricorrente»);
   - M8: investimenti (strumenti, valutazioni, versato, rendimento, patrimonio con interruttore per gli esterni, strumento nei trasferimenti e nelle regole).
 - La **prossima tappa è M3**: backup e ripristino del file del database (snapshot con `VACUUM INTO`), export CSV, condivisione con il menu di Android. Fatto quando: il database preparato sul PC si ripristina sul telefono. Poi M2 (importer del foglio), il passaggio definitivo e M9.
-- **M3 in corso su questo PC:** la creazione di uno snapshot coerente del database è implementata nelle Impostazioni; restano ripristino, export CSV, condivisione Android e prova sul telefono.
-- **La prova sul telefono non è ancora stata fatta per nessuna tappa**: va fatta sul nuovo PC (sezione 3.5), al più tardi durante M3, che la richiede comunque.
+- **M3 in corso su questo PC:** snapshot, ripristino ed export CSV desktop sono implementati e confermati dall'utente. È implementata la condivisione Android di backup/CSV e la selezione del backup dal selettore documenti; da compilare e provare manualmente sul Galaxy.
+- **La prova funzionale sul telefono resta da fare**: l'app si è avviata correttamente; per M3 vanno confermati menu di condivisione, selezione del backup e applicazione del ripristino (sezione 3.5).
 - **Lavoro rimandato a M9 (rifiniture)**: icone nella barra di navigazione (ora solo testo); avvisi di stile di `qmllint` (`cmake --build --preset desktop --target bilancio_qmllint`): accessi non qualificati, dimensioni fissate dentro i layout, tipi dei modelli C++ non risolti; tasto «±» per un saldo bancario negativo nel tastierino; ricerca che non distingue le maiuscole accentate.
 - Il database di sviluppo del vecchio PC non aveva strumenti: sul nuovo PC, con `--dati-esempio` su un database vuoto, si parte direttamente con fondo e polizza di esempio.
 
@@ -429,7 +429,7 @@ Contesto da ricordare (salvalo nella tua memoria, sul vecchio PC c'era):
 - Ordine delle tappe: M0, M1, M4, M5, M6, M7, M8 (fatte), poi M3, M2, passaggio
   definitivo, M9. Fino a M2 solo dati inventati, niente dati del foglio.
 - Prossima tappa: M3 (backup, ripristino, export CSV), su un ramo sviluppo/m3.
-- La prova su telefono non è ancora stata fatta per nessuna tappa.
+- L'app si è avviata sul Galaxy A52s 5G; le prove funzionali delle tappe restano da fare sul telefono.
 - Le indicazioni di lavoro emerse finora e il lavoro
   rimandato a M9 sono nelle sezioni 4.3 e 4.4 di setup-nuovo-pc.md.
 ```

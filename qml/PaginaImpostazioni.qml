@@ -127,18 +127,17 @@ Page {
                         text: qsTr("Esporta CSV")
                         onClicked: selettoreCsv.open()
                     }
+                    Button {
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("Condividi CSV")
+                        highlighted: true
+                        onClicked: pagina.stato.condividiCsv()
+                    }
                     Label {
                         Layout.fillWidth: true
                         visible: text.length > 0
                         text: pagina.stato.esitoEsportazioneCsv
                         wrapMode: Text.WordWrap
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: Qt.platform.os === "android"
-                        text: qsTr("La condivisione del CSV su Android sarà aggiunta nella prossima sotto-tappa.")
-                        wrapMode: Text.WordWrap
-                        color: Stile.testoSecondario
                     }
                 }
             }
@@ -154,7 +153,7 @@ Page {
                     spacing: 8
                     Label {
                         Layout.fillWidth: true
-                        text: qsTr("Salva una copia coerente del database. Se il file esiste già, viene sostituito solo dopo aver creato correttamente il nuovo backup.")
+                        text: qsTr("Crea una copia coerente del database. Su Android puoi condividerla con le app disponibili.")
                         wrapMode: Text.WordWrap
                         color: Stile.testoSecondario
                     }
@@ -164,12 +163,11 @@ Page {
                         highlighted: true
                         onClicked: selettoreBackup.open()
                     }
-                    Label {
-                        Layout.fillWidth: true
+                    Button {
                         visible: Qt.platform.os === "android"
-                        text: qsTr("La creazione e la condivisione del backup su Android saranno aggiunte nella prossima sotto-tappa.")
-                        wrapMode: Text.WordWrap
-                        color: Stile.testoSecondario
+                        text: qsTr("Crea e condividi backup")
+                        highlighted: true
+                        onClicked: pagina.stato.condividiBackup()
                     }
                     Label {
                         Layout.fillWidth: true
@@ -179,6 +177,11 @@ Page {
                     }
                     Button {
                         visible: Qt.platform.os !== "android"
+                        text: qsTr("Ripristina da backup")
+                        onClicked: selettoreRipristino.open()
+                    }
+                    Button {
+                        visible: Qt.platform.os === "android"
                         text: qsTr("Ripristina da backup")
                         onClicked: selettoreRipristino.open()
                     }
@@ -192,13 +195,6 @@ Page {
                         visible: pagina.stato.ripristinoPronto
                         text: qsTr("Chiudi l'app e applica il ripristino")
                         onClicked: Qt.quit()
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: Qt.platform.os === "android"
-                        text: qsTr("La selezione e il ripristino dei backup su Android saranno aggiunti con la condivisione file.")
-                        wrapMode: Text.WordWrap
-                        color: Stile.testoSecondario
                     }
                 }
             }
@@ -252,7 +248,7 @@ Page {
         id: selettoreBackup
         title: qsTr("Salva backup del database")
         fileMode: FileDialog.SaveFile
-        nameFilters: [qsTr("Database SQLite (*.db)")]
+        nameFilters: Qt.platform.os === "android" ? [] : [qsTr("Database SQLite (*.db)")]
         onAccepted: {
             pagina.stato.creaBackup(selectedFile)
         }

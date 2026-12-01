@@ -163,6 +163,8 @@ set_target_properties(bilancio PROPERTIES
     QT_ANDROID_VERSION_CODE 1
     QT_ANDROID_MIN_SDK_VERSION 28
     QT_ANDROID_TARGET_SDK_VERSION 36
+    QT_ANDROID_APP_ICON "@drawable/portafoglio"
+    QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
 )
 
 bilancio_imposta_avvisi(bilancio)

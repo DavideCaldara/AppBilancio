@@ -63,6 +63,8 @@ public:
     Q_INVOKABLE void creaBackup(const QUrl &urlDestinazione);
     Q_INVOKABLE void ripristinaBackup(const QUrl &urlBackup);
     Q_INVOKABLE void esportaCsv(const QUrl &urlDestinazione);
+    Q_INVOKABLE void condividiBackup();
+    Q_INVOKABLE void condividiCsv();
 
 signals:
     void statoCambiato();

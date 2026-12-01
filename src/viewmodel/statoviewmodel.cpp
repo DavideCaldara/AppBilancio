@@ -7,13 +7,62 @@
 #include "servizi/serviziostato.h"
 
 #include <QFileInfo>
+#include <QDir>
+#include <QDateTime>
+#include <QFile>
+#include <QFileInfo>
+#include <QStandardPaths>
 #include <QSaveFile>
 #include <QStringList>
+
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#include <QtCore/qcoreapplication_platform.h>
+#endif
 
 #include <exception>
 #include <stdexcept>
 
 namespace bilancio {
+
+namespace {
+
+QString percorsoCondivisione(const QString &nome)
+{
+    const QString cartella = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                             + QStringLiteral("/condivisione");
+    if (!QDir().mkpath(cartella))
+        throw std::runtime_error("Impossibile creare la cartella temporanea per la condivisione.");
+    return cartella + QLatin1Char('/') + QDateTime::currentDateTimeUtc().toString("yyyyMMdd-HHmmss-zzz-") + nome;
+}
+
+#ifdef Q_OS_ANDROID
+bool condividiFileAndroid(const QString &percorso, const char *tipo, const QString &titolo)
+{
+    const auto context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject tipoJni = QJniObject::fromString(QString::fromLatin1(tipo));
+    const QJniObject titoloJni = QJniObject::fromString(titolo);
+    const QJniObject percorsoJni = QJniObject::fromString(percorso);
+    return QJniObject::callStaticMethod<jboolean>(
+               "it/personale/bilancio/CondivisioneFile", "condividi",
+               "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z",
+               context.object<jobject>(), percorsoJni.object<jstring>(), tipoJni.object<jstring>(),
+               titoloJni.object<jstring>()) == JNI_TRUE;
+}
+
+bool copiaUriAndroid(const QUrl &uri, const QString &destinazione)
+{
+    const auto context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject uriJni = QJniObject::fromString(uri.toString());
+    const QJniObject destinazioneJni = QJniObject::fromString(destinazione);
+    return QJniObject::callStaticMethod<jboolean>(
+               "it/personale/bilancio/CondivisioneFile", "copiaUri",
+               "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z",
+               context.object<jobject>(), uriJni.object<jstring>(), destinazioneJni.object<jstring>()) == JNI_TRUE;
+}
+#endif
+
+} // namespace
 
 StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEsempio, ServizioProvaCalcoli *prova,
                                ServizioBackup *backup,
@@ -106,7 +155,23 @@ void StatoViewModel::ripristinaBackup(const QUrl &urlBackup)
     if (!m_servizioBackup)
         return;
 
-    const QString percorsoBackup = urlBackup.toLocalFile();
+    QString percorsoBackup = urlBackup.toLocalFile();
+#ifdef Q_OS_ANDROID
+    bool backupTemporaneo = false;
+    if (urlBackup.scheme() == QStringLiteral("content")) {
+        try {
+            percorsoBackup = percorsoCondivisione(QStringLiteral("ripristino.db"));
+            backupTemporaneo = true;
+            if (!copiaUriAndroid(urlBackup, percorsoBackup))
+                throw std::runtime_error("Impossibile leggere il file selezionato dal telefono.");
+        } catch (const std::exception &errore) {
+            m_esitoRipristino = tr("Ripristino non riuscito: %1").arg(QString::fromUtf8(errore.what()));
+            m_ripristinoPronto = false;
+            emit statoCambiato();
+            return;
+        }
+    }
+#endif
     if (percorsoBackup.isEmpty()) {
         m_esitoRipristino = tr("Il percorso selezionato non è un file locale.");
         m_ripristinoPronto = false;
@@ -122,6 +187,10 @@ void StatoViewModel::ripristinaBackup(const QUrl &urlBackup)
         m_esitoRipristino = tr("Ripristino non riuscito: %1").arg(QString::fromUtf8(errore.what()));
         m_ripristinoPronto = false;
     }
+#ifdef Q_OS_ANDROID
+    if (backupTemporaneo)
+        QFile::remove(percorsoBackup);
+#endif
     emit statoCambiato();
 }
 
@@ -152,6 +221,54 @@ void StatoViewModel::esportaCsv(const QUrl &urlDestinazione)
         m_esitoEsportazioneCsv = tr("Export CSV non riuscito: %1").arg(QString::fromUtf8(errore.what()));
     }
     emit statoCambiato();
+}
+
+void StatoViewModel::condividiBackup()
+{
+#ifdef Q_OS_ANDROID
+    if (!m_servizioBackup)
+        return;
+    QString percorso;
+    try {
+        percorso = percorsoCondivisione(QStringLiteral("backup.db"));
+        m_servizioBackup->creaBackup(percorso.toUtf8().toStdString());
+        if (!condividiFileAndroid(percorso, "application/octet-stream", tr("Condividi backup")))
+            throw std::runtime_error("Android non è riuscito ad aprire il menu di condivisione.");
+        m_esitoBackup = tr("Backup pronto per la condivisione.");
+    } catch (const std::exception &errore) {
+        if (!percorso.isEmpty()) QFile::remove(percorso);
+        m_esitoBackup = tr("Backup non riuscito: %1").arg(QString::fromUtf8(errore.what()));
+    }
+    emit statoCambiato();
+#endif
+}
+
+void StatoViewModel::condividiCsv()
+{
+#ifdef Q_OS_ANDROID
+    if (!m_servizioEsportazioneCsv)
+        return;
+    QString percorso;
+    try {
+        percorso = percorsoCondivisione(QStringLiteral("movimenti.csv"));
+        const std::string csv = m_servizioEsportazioneCsv->genera();
+        QSaveFile file(percorso);
+        if (!file.open(QIODevice::WriteOnly))
+            throw std::runtime_error(file.errorString().toStdString());
+        if (file.write("\xEF\xBB\xBF", 3) != 3
+            || file.write(csv.data(), static_cast<qint64>(csv.size())) != static_cast<qint64>(csv.size()))
+            throw std::runtime_error(file.errorString().toStdString());
+        if (!file.commit())
+            throw std::runtime_error(file.errorString().toStdString());
+        if (!condividiFileAndroid(percorso, "text/csv", tr("Condividi CSV")))
+            throw std::runtime_error("Android non è riuscito ad aprire il menu di condivisione.");
+        m_esitoEsportazioneCsv = tr("CSV pronto per la condivisione.");
+    } catch (const std::exception &errore) {
+        if (!percorso.isEmpty()) QFile::remove(percorso);
+        m_esitoEsportazioneCsv = tr("Export CSV non riuscito: %1").arg(QString::fromUtf8(errore.what()));
+    }
+    emit statoCambiato();
+#endif
 }
 
 } // namespace bilancio

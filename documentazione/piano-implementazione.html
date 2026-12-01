@@ -68,7 +68,7 @@
     .metric { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
     .metric strong { display: block; font-size: 24px; }
     .meter { height: 8px; margin: 12px 0 5px; border-radius: 10px; background: var(--soft-todo); overflow: hidden; }
-    .meter span { display: block; width: 70%; height: 100%; background: var(--done); }
+    .meter span { display: block; width: 80%; height: 100%; background: var(--done); }
     .roadmap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .step {
       border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px;
@@ -101,19 +101,19 @@
       <div class="meta">
         <span class="chip">Aggiornato: 1 dicembre 2026</span>
         <span class="chip">Ramo: sviluppo/m3</span>
-        <span class="chip">Prossima tappa: M3</span>
+        <span class="chip">Prossima tappa: M2</span>
       </div>
     </header>
 
     <section aria-labelledby="stato">
       <h2 id="stato">Stato generale</h2>
       <div class="summary">
-        <div class="metric"><strong>7</strong><span class="muted">tappe completate: M0, M1, M4–M8</span></div>
-        <div class="metric"><strong>1</strong><span class="muted">tappa in corso: M3</span></div>
-        <div class="metric"><strong>2</strong><span class="muted">tappe successive: M2 e M9</span></div>
+        <div class="metric"><strong>8</strong><span class="muted">tappe completate: M0, M1, M3, M4–M8</span></div>
+        <div class="metric"><strong>1</strong><span class="muted">tappa in corso: M2</span></div>
+        <div class="metric"><strong>1</strong><span class="muted">tappa successiva: M9</span></div>
       </div>
-      <div class="meter" role="img" aria-label="Sette tappe su dieci completate"><span></span></div>
-      <p class="muted">M3 è in lavorazione; il criterio finale richiede di ripristinare sul telefono il database preparato sul PC.</p>
+      <div class="meter" role="img" aria-label="Otto tappe su dieci completate"><span></span></div>
+      <p class="muted">M3 è completata e provata sul Galaxy; inizia M2, l'importer del foglio con report e verifica dei saldi.</p>
     </section>
 
     <section aria-labelledby="sequenza">
@@ -126,47 +126,48 @@
         <span class="step done">M6 Statistiche</span><span class="arrow">→</span>
         <span class="step done">M7 Ricorrenti</span><span class="arrow">→</span>
         <span class="step done">M8 Investimenti</span><span class="arrow">→</span>
-        <span class="step active">M3 Backup</span><span class="arrow">→</span>
-        <span class="step">M2 Importer</span><span class="arrow">→</span>
+        <span class="step done">M3 Backup</span><span class="arrow">→</span>
+        <span class="step active">M2 Importer</span><span class="arrow">→</span>
         <span class="step">Passaggio definitivo</span><span class="arrow">→</span>
         <span class="step">M9 Rifiniture</span>
       </div>
-      <p class="muted">L’import del foglio viene dopo M3. Il foglio reale resta fuori dal repository e non si usa durante lo sviluppo delle tappe precedenti.</p>
+      <p class="muted">M3 è provata sul dispositivo. In M2 si useranno dati di prova; il foglio reale resterà fuori dal repository.</p>
     </section>
 
     <section aria-labelledby="m3">
       <div class="card-head">
         <h2 id="m3">M3 · Backup, ripristino ed export CSV</h2>
-        <span class="status active">In corso</span>
+        <span class="status done">Completata</span>
       </div>
       <div class="grid">
         <article class="card">
-          <div class="card-head"><h3>1. Snapshot del database</h3><span class="status done">Codice pronto</span></div>
+          <div class="card-head"><h3>1. Snapshot del database</h3><span class="status done">Confermato</span></div>
           <p>Backup coerente con <code>VACUUM INTO</code>, scelto dalle Impostazioni. Il file precedente viene sostituito soltanto se il nuovo snapshot è stato creato.</p>
           <p class="muted">Prova manuale confermata: il backup viene creato correttamente e resta un solo file. Commit: 4186788, 195f436 e 0f69e94.</p>
         </article>
         <article class="card">
           <div class="card-head"><h3>2. Ripristino da file</h3><span class="status done">Confermato</span></div>
-          <p>Prova manuale desktop confermata: il backup viene verificato e applicato al successivo avvio. File non validi o incompatibili vengono rifiutati. Selezione file Android rinviata alla condivisione Android.</p>
+          <p>Prova manuale desktop e prova su Galaxy confermate: il backup viene verificato e applicato al successivo avvio. File non validi o incompatibili vengono rifiutati; il selettore documenti Android importa il file scelto in modo temporaneo.</p>
         </article>
         <article class="card">
-          <div class="card-head"><h3>3. Export CSV</h3><span class="status active">In corso</span></div>
-          <p>Prova manuale desktop confermata e codice registrato. Esporta tutti i movimenti attivi in CSV con separatore punto e virgola, codifica UTF-8 con BOM, campi tra virgolette e importi in euro nel formato italiano. Include data, tipo, conti, gruppo e categoria, strumento, descrizione, nota, rimborso collegato ed esclusione dalle statistiche. Prossima sotto-tappa: condivisione Android.</p>
+          <div class="card-head"><h3>3. Export CSV</h3><span class="status done">Confermato</span></div>
+          <p>Prova manuale desktop e prova su Galaxy confermate. Esporta i movimenti in CSV con separatore punto e virgola, UTF-8 con BOM, campi tra virgolette e importi nel formato italiano; il file si apre nel menu di condivisione Android.</p>
         </article>
         <article class="card">
-          <div class="card-head"><h3>4. Condivisione Android</h3><span class="status todo">Da fare</span></div>
-          <p>Condividere backup ed export dal menu di condivisione Android, come richiesto dalla specifica.</p>
+          <div class="card-head"><h3>4. Condivisione Android e icona</h3><span class="status done">Confermata</span></div>
+          <p>Backup SQLite e CSV vengono generati nell'area privata dell'app e passati al menu nativo Android tramite URI FileProvider in sola lettura. Il selettore documenti importa il backup scelto e riusa la verifica d'integrità e compatibilità. L'icona Android usa l'immagine fornita in <code>Icons/portafoglio_2_scuro.svg</code>, convertita in risorsa PNG.</p>
+          <p class="muted">L'utente ha confermato il buon esito della prova completa di condivisione e ripristino sul Galaxy A52s 5G.</p>
         </article>
       </div>
       <div class="callout">
-        <strong>Accettazione M3:</strong> preparare il database sul PC e ripristinarlo sul telefono. La prova aspetta che il telefono sia collegabile.
+        <strong>Accettazione M3:</strong> confermata dall'utente: condivisione di backup e CSV e ripristino sul Galaxy A52s 5G funzionano.
       </div>
     </section>
 
     <section aria-labelledby="poi">
       <h2 id="poi">Dopo M3</h2>
       <ol>
-        <li><strong>M2 — Importer:</strong> leggere il foglio e generare il database con report e confronto dei saldi secondo la specifica.</li>
+        <li><strong>M2 — Importer (prossima):</strong> leggere il foglio e generare il database con report e confronto dei saldi secondo la specifica.</li>
         <li><strong>Passaggio definitivo:</strong> importare i dati aggiornati una volta completate le funzionalità richieste; poi l’app diventa la fonte dei dati.</li>
         <li><strong>M9 — Rifiniture:</strong> icone, avvisi QML, tastierino per saldo negativo, ricerca accentata e promemoria di backup.</li>
       </ol>
@@ -174,8 +175,8 @@
 
     <section aria-labelledby="prove">
       <h2 id="prove">Verifiche Android</h2>
-      <p>Nessuna tappa è ancora stata provata sul telefono. Il collegamento USB non è disponibile al momento.</p>
-      <p class="muted">Qt 6.12.0 per Android ARM64 è installato. JDK 21 e Android SDK/NDK non risultano ancora configurati nei percorsi previsti.</p>
+      <p>Verificata dall'utente su Samsung Galaxy A52s 5G: l'app si avvia, condivide backup e CSV, seleziona un backup e completa il ripristino al successivo avvio.</p>
+      <p class="muted">Qt 6.12.0 per Android ARM64, JDK 21, SDK API 36 e NDK r27c sono configurati; Qt Creator conferma «Android settings are OK».</p>
     </section>
 
     <section aria-labelledby="regole">

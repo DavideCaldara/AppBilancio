@@ -20,19 +20,19 @@ Prima di scrivere codice segui la sezione 3 della specifica («Primo avvio: anal
 
 ## Ambiente di sviluppo
 
-Analisi del 1/12/2026. Qt per desktop e Android è installato. La compilazione desktop da Qt Creator è riuscita; JDK e Android SDK/NDK non risultano ancora installati nei percorsi previsti. Il telefono non è ancora collegabile a questo PC.
+Analisi del 1/12/2026. Qt per desktop e Android è installato e la compilazione desktop da Qt Creator è riuscita. Microsoft OpenJDK 21.0.13.1, Android command-line tools 15859902, Platform Tools 37.0.3, API 36, Build Tools 36.0.0 e NDK r27c sono installati; `JAVA_HOME` punta al JDK. ADB e Qt Creator rilevano il Galaxy A52s 5G (`SM-A528B`). Qt Creator 21 mostra «Android settings are OK», il kit Android `arm64-v8a` è stato rilevato e l'app si è avviata sul telefono. Gli avvisi OpenSSL riguardano la sezione opzionale e l'app non usa SSL.
 
 | Strumento | Versione | Percorso |
 | --- | --- | --- |
 | Git | 2.55.0 | `C:\Program Files\Git\cmd\git.exe` |
 | Visual Studio 2026 Community | 18.12.1, MSVC **14.52.37025** (cl 19.52), Windows SDK 10.0.26100.0 | `C:\Program Files\Microsoft Visual Studio\18\Community` |
 | Qt | **6.12.0**, kit `msvc2022_64` e `android_arm64_v8a` | `C:\Qt\6.12.0\…` (gestito da `C:\Qt\MaintenanceTool.exe`) |
-| Qt Creator | 21.0.0; kit desktop MSVC2022 rilevato e compilazione desktop riuscita | `C:\Qt\Tools\QtCreator` |
+| Qt Creator | 21.0.0; kit desktop compilato, kit Android `arm64-v8a` e Galaxy rilevati; app avviata sul telefono | `C:\Qt\Tools\QtCreator` |
 | CMake | **3.30.5** (quello di Qt, usato anche da Qt Creator; Qt 6.12 richiede ≥ 3.25) | `C:\Qt\Tools\CMake_64\bin` |
 | Ninja | 1.13.2 (fornito con VS 2026; usato dal preset Android) | `…\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
-| JDK | **21** richiesto, non trovato durante la verifica | `%LOCALAPPDATA%\Programs\jdk-21` |
-| Android SDK | richiesti cmdline-tools, platform-tools, `platforms;android-36`, `build-tools;36.0.0`, USB driver; non trovato durante la verifica | `%LOCALAPPDATA%\Android\Sdk` |
-| Android NDK | **r27c (27.2.12479018)** richiesto da Qt 6.12; non trovato durante la verifica | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
+| JDK | Microsoft Build of OpenJDK **21.0.13.1**, installato; `JAVA_HOME` utente configurato | `%LOCALAPPDATA%\Programs\jdk-21` |
+| Android SDK | command-line tools **15859902**, Platform Tools **37.0.3**, API 36 e Build Tools 36.0.0 installati; licenze accettate | `%LOCALAPPDATA%\Android\Sdk` |
+| Android NDK | **r27c (27.2.12479018)** richiesto da Qt 6.12, installato | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
 | Gradle / AGP | 9.5.1 / 9.2.1, scaricati dal wrapper al primo build Android | `%USERPROFILE%\.gradle` |
 
 Scelte e scostamenti dalla specifica:

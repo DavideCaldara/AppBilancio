@@ -117,19 +117,19 @@ struct GruppoIniziale
 
 // Sezione 7 della specifica, nell'ordine della tabella.
 const std::array<GruppoIniziale, 13> gruppiIniziali{{
-    {"Auto", "#ef4444", "uscita", false, {"Rata auto", "Carburante", "Bollo e tasse auto", "Parcheggi e pedaggi"}},
-    {"Trasporti", "#0ea5e9", "uscita", false, {"Bus, treni e metro"}},
+    {"Auto", "#dc2626", "uscita", false, {"Rata auto", "Carburante", "Bollo e tasse auto", "Parcheggi e pedaggi"}},
+    {"Trasporti", "#2563eb", "uscita", false, {"Bus, treni e metro"}},
     {"Cibo", "#f59e0b", "uscita", false, {"Spesa", "Cibo a domicilio", "Uscite e locali"}},
-    {"Svago", "#8b5cf6", "uscita", false, {"Cinema e concerti", "Giochi", "Fiere ed eventi", "Attività e parchi"}},
-    {"Persone", "#ec4899", "uscita", false, {"Regali", "Aiuti e spese condivise"}},
-    {"Shopping", "#14b8a6", "uscita", false, {"Vestiti", "Online", "Casa e oggetti"}},
-    {"Fisse", "#64748b", "uscita", false, {"Telefono", "Abbonamenti"}},
-    {"Salute e cura", "#06b6d4", "uscita", false, {"Salute", "Cura personale"}},
-    {"Tasse e banca", "#78716c", "uscita", false, {"Imposta di bollo e competenze", "Imposte su investimenti"}},
-    {"Viaggi", "#22c55e", "uscita", false, {"Vacanze e gite"}},
+    {"Svago", "#7c3aed", "uscita", false, {"Cinema e concerti", "Giochi", "Fiere ed eventi", "Attività e parchi"}},
+    {"Persone", "#db2777", "uscita", false, {"Regali", "Aiuti e spese condivise"}},
+    {"Shopping", "#0d9488", "uscita", false, {"Vestiti", "Online", "Casa e oggetti"}},
+    {"Fisse", "#475569", "uscita", false, {"Telefono", "Abbonamenti"}},
+    {"Salute e cura", "#38bdf8", "uscita", false, {"Salute", "Cura personale"}},
+    {"Tasse e banca", "#92400e", "uscita", false, {"Imposta di bollo e competenze", "Imposte su investimenti"}},
+    {"Viaggi", "#84cc16", "uscita", false, {"Vacanze e gite"}},
     {"Entrate", "#16a34a", "entrata", false, {"Stipendio", "Rimborsi", "Famiglia", "Cedole e rendimenti", "Vendite", "Altre entrate"}},
-    {"Casa", "#a16207", "uscita", true, {"Affitto", "Bollette", "Condominio", "Internet casa", "Arredamento e corredo", "Spese iniziali e notaio"}},
-    {"Altro", "#94a3b8", "uscita", false, {"Non classificato"}},
+    {"Casa", "#ca8a04", "uscita", true, {"Affitto", "Bollette", "Condominio", "Internet casa", "Arredamento e corredo", "Spese iniziali e notaio"}},
+    {"Altro", "#d6d3d1", "uscita", false, {"Non classificato"}},
 }};
 
 void datiIniziali(const QSqlDatabase &db, const Orologio &orologio)

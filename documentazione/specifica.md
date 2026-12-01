@@ -202,7 +202,7 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
 
 ## 7. Categorie
 
-Due livelli: gruppo › categoria. I gruppi hanno `padre_id` NULL. Colori dei gruppi proposti (modificabili): Auto `#ef4444`, Cibo `#f59e0b`, Trasporti `#0ea5e9`, Svago `#8b5cf6`, Persone `#ec4899`, Shopping `#14b8a6`, Fisse `#64748b`, Viaggi `#22c55e`, Entrate `#16a34a`, Salute e cura `#06b6d4`, Tasse e banca `#78716c`, Casa `#a16207`, Altro `#94a3b8`.
+Due livelli: gruppo › categoria. I gruppi hanno `padre_id` NULL. Colori dei gruppi (modificabili; rivisti in M1 perché alcuni erano troppo simili tra loro): Auto `#dc2626`, Cibo `#f59e0b`, Trasporti `#2563eb`, Svago `#7c3aed`, Persone `#db2777`, Shopping `#0d9488`, Fisse `#475569`, Viaggi `#84cc16`, Entrate `#16a34a`, Salute e cura `#38bdf8`, Tasse e banca `#92400e`, Casa `#ca8a04`, Altro `#d6d3d1`. Le categorie usano il colore del proprio gruppo.
 
 | Gruppo | Categorie |
 | --- | --- |

@@ -137,6 +137,34 @@ public:
     virtual void aggiornaStato(Id id, StatoOccorrenza stato, std::optional<Id> movimentoId) = 0;
 };
 
+class RepositorioStrumenti
+{
+public:
+    virtual ~RepositorioStrumenti() = default;
+
+    // Strumenti non eliminati, in ordine di nome; gli archiviati solo se richiesti.
+    virtual std::vector<Strumento> tutti(bool includiArchiviati) = 0;
+    virtual std::optional<Strumento> perId(Id id) = 0;
+    virtual void inserisci(Strumento &strumento) = 0;
+    virtual void aggiorna(Strumento &strumento) = 0;
+};
+
+class RepositorioValutazioni
+{
+public:
+    virtual ~RepositorioValutazioni() = default;
+
+    // Tutte le valutazioni non eliminate.
+    virtual std::vector<Valutazione> tutte() = 0;
+    // Valutazioni di uno strumento, dalla più recente.
+    virtual std::vector<Valutazione> delloStrumento(Id strumentoId) = 0;
+    // Inserisce, o aggiorna se esiste già una valutazione dello strumento in
+    // quella data (vincolo UNIQUE(strumento_id, data)).
+    virtual void salva(Valutazione &valutazione) = 0;
+    // Cancellazione logica.
+    virtual void elimina(Id id) = 0;
+};
+
 struct InformazioniArchivio
 {
     std::string percorso;
@@ -156,6 +184,8 @@ public:
     virtual RepositorioRiconciliazioni &riconciliazioni() = 0;
     virtual RepositorioRegole &regole() = 0;
     virtual RepositorioOccorrenze &occorrenze() = 0;
+    virtual RepositorioStrumenti &strumenti() = 0;
+    virtual RepositorioValutazioni &valutazioni() = 0;
 
     virtual InformazioniArchivio informazioni() = 0;
 

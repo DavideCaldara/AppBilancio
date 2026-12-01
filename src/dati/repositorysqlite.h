@@ -109,4 +109,34 @@ private:
     const Orologio &m_orologio;
 };
 
+class RepositorioStrumentiSqlite final : public RepositorioStrumenti
+{
+public:
+    RepositorioStrumentiSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Strumento> tutti(bool includiArchiviati) override;
+    std::optional<Strumento> perId(Id id) override;
+    void inserisci(Strumento &strumento) override;
+    void aggiorna(Strumento &strumento) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
+class RepositorioValutazioniSqlite final : public RepositorioValutazioni
+{
+public:
+    RepositorioValutazioniSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Valutazione> tutte() override;
+    std::vector<Valutazione> delloStrumento(Id strumentoId) override;
+    void salva(Valutazione &valutazione) override;
+    void elimina(Id id) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
 } // namespace bilancio

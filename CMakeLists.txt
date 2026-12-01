@@ -32,6 +32,8 @@ add_library(bilancio_dominio STATIC
     src/dominio/denaro.h
     src/dominio/entita.cpp
     src/dominio/entita.h
+    src/dominio/investimenti.cpp
+    src/dominio/investimenti.h
     src/dominio/orologio.h
     src/dominio/regolemovimento.cpp
     src/dominio/regolemovimento.h
@@ -65,6 +67,8 @@ add_library(bilancio_servizi STATIC
     src/servizi/serviziocategorie.h
     src/servizi/serviziodatiesempio.cpp
     src/servizi/serviziodatiesempio.h
+    src/servizi/serviziinvestimenti.cpp
+    src/servizi/serviziinvestimenti.h
     src/servizi/serviziomovimenti.cpp
     src/servizi/serviziomovimenti.h
     src/servizi/servizioprovacalcoli.cpp

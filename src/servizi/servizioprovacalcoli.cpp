@@ -2,6 +2,7 @@
 
 #include "dominio/calcolosaldi.h"
 #include "servizi/serviziomovimenti.h"
+#include "servizi/serviziinvestimenti.h"
 #include "servizi/serviziriconciliazione.h"
 #include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
@@ -388,6 +389,75 @@ std::string ServizioProvaCalcoli::esegui()
         for (const VoceRegola &voce : ricorrenze.regole())
             out << "   prossima scadenza di «" << voce.regola.nome << "»: "
                 << (voce.prossima ? voce.prossima->iso() : std::string("nessuna")) << '\n';
+        out << '\n';
+
+        // --- 11. Investimenti -----------------------------------------------------------
+        out << "11. Investimenti: versato, rendimento, patrimonio\n";
+        ServizioInvestimenti investimentiServizio(*archivio, orologio);
+        Strumento fondo;
+        fondo.nome = "Fondo azionario";
+        fondo.tipo = TipoStrumento::Fondo;
+        fondo.custodia = Custodia::ContoInvestimenti;
+        fondo.versatoIniziale = importo("1.000,00");
+        fondo.dataApertura = data("2025-06-01");
+        investimentiServizio.salva(fondo, importo("1.050,00"));
+        Strumento polizza;
+        polizza.nome = "Polizza vita";
+        polizza.tipo = TipoStrumento::Polizza;
+        polizza.custodia = Custodia::Esterno;
+        polizza.versatoIniziale = importo("5.000,00");
+        polizza.dataApertura = data("2024-01-01");
+        investimentiServizio.salva(polizza, importo("5.000,00"));
+
+        const auto versamento = [&](std::string_view quando, std::string_view quanto, std::optional<Id> da,
+                                    std::optional<Id> verso, Id strumento, std::string descrizione) {
+            Movimento m;
+            m.tipo = TipoMovimento::Trasferimento;
+            m.data = data(quando);
+            m.importo = importo(quanto);
+            m.contoId = da;
+            m.contoDestinazioneId = verso;
+            m.strumentoId = strumento;
+            m.descrizione = std::move(descrizione);
+            prova.registra(m);
+        };
+        versamento("2026-01-20", "150,00", cc, investimenti, fondo.id, "Versamento fondo");
+        versamento("2026-02-20", "150,00", cc, investimenti, fondo.id, "Versamento fondo");
+        versamento("2026-02-25", "100,00", investimenti, cc, fondo.id, "Prelievo dal fondo");
+        versamento("2026-02-15", "200,00", cc, std::nullopt, polizza.id, "Premio polizza");
+        investimentiServizio.aggiornaValore(fondo.id, data("2026-02-28"), importo("1.300,00"));
+        investimentiServizio.aggiornaValore(fondo.id, data("2026-02-28"), importo("1.320,00")); // sostituisce
+        investimentiServizio.aggiornaValore(polizza.id, data("2026-02-28"), importo("5.150,00"));
+        out << "   valutazioni del fondo: " << investimentiServizio.valutazioni(fondo.id).size()
+            << " (la seconda del 28 febbraio sostituisce la prima)\n";
+
+        const auto percento = [](std::optional<std::int64_t> centesimi) {
+            if (!centesimi)
+                return std::string("n.d.");
+            const std::int64_t assoluto = *centesimi < 0 ? -*centesimi : *centesimi;
+            const std::string decimali = std::to_string(assoluto % 100);
+            return std::string(*centesimi < 0 ? "-" : "") + std::to_string(assoluto / 100) + ","
+                + (decimali.size() == 1 ? "0" : "") + decimali + " %";
+        };
+        for (const bool includiEsterni : {false, true}) {
+            const SituazioneInvestimenti s = investimentiServizio.situazione(includiEsterni);
+            if (!includiEsterni) {
+                for (const SituazioneStrumento &st : s.strumenti)
+                    out << "   " << aSinistra(st.strumento.nome, 18) << "versato " << aDestra(st.versato.formatta(), 11)
+                        << "   valore " << aDestra(st.valore.formatta(), 11)
+                        << "   rendimento " << aDestra(st.rendimento.formatta(), 10)
+                        << "   " << aDestra(percento(st.rendimentoCentesimiDiPunto), 8) << '\n';
+                out << "   trasferimenti senza strumento: " << s.trasferimentiSenzaStrumento
+                    << " per " << s.importoSenzaStrumento.formatta() << " netti\n";
+            }
+            const Patrimonio &p = s.patrimonio;
+            const Denaro atteso = p.liquidita + p.contoInvestimenti + (includiEsterni ? p.esterni : Denaro{});
+            out << "   patrimonio " << (includiEsterni ? "con gli esterni   " : "senza gli esterni ")
+                << aDestra(p.totale.formatta(), 12) << "  = liquidità " << p.liquidita.formatta()
+                << " + conto investimenti " << p.contoInvestimenti.formatta()
+                << (includiEsterni ? " + esterni " + p.esterni.formatta() : std::string())
+                << (p.totale == atteso ? "" : "  ERRORE!") << '\n';
+        }
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

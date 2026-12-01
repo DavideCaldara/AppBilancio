@@ -1,6 +1,7 @@
 #include "dati/repositorysqlite.h"
 
 #include "dati/utilsql.h"
+#include "dominio/investimenti.h"
 #include "dominio/ricorrenze.h"
 
 #include <QStringList>
@@ -670,6 +671,176 @@ void RepositorioOccorrenzeSqlite::aggiornaStato(Id id, StatoOccorrenza stato, st
     esegui(q);
     if (q.numRowsAffected() != 1)
         throw ErroreDati("Occorrenza non trovata: " + std::to_string(id));
+}
+
+// ============================================================================
+// Strumenti di investimento
+// ============================================================================
+
+namespace {
+
+const QString colonneStrumento = QStringLiteral(
+    "id, nome, tipo, custodia, identificativo, versato_iniziale_centesimi, data_apertura, archiviato,"
+    " uuid, creato_il, aggiornato_il, eliminato_il");
+
+Strumento leggiStrumento(const QSqlQuery &q)
+{
+    Strumento s;
+    s.id = q.value(0).toLongLong();
+    s.nome = stringa(q.value(1));
+    s.tipo = tipoStrumentoDaTesto(stringa(q.value(2))).value_or(TipoStrumento::Altro);
+    s.custodia = custodiaDaTesto(stringa(q.value(3))).value_or(Custodia::ContoInvestimenti);
+    s.identificativo = testoOpzionale(q.value(4));
+    s.versatoIniziale = Denaro::daCentesimi(q.value(5).toLongLong());
+    s.dataApertura = dataOpzionale(q.value(6));
+    s.archiviato = q.value(7).toInt() != 0;
+    s.traccia = leggiTraccia(q, 8);
+    return s;
+}
+
+void legaCampiStrumento(QSqlQuery &q, const Strumento &s)
+{
+    q.addBindValue(testo(s.nome));
+    q.addBindValue(testo(testo(s.tipo)));
+    q.addBindValue(testo(testo(s.custodia)));
+    q.addBindValue(valore(s.identificativo));
+    q.addBindValue(static_cast<qint64>(s.versatoIniziale.centesimi()));
+    q.addBindValue(valore(s.dataApertura));
+    q.addBindValue(s.archiviato ? 1 : 0);
+}
+
+} // namespace
+
+std::vector<Strumento> RepositorioStrumentiSqlite::tutti(bool includiArchiviati)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM strumento WHERE eliminato_il IS NULL%2 ORDER BY archiviato, nome COLLATE NOCASE")
+                                    .arg(colonneStrumento, includiArchiviati ? QString() : QStringLiteral(" AND archiviato = 0")));
+    esegui(q);
+    std::vector<Strumento> strumenti;
+    while (q.next())
+        strumenti.push_back(leggiStrumento(q));
+    return strumenti;
+}
+
+std::optional<Strumento> RepositorioStrumentiSqlite::perId(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM strumento WHERE id = ? AND eliminato_il IS NULL").arg(colonneStrumento));
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (!q.next())
+        return std::nullopt;
+    return leggiStrumento(q);
+}
+
+void RepositorioStrumentiSqlite::inserisci(Strumento &strumento)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO strumento(nome, tipo, custodia, identificativo, versato_iniziale_centesimi, data_apertura,"
+        " archiviato, uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    legaCampiStrumento(q, strumento);
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    strumento.id = q.lastInsertId().toLongLong();
+    strumento.traccia = std::move(traccia);
+}
+
+void RepositorioStrumentiSqlite::aggiorna(Strumento &strumento)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE strumento SET nome = ?, tipo = ?, custodia = ?, identificativo = ?, versato_iniziale_centesimi = ?,"
+        " data_apertura = ?, archiviato = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    legaCampiStrumento(q, strumento);
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(strumento.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Strumento da aggiornare non trovato: " + std::to_string(strumento.id));
+    strumento.traccia.aggiornatoIl = adesso;
+}
+
+// ============================================================================
+// Valutazioni degli strumenti
+// ============================================================================
+
+namespace {
+
+const QString colonneValutazione = QStringLiteral(
+    "id, strumento_id, data, valore_centesimi, uuid, creato_il, aggiornato_il, eliminato_il");
+
+std::vector<Valutazione> leggiValutazioni(QSqlQuery &q)
+{
+    esegui(q);
+    std::vector<Valutazione> valutazioni;
+    while (q.next()) {
+        Valutazione v;
+        v.id = q.value(0).toLongLong();
+        v.strumentoId = q.value(1).toLongLong();
+        v.data = data(q.value(2));
+        v.valore = Denaro::daCentesimi(q.value(3).toLongLong());
+        v.traccia = leggiTraccia(q, 4);
+        valutazioni.push_back(std::move(v));
+    }
+    return valutazioni;
+}
+
+} // namespace
+
+std::vector<Valutazione> RepositorioValutazioniSqlite::tutte()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM valutazione WHERE eliminato_il IS NULL ORDER BY strumento_id, data DESC").arg(colonneValutazione));
+    return leggiValutazioni(q);
+}
+
+std::vector<Valutazione> RepositorioValutazioniSqlite::delloStrumento(Id strumentoId)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM valutazione WHERE strumento_id = ? AND eliminato_il IS NULL ORDER BY data DESC").arg(colonneValutazione));
+    q.addBindValue(static_cast<qint64>(strumentoId));
+    return leggiValutazioni(q);
+}
+
+void RepositorioValutazioniSqlite::salva(Valutazione &valutazione)
+{
+    // Una sola valutazione per strumento e data: se c'è già (anche eliminata) si aggiorna.
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO valutazione(strumento_id, data, valore_centesimi, uuid, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?)"
+        " ON CONFLICT(strumento_id, data) DO UPDATE SET valore_centesimi = excluded.valore_centesimi,"
+        " aggiornato_il = excluded.aggiornato_il, eliminato_il = NULL"));
+    q.addBindValue(static_cast<qint64>(valutazione.strumentoId));
+    q.addBindValue(testo(valutazione.data.iso()));
+    q.addBindValue(static_cast<qint64>(valutazione.valore.centesimi()));
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+
+    QSqlQuery letta = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM valutazione WHERE strumento_id = ? AND data = ?").arg(colonneValutazione));
+    letta.addBindValue(static_cast<qint64>(valutazione.strumentoId));
+    letta.addBindValue(testo(valutazione.data.iso()));
+    std::vector<Valutazione> salvate = leggiValutazioni(letta);
+    if (salvate.empty())
+        throw ErroreDati("Valutazione non salvata");
+    valutazione = salvate.front();
+}
+
+void RepositorioValutazioniSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE valutazione SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Valutazione da eliminare non trovata: " + std::to_string(id));
 }
 
 // ============================================================================

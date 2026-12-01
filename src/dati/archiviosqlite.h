@@ -15,6 +15,8 @@ class RepositorioMovimentiSqlite;
 class RepositorioRiconciliazioniSqlite;
 class RepositorioRegoleSqlite;
 class RepositorioOccorrenzeSqlite;
+class RepositorioStrumentiSqlite;
+class RepositorioValutazioniSqlite;
 
 // Archivio su un file SQLite: apre la connessione, attiva le chiavi esterne,
 // applica le migrazioni e possiede i repository.
@@ -42,6 +44,8 @@ public:
     RepositorioRiconciliazioni &riconciliazioni() override;
     RepositorioRegole &regole() override;
     RepositorioOccorrenze &occorrenze() override;
+    RepositorioStrumenti &strumenti() override;
+    RepositorioValutazioni &valutazioni() override;
     InformazioniArchivio informazioni() override;
     void inTransazione(const std::function<void()> &operazione) override;
 
@@ -57,6 +61,8 @@ private:
     std::unique_ptr<RepositorioRiconciliazioniSqlite> m_riconciliazioni;
     std::unique_ptr<RepositorioRegoleSqlite> m_regole;
     std::unique_ptr<RepositorioOccorrenzeSqlite> m_occorrenze;
+    std::unique_ptr<RepositorioStrumentiSqlite> m_strumenti;
+    std::unique_ptr<RepositorioValutazioniSqlite> m_valutazioni;
 };
 
 } // namespace bilancio

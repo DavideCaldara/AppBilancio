@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2 Sql)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
@@ -41,6 +41,22 @@ target_include_directories(bilancio_dominio PUBLIC src)
 set_target_properties(bilancio_dominio PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 bilancio_imposta_avvisi(bilancio_dominio)
 
+# Dati: SQLite tramite QtSql, migrazioni e implementazione dei repository.
+add_library(bilancio_dati STATIC
+    src/dati/archiviosqlite.cpp
+    src/dati/archiviosqlite.h
+    src/dati/migrazioni.cpp
+    src/dati/migrazioni.h
+    src/dati/orologiosistema.cpp
+    src/dati/orologiosistema.h
+    src/dati/repositorysqlite.cpp
+    src/dati/repositorysqlite.h
+    src/dati/utilsql.cpp
+    src/dati/utilsql.h
+)
+target_link_libraries(bilancio_dati PUBLIC bilancio_dominio Qt6::Core Qt6::Sql)
+bilancio_imposta_avvisi(bilancio_dati)
+
 qt_add_executable(bilancio
     src/main.cpp
 )
@@ -66,6 +82,7 @@ bilancio_imposta_avvisi(bilancio)
 
 target_link_libraries(bilancio PRIVATE
     bilancio_dominio
+    bilancio_dati
     Qt6::Quick
     Qt6::QuickControls2
 )

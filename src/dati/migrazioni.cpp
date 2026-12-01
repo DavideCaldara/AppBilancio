@@ -1,0 +1,252 @@
+#include "dati/migrazioni.h"
+
+#include "dati/utilsql.h"
+#include "dominio/repository.h"
+
+#include <QStringList>
+
+#include <array>
+#include <initializer_list>
+
+namespace bilancio {
+
+namespace {
+
+// --- Migrazione 1: schema iniziale (sezione 5 della specifica) ---------------
+//
+// Le migrazioni sono scritte in SQL autonomo, senza passare dai repository:
+// devono restare valide anche quando lo schema evolverà.
+
+void schemaIniziale(const QSqlDatabase &db, const Orologio &)
+{
+    // Colonne comuni a tutte le tabelle (sezione 5).
+    const QString comuni = QStringLiteral(
+        ", creato_il TEXT NOT NULL, aggiornato_il TEXT NOT NULL, eliminato_il TEXT");
+
+    const QStringList istruzioni = {
+        QStringLiteral(
+            "CREATE TABLE conto("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,"
+            " tipo TEXT NOT NULL CHECK(tipo IN ('corrente','investimenti')),"
+            " valuta TEXT NOT NULL DEFAULT 'EUR',"
+            " saldo_apertura_centesimi INTEGER NOT NULL DEFAULT 0, data_apertura TEXT,"
+            " principale INTEGER NOT NULL DEFAULT 0, archiviato INTEGER NOT NULL DEFAULT 0%1)").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE categoria("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,"
+            " padre_id INTEGER REFERENCES categoria(id),"
+            " nome TEXT NOT NULL, colore TEXT,"
+            " natura TEXT NOT NULL CHECK(natura IN ('uscita','entrata')),"
+            " ordine INTEGER NOT NULL DEFAULT 0, archiviata INTEGER NOT NULL DEFAULT 0%1)").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE strumento("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,"
+            " tipo TEXT NOT NULL CHECK(tipo IN ('fondo','certificato','polizza','previdenza','altro')),"
+            " custodia TEXT NOT NULL CHECK(custodia IN ('conto_investimenti','esterno')),"
+            " identificativo TEXT,"
+            " versato_iniziale_centesimi INTEGER NOT NULL DEFAULT 0, data_apertura TEXT,"
+            " archiviato INTEGER NOT NULL DEFAULT 0%1)").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE valutazione("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,"
+            " strumento_id INTEGER NOT NULL REFERENCES strumento(id),"
+            " data TEXT NOT NULL, valore_centesimi INTEGER NOT NULL%1,"
+            " UNIQUE(strumento_id, data))").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE regola_ricorrente("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,"
+            " tipo TEXT NOT NULL CHECK(tipo IN ('entrata','uscita','trasferimento')),"
+            " importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0),"
+            " conto_id INTEGER REFERENCES conto(id), conto_destinazione_id INTEGER REFERENCES conto(id),"
+            " categoria_id INTEGER REFERENCES categoria(id), strumento_id INTEGER REFERENCES strumento(id),"
+            " descrizione TEXT NOT NULL DEFAULT '',"
+            " frequenza TEXT NOT NULL CHECK(frequenza IN ('giornaliera','settimanale','mensile','annuale')),"
+            " intervallo INTEGER NOT NULL DEFAULT 1, giorno_del_mese INTEGER, giorno_settimana INTEGER,"
+            " data_inizio TEXT NOT NULL, data_fine TEXT, prossima_scadenza TEXT NOT NULL,"
+            " modalita TEXT NOT NULL CHECK(modalita IN ('automatica','conferma')) DEFAULT 'automatica',"
+            " attiva INTEGER NOT NULL DEFAULT 1%1)").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE movimento("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,"
+            " data TEXT NOT NULL,"
+            " importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0),"
+            " tipo TEXT NOT NULL CHECK(tipo IN ('entrata','uscita','trasferimento')),"
+            " conto_id INTEGER REFERENCES conto(id),"
+            " conto_destinazione_id INTEGER REFERENCES conto(id),"
+            " categoria_id INTEGER REFERENCES categoria(id),"
+            " strumento_id INTEGER REFERENCES strumento(id),"
+            " descrizione TEXT NOT NULL DEFAULT '', nota TEXT,"
+            " rimborsa_movimento_id INTEGER REFERENCES movimento(id),"
+            " esclusa_dalle_statistiche INTEGER NOT NULL DEFAULT 0,"
+            " regola_ricorrente_id INTEGER REFERENCES regola_ricorrente(id)%1)").arg(comuni),
+        QStringLiteral("CREATE INDEX ix_movimento_data ON movimento(data)"),
+        QStringLiteral("CREATE INDEX ix_movimento_categoria_data ON movimento(categoria_id, data)"),
+        QStringLiteral(
+            "CREATE TABLE occorrenza_ricorrente("
+            " id INTEGER PRIMARY KEY, regola_id INTEGER NOT NULL REFERENCES regola_ricorrente(id),"
+            " scadenza TEXT NOT NULL, stato TEXT NOT NULL CHECK(stato IN ('in_attesa','registrata','saltata')),"
+            " movimento_id INTEGER REFERENCES movimento(id)%1,"
+            " UNIQUE(regola_id, scadenza))").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE riconciliazione("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,"
+            " conto_id INTEGER NOT NULL REFERENCES conto(id),"
+            " data TEXT NOT NULL, saldo_reale_centesimi INTEGER NOT NULL, nota TEXT%1)").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE rifornimento("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, data TEXT NOT NULL,"
+            " km_totali INTEGER NOT NULL, importo_centesimi INTEGER NOT NULL, litri REAL,"
+            " movimento_id INTEGER REFERENCES movimento(id), nota TEXT%1)").arg(comuni),
+        QStringLiteral("CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT%1)").arg(comuni),
+    };
+
+    for (const QString &istruzione : istruzioni)
+        sql::eseguiDiretto(db, istruzione);
+}
+
+// --- Migrazione 2: conti, categorie iniziali e id del dispositivo ------------
+
+struct GruppoIniziale
+{
+    const char *nome;
+    const char *colore;
+    const char *natura;
+    bool archiviato;
+    std::initializer_list<const char *> categorie;
+};
+
+// Sezione 7 della specifica, nell'ordine della tabella.
+const std::array<GruppoIniziale, 13> gruppiIniziali{{
+    {"Auto", "#ef4444", "uscita", false, {"Rata auto", "Carburante", "Bollo e tasse auto", "Parcheggi e pedaggi"}},
+    {"Trasporti", "#0ea5e9", "uscita", false, {"Bus, treni e metro"}},
+    {"Cibo", "#f59e0b", "uscita", false, {"Spesa", "Cibo a domicilio", "Uscite e locali"}},
+    {"Svago", "#8b5cf6", "uscita", false, {"Cinema e concerti", "Giochi", "Fiere ed eventi", "Attività e parchi"}},
+    {"Persone", "#ec4899", "uscita", false, {"Regali", "Aiuti e spese condivise"}},
+    {"Shopping", "#14b8a6", "uscita", false, {"Vestiti", "Online", "Casa e oggetti"}},
+    {"Fisse", "#64748b", "uscita", false, {"Telefono", "Abbonamenti"}},
+    {"Salute e cura", "#06b6d4", "uscita", false, {"Salute", "Cura personale"}},
+    {"Tasse e banca", "#78716c", "uscita", false, {"Imposta di bollo e competenze", "Imposte su investimenti"}},
+    {"Viaggi", "#22c55e", "uscita", false, {"Vacanze e gite"}},
+    {"Entrate", "#16a34a", "entrata", false, {"Stipendio", "Rimborsi", "Famiglia", "Cedole e rendimenti", "Vendite", "Altre entrate"}},
+    {"Casa", "#a16207", "uscita", true, {"Affitto", "Bollette", "Condominio", "Internet casa", "Arredamento e corredo", "Spese iniziali e notaio"}},
+    {"Altro", "#94a3b8", "uscita", false, {"Non classificato"}},
+}};
+
+void datiIniziali(const QSqlDatabase &db, const Orologio &orologio)
+{
+    const QString adesso = QString::fromStdString(orologio.istanteUtc());
+
+    QSqlQuery conto = sql::prepara(db, QStringLiteral(
+        "INSERT INTO conto(uuid, nome, tipo, principale, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?)"));
+    const auto inserisciConto = [&](const QString &nome, const QString &tipo, bool principale) {
+        conto.addBindValue(sql::nuovoUuid());
+        conto.addBindValue(nome);
+        conto.addBindValue(tipo);
+        conto.addBindValue(principale ? 1 : 0);
+        conto.addBindValue(adesso);
+        conto.addBindValue(adesso);
+        sql::esegui(conto);
+    };
+    inserisciConto(QStringLiteral("Conto corrente"), QStringLiteral("corrente"), true);
+    inserisciConto(QStringLiteral("Conto investimenti"), QStringLiteral("investimenti"), false);
+
+    QSqlQuery categoria = sql::prepara(db, QStringLiteral(
+        "INSERT INTO categoria(uuid, padre_id, nome, colore, natura, ordine, archiviata, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    int ordineGruppo = 0;
+    for (const GruppoIniziale &gruppo : gruppiIniziali) {
+        categoria.addBindValue(sql::nuovoUuid());
+        categoria.addBindValue(QVariant());
+        categoria.addBindValue(QString::fromUtf8(gruppo.nome));
+        categoria.addBindValue(QString::fromUtf8(gruppo.colore));
+        categoria.addBindValue(QString::fromUtf8(gruppo.natura));
+        categoria.addBindValue(++ordineGruppo);
+        categoria.addBindValue(gruppo.archiviato ? 1 : 0);
+        categoria.addBindValue(adesso);
+        categoria.addBindValue(adesso);
+        sql::esegui(categoria);
+        const QVariant idGruppo = categoria.lastInsertId();
+
+        int ordineCategoria = 0;
+        for (const char *nome : gruppo.categorie) {
+            categoria.addBindValue(sql::nuovoUuid());
+            categoria.addBindValue(idGruppo);
+            categoria.addBindValue(QString::fromUtf8(nome));
+            categoria.addBindValue(QVariant()); // colore del gruppo
+            categoria.addBindValue(QString::fromUtf8(gruppo.natura));
+            categoria.addBindValue(++ordineCategoria);
+            categoria.addBindValue(gruppo.archiviato ? 1 : 0);
+            categoria.addBindValue(adesso);
+            categoria.addBindValue(adesso);
+            sql::esegui(categoria);
+        }
+    }
+
+    QSqlQuery meta = sql::prepara(db, QStringLiteral(
+        "INSERT INTO meta_app(chiave, valore, creato_il, aggiornato_il) VALUES('id_dispositivo', ?, ?, ?)"));
+    meta.addBindValue(sql::nuovoUuid());
+    meta.addBindValue(adesso);
+    meta.addBindValue(adesso);
+    sql::esegui(meta);
+}
+
+// --- Elenco delle migrazioni ---------------------------------------------------
+
+struct Migrazione
+{
+    int versione;
+    void (*applica)(const QSqlDatabase &, const Orologio &);
+};
+
+// Aggiungere qui le nuove migrazioni, con versione crescente. Mai modificare
+// una migrazione già rilasciata: si aggiunge una migrazione nuova.
+constexpr std::array<Migrazione, 2> migrazioni{{
+    {1, &schemaIniziale},
+    {2, &datiIniziali},
+}};
+
+} // namespace
+
+int versioneSchemaAttesa()
+{
+    return migrazioni.back().versione;
+}
+
+int versioneSchema(const QSqlDatabase &db)
+{
+    QSqlQuery query = sql::prepara(db, QStringLiteral("PRAGMA user_version"));
+    sql::esegui(query);
+    return query.next() ? query.value(0).toInt() : 0;
+}
+
+int applicaMigrazioni(const QSqlDatabase &db, const Orologio &orologio)
+{
+    int versione = versioneSchema(db);
+    if (versione > versioneSchemaAttesa())
+        throw ErroreDati("Il database è della versione " + std::to_string(versione)
+                         + ", più recente di quella gestita dall'app ("
+                         + std::to_string(versioneSchemaAttesa()) + ").");
+
+    QSqlDatabase connessione = db;
+    for (const Migrazione &migrazione : migrazioni) {
+        if (migrazione.versione <= versione)
+            continue;
+        if (!connessione.transaction())
+            throw ErroreDati("Impossibile aprire la transazione della migrazione "
+                             + std::to_string(migrazione.versione));
+        try {
+            migrazione.applica(db, orologio);
+            sql::eseguiDiretto(db, QStringLiteral("PRAGMA user_version = %1").arg(migrazione.versione));
+            if (!connessione.commit())
+                throw ErroreDati("Commit della migrazione " + std::to_string(migrazione.versione) + " non riuscito");
+        } catch (...) {
+            connessione.rollback();
+            throw;
+        }
+        versione = migrazione.versione;
+    }
+    return versione;
+}
+
+} // namespace bilancio

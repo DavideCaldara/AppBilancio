@@ -1,0 +1,62 @@
+#pragma once
+
+#include "dominio/orologio.h"
+#include "dominio/repository.h"
+
+#include <QSqlDatabase>
+
+namespace bilancio {
+
+// Implementazioni SQLite dei repository. Ricevono la connessione e l'orologio
+// dall'ArchivioSqlite che le possiede.
+
+class RepositorioContiSqlite final : public RepositorioConti
+{
+public:
+    RepositorioContiSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Conto> tutti() override;
+    std::optional<Conto> perId(Id id) override;
+    std::optional<Conto> principale() override;
+    void inserisci(Conto &conto) override;
+    void aggiorna(Conto &conto) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
+class RepositorioCategorieSqlite final : public RepositorioCategorie
+{
+public:
+    RepositorioCategorieSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Categoria> tutte(bool includiArchiviate) override;
+    std::optional<Categoria> perId(Id id) override;
+    void inserisci(Categoria &categoria) override;
+    void aggiorna(Categoria &categoria) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
+class RepositorioMovimentiSqlite final : public RepositorioMovimenti
+{
+public:
+    RepositorioMovimentiSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::optional<Movimento> perId(Id id) override;
+    std::vector<Movimento> nelPeriodo(Data da, Data a) override;
+    std::vector<Movimento> finoA(Data a) override;
+    std::vector<Movimento> rimborsiDi(std::span<const Id> idSpese) override;
+    void inserisci(Movimento &movimento) override;
+    void aggiorna(Movimento &movimento) override;
+    void elimina(Id id) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
+} // namespace bilancio

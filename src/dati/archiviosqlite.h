@@ -1,0 +1,53 @@
+#pragma once
+
+#include "dominio/orologio.h"
+#include "dominio/repository.h"
+
+#include <QString>
+
+#include <memory>
+
+namespace bilancio {
+
+class RepositorioContiSqlite;
+class RepositorioCategorieSqlite;
+class RepositorioMovimentiSqlite;
+
+// Archivio su un file SQLite: apre la connessione, attiva le chiavi esterne,
+// applica le migrazioni e possiede i repository.
+class ArchivioSqlite final : public Archivio
+{
+    // Chiave privata: solo apri() può costruire un archivio.
+    struct Chiave { explicit Chiave() = default; };
+
+public:
+    // Percorso speciale per un database temporaneo in memoria.
+    static inline const QString inMemoria = QStringLiteral(":memory:");
+
+    // Apre (o crea) il database e lo porta all'ultima versione dello schema.
+    // Solleva ErroreDati in caso di errore.
+    static std::unique_ptr<ArchivioSqlite> apri(const QString &percorso, const Orologio &orologio);
+
+    ~ArchivioSqlite() override;
+
+    ArchivioSqlite(const ArchivioSqlite &) = delete;
+    ArchivioSqlite &operator=(const ArchivioSqlite &) = delete;
+
+    RepositorioConti &conti() override;
+    RepositorioCategorie &categorie() override;
+    RepositorioMovimenti &movimenti() override;
+    InformazioniArchivio informazioni() override;
+    void inTransazione(const std::function<void()> &operazione) override;
+
+    ArchivioSqlite(Chiave, QString nomeConnessione, QString percorso, const Orologio &orologio);
+
+private:
+    QString m_nomeConnessione;
+    QString m_percorso;
+    const Orologio &m_orologio;
+    std::unique_ptr<RepositorioContiSqlite> m_conti;
+    std::unique_ptr<RepositorioCategorieSqlite> m_categorie;
+    std::unique_ptr<RepositorioMovimentiSqlite> m_movimenti;
+};
+
+} // namespace bilancio

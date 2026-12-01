@@ -1,0 +1,370 @@
+#include "dati/repositorysqlite.h"
+
+#include "dati/utilsql.h"
+
+#include <QStringList>
+
+namespace bilancio {
+
+using namespace sql;
+
+// ============================================================================
+// Conti
+// ============================================================================
+
+namespace {
+
+const QString colonneConto = QStringLiteral(
+    "id, nome, tipo, valuta, saldo_apertura_centesimi, data_apertura, principale, archiviato,"
+    " uuid, creato_il, aggiornato_il, eliminato_il");
+
+Conto leggiConto(const QSqlQuery &q)
+{
+    Conto conto;
+    conto.id = q.value(0).toLongLong();
+    conto.nome = stringa(q.value(1));
+    const std::string tipo = stringa(q.value(2));
+    const auto tipoLetto = tipoContoDaTesto(tipo);
+    if (!tipoLetto)
+        throw ErroreDati("Tipo di conto sconosciuto: " + tipo);
+    conto.tipo = *tipoLetto;
+    conto.valuta = stringa(q.value(3));
+    conto.saldoApertura = Denaro::daCentesimi(q.value(4).toLongLong());
+    conto.dataApertura = dataOpzionale(q.value(5));
+    conto.principale = q.value(6).toInt() != 0;
+    conto.archiviato = q.value(7).toInt() != 0;
+    conto.traccia = leggiTraccia(q, 8);
+    return conto;
+}
+
+std::vector<Conto> leggiConti(QSqlQuery &q)
+{
+    esegui(q);
+    std::vector<Conto> conti;
+    while (q.next())
+        conti.push_back(leggiConto(q));
+    return conti;
+}
+
+template<typename T>
+std::optional<T> primo(std::vector<T> elenco)
+{
+    if (elenco.empty())
+        return std::nullopt;
+    return std::move(elenco.front());
+}
+
+void legaCampiConto(QSqlQuery &q, const Conto &conto)
+{
+    q.addBindValue(testo(conto.nome));
+    q.addBindValue(testo(testo(conto.tipo)));
+    q.addBindValue(testo(conto.valuta));
+    q.addBindValue(static_cast<qint64>(conto.saldoApertura.centesimi()));
+    q.addBindValue(valore(conto.dataApertura));
+    q.addBindValue(conto.principale ? 1 : 0);
+    q.addBindValue(conto.archiviato ? 1 : 0);
+}
+
+} // namespace
+
+std::vector<Conto> RepositorioContiSqlite::tutti()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM conto WHERE eliminato_il IS NULL ORDER BY principale DESC, id").arg(colonneConto));
+    return leggiConti(q);
+}
+
+std::optional<Conto> RepositorioContiSqlite::perId(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM conto WHERE id = ? AND eliminato_il IS NULL").arg(colonneConto));
+    q.addBindValue(static_cast<qint64>(id));
+    return primo(leggiConti(q));
+}
+
+std::optional<Conto> RepositorioContiSqlite::principale()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM conto WHERE principale = 1 AND eliminato_il IS NULL ORDER BY id LIMIT 1").arg(colonneConto));
+    return primo(leggiConti(q));
+}
+
+void RepositorioContiSqlite::inserisci(Conto &conto)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO conto(nome, tipo, valuta, saldo_apertura_centesimi, data_apertura, principale, archiviato,"
+        " uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    legaCampiConto(q, conto);
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    conto.id = q.lastInsertId().toLongLong();
+    conto.traccia = std::move(traccia);
+}
+
+void RepositorioContiSqlite::aggiorna(Conto &conto)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE conto SET nome = ?, tipo = ?, valuta = ?, saldo_apertura_centesimi = ?, data_apertura = ?,"
+        " principale = ?, archiviato = ?, aggiornato_il = ? WHERE id = ?"));
+    legaCampiConto(q, conto);
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(conto.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Conto da aggiornare non trovato: " + std::to_string(conto.id));
+    conto.traccia.aggiornatoIl = adesso;
+}
+
+// ============================================================================
+// Categorie
+// ============================================================================
+
+namespace {
+
+const QString colonneCategoria = QStringLiteral(
+    "c.id, c.padre_id, c.nome, c.colore, c.natura, c.ordine, c.archiviata,"
+    " c.uuid, c.creato_il, c.aggiornato_il, c.eliminato_il");
+
+// Ordine: gruppi nel loro ordine, ciascuno seguito dalle sue categorie.
+const QString ordineCategorie = QStringLiteral(
+    " ORDER BY COALESCE(p.ordine, c.ordine), COALESCE(c.padre_id, c.id), c.padre_id IS NOT NULL, c.ordine, c.id");
+
+Categoria leggiCategoria(const QSqlQuery &q)
+{
+    Categoria categoria;
+    categoria.id = q.value(0).toLongLong();
+    categoria.padreId = idOpzionale(q.value(1));
+    categoria.nome = stringa(q.value(2));
+    categoria.colore = testoOpzionale(q.value(3));
+    const std::string natura = stringa(q.value(4));
+    const auto naturaLetta = naturaDaTesto(natura);
+    if (!naturaLetta)
+        throw ErroreDati("Natura di categoria sconosciuta: " + natura);
+    categoria.natura = *naturaLetta;
+    categoria.ordine = q.value(5).toInt();
+    categoria.archiviata = q.value(6).toInt() != 0;
+    categoria.traccia = leggiTraccia(q, 7);
+    return categoria;
+}
+
+std::vector<Categoria> leggiCategorie(QSqlQuery &q)
+{
+    esegui(q);
+    std::vector<Categoria> categorie;
+    while (q.next())
+        categorie.push_back(leggiCategoria(q));
+    return categorie;
+}
+
+void legaCampiCategoria(QSqlQuery &q, const Categoria &categoria)
+{
+    q.addBindValue(valore(categoria.padreId));
+    q.addBindValue(testo(categoria.nome));
+    q.addBindValue(valore(categoria.colore));
+    q.addBindValue(testo(testo(categoria.natura)));
+    q.addBindValue(categoria.ordine);
+    q.addBindValue(categoria.archiviata ? 1 : 0);
+}
+
+} // namespace
+
+std::vector<Categoria> RepositorioCategorieSqlite::tutte(bool includiArchiviate)
+{
+    QString testoQuery = QStringLiteral(
+        "SELECT %1 FROM categoria c LEFT JOIN categoria p ON p.id = c.padre_id WHERE c.eliminato_il IS NULL").arg(colonneCategoria);
+    if (!includiArchiviate)
+        testoQuery += QStringLiteral(" AND c.archiviata = 0");
+    QSqlQuery q = prepara(m_db, testoQuery + ordineCategorie);
+    return leggiCategorie(q);
+}
+
+std::optional<Categoria> RepositorioCategorieSqlite::perId(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM categoria c LEFT JOIN categoria p ON p.id = c.padre_id"
+        " WHERE c.id = ? AND c.eliminato_il IS NULL").arg(colonneCategoria));
+    q.addBindValue(static_cast<qint64>(id));
+    return primo(leggiCategorie(q));
+}
+
+void RepositorioCategorieSqlite::inserisci(Categoria &categoria)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO categoria(padre_id, nome, colore, natura, ordine, archiviata, uuid, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    legaCampiCategoria(q, categoria);
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    categoria.id = q.lastInsertId().toLongLong();
+    categoria.traccia = std::move(traccia);
+}
+
+void RepositorioCategorieSqlite::aggiorna(Categoria &categoria)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE categoria SET padre_id = ?, nome = ?, colore = ?, natura = ?, ordine = ?, archiviata = ?,"
+        " aggiornato_il = ? WHERE id = ?"));
+    legaCampiCategoria(q, categoria);
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(categoria.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Categoria da aggiornare non trovata: " + std::to_string(categoria.id));
+    categoria.traccia.aggiornatoIl = adesso;
+}
+
+// ============================================================================
+// Movimenti
+// ============================================================================
+
+namespace {
+
+const QString colonneMovimento = QStringLiteral(
+    "id, data, importo_centesimi, tipo, conto_id, conto_destinazione_id, categoria_id, strumento_id,"
+    " descrizione, nota, rimborsa_movimento_id, esclusa_dalle_statistiche, regola_ricorrente_id,"
+    " uuid, creato_il, aggiornato_il, eliminato_il");
+
+const QString ordineMovimenti = QStringLiteral(" ORDER BY data DESC, id DESC");
+
+Movimento leggiMovimento(const QSqlQuery &q)
+{
+    Movimento movimento;
+    movimento.id = q.value(0).toLongLong();
+    movimento.data = data(q.value(1));
+    movimento.importo = Denaro::daCentesimi(q.value(2).toLongLong());
+    const std::string tipo = stringa(q.value(3));
+    const auto tipoLetto = tipoMovimentoDaTesto(tipo);
+    if (!tipoLetto)
+        throw ErroreDati("Tipo di movimento sconosciuto: " + tipo);
+    movimento.tipo = *tipoLetto;
+    movimento.contoId = idOpzionale(q.value(4));
+    movimento.contoDestinazioneId = idOpzionale(q.value(5));
+    movimento.categoriaId = idOpzionale(q.value(6));
+    movimento.strumentoId = idOpzionale(q.value(7));
+    movimento.descrizione = stringa(q.value(8));
+    movimento.nota = testoOpzionale(q.value(9));
+    movimento.rimborsaMovimentoId = idOpzionale(q.value(10));
+    movimento.esclusaDalleStatistiche = q.value(11).toInt() != 0;
+    movimento.regolaRicorrenteId = idOpzionale(q.value(12));
+    movimento.traccia = leggiTraccia(q, 13);
+    return movimento;
+}
+
+std::vector<Movimento> leggiMovimenti(QSqlQuery &q)
+{
+    esegui(q);
+    std::vector<Movimento> movimenti;
+    while (q.next())
+        movimenti.push_back(leggiMovimento(q));
+    return movimenti;
+}
+
+void legaCampiMovimento(QSqlQuery &q, const Movimento &movimento)
+{
+    q.addBindValue(testo(movimento.data.iso()));
+    q.addBindValue(static_cast<qint64>(movimento.importo.centesimi()));
+    q.addBindValue(testo(testo(movimento.tipo)));
+    q.addBindValue(valore(movimento.contoId));
+    q.addBindValue(valore(movimento.contoDestinazioneId));
+    q.addBindValue(valore(movimento.categoriaId));
+    q.addBindValue(valore(movimento.strumentoId));
+    q.addBindValue(testo(movimento.descrizione));
+    q.addBindValue(valore(movimento.nota));
+    q.addBindValue(valore(movimento.rimborsaMovimentoId));
+    q.addBindValue(movimento.esclusaDalleStatistiche ? 1 : 0);
+    q.addBindValue(valore(movimento.regolaRicorrenteId));
+}
+
+} // namespace
+
+std::optional<Movimento> RepositorioMovimentiSqlite::perId(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral("SELECT %1 FROM movimento WHERE id = ? AND eliminato_il IS NULL").arg(colonneMovimento));
+    q.addBindValue(static_cast<qint64>(id));
+    return primo(leggiMovimenti(q));
+}
+
+std::vector<Movimento> RepositorioMovimentiSqlite::nelPeriodo(Data da, Data a)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM movimento WHERE data >= ? AND data <= ? AND eliminato_il IS NULL").arg(colonneMovimento) + ordineMovimenti);
+    q.addBindValue(testo(da.iso()));
+    q.addBindValue(testo(a.iso()));
+    return leggiMovimenti(q);
+}
+
+std::vector<Movimento> RepositorioMovimentiSqlite::finoA(Data a)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM movimento WHERE data <= ? AND eliminato_il IS NULL").arg(colonneMovimento) + ordineMovimenti);
+    q.addBindValue(testo(a.iso()));
+    return leggiMovimenti(q);
+}
+
+std::vector<Movimento> RepositorioMovimentiSqlite::rimborsiDi(std::span<const Id> idSpese)
+{
+    if (idSpese.empty())
+        return {};
+    QStringList segnaposto;
+    for (std::size_t i = 0; i < idSpese.size(); ++i)
+        segnaposto << QStringLiteral("?");
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM movimento WHERE rimborsa_movimento_id IN (%2) AND eliminato_il IS NULL")
+            .arg(colonneMovimento, segnaposto.join(u',')) + ordineMovimenti);
+    for (Id id : idSpese)
+        q.addBindValue(static_cast<qint64>(id));
+    return leggiMovimenti(q);
+}
+
+void RepositorioMovimentiSqlite::inserisci(Movimento &movimento)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO movimento(data, importo_centesimi, tipo, conto_id, conto_destinazione_id, categoria_id,"
+        " strumento_id, descrizione, nota, rimborsa_movimento_id, esclusa_dalle_statistiche, regola_ricorrente_id,"
+        " uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    legaCampiMovimento(q, movimento);
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    movimento.id = q.lastInsertId().toLongLong();
+    movimento.traccia = std::move(traccia);
+}
+
+void RepositorioMovimentiSqlite::aggiorna(Movimento &movimento)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE movimento SET data = ?, importo_centesimi = ?, tipo = ?, conto_id = ?, conto_destinazione_id = ?,"
+        " categoria_id = ?, strumento_id = ?, descrizione = ?, nota = ?, rimborsa_movimento_id = ?,"
+        " esclusa_dalle_statistiche = ?, regola_ricorrente_id = ?, aggiornato_il = ?"
+        " WHERE id = ? AND eliminato_il IS NULL"));
+    legaCampiMovimento(q, movimento);
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(movimento.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Movimento da aggiornare non trovato: " + std::to_string(movimento.id));
+    movimento.traccia.aggiornatoIl = adesso;
+}
+
+void RepositorioMovimentiSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE movimento SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Movimento da eliminare non trovato: " + std::to_string(id));
+}
+
+} // namespace bilancio

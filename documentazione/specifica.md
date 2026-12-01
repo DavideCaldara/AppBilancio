@@ -372,7 +372,9 @@ Una tappa è finita quando compila senza errori e il comportamento previsto si p
 | M8 | Investimenti, valutazioni, rendimenti, patrimonio | rendimento e patrimonio corretti con strumenti esterni inclusi ed esclusi |
 | M9 | Rifiniture, tema, promemoria di backup | uso quotidiano senza intoppi |
 
-Il passaggio definitivo dal foglio all'app avviene dopo M8. Dopo: sync con il PC, import da banca, budget, crediti e debiti, salvadanaio.
+**Ordine di lavoro deciso in M1:** prima si costruisce tutta la logica e l'interfaccia usando **dati fittizi**; il foglio reale si importa solo quando l'app è funzionante. Le tappe mantengono il loro codice, ma si svolgono in quest'ordine: M0, M1, M4, M5, M6, M7, M8, poi M3 (backup e ripristino) e M2 (importer), quindi il passaggio definitivo e M9. Fino a M2 le prove si fanno con dati inventati generati dall'app (mai con dati del foglio).
+
+Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync con il PC, import da banca, budget, crediti e debiti, salvadanaio.
 
 **Verifiche manuali di riferimento:** inserimento di importi con virgola e punto; trasferimento verso uno strumento che non cambia le spese effettive; ricorrenza al 31 e riapertura dell'app dopo giorni; riconciliazione con saldo diverso; ripristino del database su un telefono pulito.
 

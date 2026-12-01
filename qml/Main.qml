@@ -3,171 +3,108 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
 
-// Finestra di verifica della tappa M1: provvisoria, sarà sostituita dalla home (M4).
+// Guscio dell'app: barra inferiore su telefono, barra laterale su desktop.
 ApplicationWindow {
     id: finestra
 
     required property StatoViewModel stato
+    required property HomeViewModel home
 
-    width: 560
-    height: 860
+    readonly property bool largo: width >= Stile.larghezzaDesktop
+    property int sezione: 0
+    readonly property var sezioni: [
+        qsTr("Movimenti"), qsTr("Statistiche"), qsTr("Ricorrenti"), qsTr("Investimenti"), qsTr("Impostazioni")
+    ]
+
+    width: 1024
+    height: 720
+    minimumWidth: 320
+    minimumHeight: 480
     visible: true
     title: qsTr("Bilancio")
 
     Material.theme: Material.System
+    Material.primary: Material.Teal
     Material.accent: Material.Teal
 
-    ScrollView {
-        id: scorrimento
+    StackView {
+        id: pila
         anchors.fill: parent
-        contentWidth: availableWidth
+        initialItem: guscio
+    }
 
-        ColumnLayout {
-            width: scorrimento.availableWidth
-            spacing: 16
+    Component {
+        id: guscio
 
-            Item { Layout.preferredHeight: 4 }
+        RowLayout {
+            spacing: 0
 
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                text: qsTr("Bilancio · verifica della tappa M1")
-                font.pixelSize: 22
-                font.bold: true
-                wrapMode: Text.WordWrap
-            }
-
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                visible: finestra.stato.erroreAvvio.length > 0
-                text: finestra.stato.erroreAvvio
-                color: Material.color(Material.Red)
-                wrapMode: Text.WordWrap
-            }
-
-            // --- Database ------------------------------------------------------
-            GroupBox {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                title: qsTr("Database dell'app")
-
-                GridLayout {
-                    anchors.fill: parent
-                    columns: 2
-                    columnSpacing: 12
-                    rowSpacing: 6
-
-                    Label { text: qsTr("Percorso"); opacity: 0.7 }
-                    Label { Layout.fillWidth: true; text: finestra.stato.percorsoDatabase; wrapMode: Text.WrapAnywhere }
-
-                    Label { text: qsTr("Versione schema"); opacity: 0.7 }
-                    Label { Layout.fillWidth: true; text: finestra.stato.versioneSchema }
-
-                    Label { text: qsTr("Dispositivo"); opacity: 0.7 }
-                    Label { Layout.fillWidth: true; text: finestra.stato.idDispositivo; wrapMode: Text.WrapAnywhere }
-
-                    Label { text: qsTr("Conti"); opacity: 0.7 }
-                    Label { Layout.fillWidth: true; text: finestra.stato.conti; wrapMode: Text.WordWrap }
-
-                    Label { text: qsTr("Categorie"); opacity: 0.7 }
-                    Label { Layout.fillWidth: true; text: finestra.stato.riepilogoCategorie; wrapMode: Text.WordWrap }
-                }
-            }
-
-            // --- Categorie iniziali ----------------------------------------------
-            GroupBox {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                title: qsTr("Categorie iniziali")
+            // Barra laterale (desktop)
+            Pane {
+                visible: finestra.largo
+                Layout.fillHeight: true
+                Layout.preferredWidth: 220
+                padding: 0
+                Material.background: Stile.superficie
 
                 ColumnLayout {
                     anchors.fill: parent
                     spacing: 2
 
-                    Repeater {
-                        model: finestra.stato.categorie
-
-                        delegate: ColumnLayout {
-                            id: voce
-                            required property string nome
-                            required property string gruppo
-                            required property string colore
-                            required property string natura
-                            required property bool archiviata
-                            required property bool primaDelGruppo
-
-                            Layout.fillWidth: true
-                            spacing: 2
-                            opacity: archiviata ? 0.5 : 1.0
-
-                            RowLayout {
-                                visible: voce.primaDelGruppo
-                                Layout.topMargin: 8
-                                spacing: 8
-                                Rectangle { width: 12; height: 12; radius: 6; color: voce.colore }
-                                Label {
-                                    text: voce.gruppo
-                                          + (voce.natura === "entrata" ? qsTr(" · entrate") : "")
-                                          + (voce.archiviata ? qsTr(" · archiviato") : "")
-                                    font.bold: true
-                                }
-                            }
-                            Label {
-                                Layout.leftMargin: 20
-                                text: voce.nome
-                            }
-                        }
-                    }
-                }
-            }
-
-            // --- Prova dei calcoli ---------------------------------------------
-            GroupBox {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                title: qsTr("Prova dei calcoli su dati inventati")
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: 8
-
                     Label {
-                        Layout.fillWidth: true
-                        text: qsTr("Crea un database temporaneo in memoria, registra alcuni movimenti inventati e mostra saldi e riepiloghi. Il database dell'app non viene modificato.")
-                        wrapMode: Text.WordWrap
-                        opacity: 0.8
+                        Layout.margins: 20
+                        text: qsTr("Bilancio")
+                        font.pixelSize: 22
+                        font.bold: true
                     }
 
-                    Button {
-                        text: qsTr("Esegui la prova")
-                        onClicked: finestra.stato.eseguiProvaCalcoli()
-                    }
-
-                    ScrollView {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 520
-                        visible: finestra.stato.resocontoProva.length > 0
-                        ScrollBar.horizontal.policy: ScrollBar.AsNeeded
-
-                        TextArea {
-                            readOnly: true
-                            selectByMouse: true
-                            wrapMode: TextEdit.NoWrap
-                            font.family: Qt.platform.os === "windows" ? "Consolas" : "monospace"
-                            font.pixelSize: 12
-                            text: finestra.stato.resocontoProva
+                    Repeater {
+                        model: finestra.sezioni
+                        delegate: ItemDelegate {
+                            required property int index
+                            required property string modelData
+                            Layout.fillWidth: true
+                            text: modelData
+                            highlighted: finestra.sezione === index
+                            onClicked: finestra.sezione = index
                         }
                     }
+
+                    Item { Layout.fillHeight: true }
                 }
             }
 
-            Item { Layout.preferredHeight: 16 }
+            StackLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                currentIndex: finestra.sezione
+
+                PaginaMovimenti {
+                    home: finestra.home
+                    largo: finestra.largo
+                }
+                PaginaSegnaposto { titolo: qsTr("Statistiche"); tappa: "M6" }
+                PaginaSegnaposto { titolo: qsTr("Ricorrenti"); tappa: "M7" }
+                PaginaSegnaposto { titolo: qsTr("Investimenti"); tappa: "M8" }
+                PaginaImpostazioni { stato: finestra.stato }
+            }
+        }
+    }
+
+    // Barra inferiore (telefono), nascosta quando è aperta una schermata sopra il guscio.
+    footer: TabBar {
+        visible: !finestra.largo && pila.depth === 1
+        currentIndex: finestra.sezione
+        onCurrentIndexChanged: finestra.sezione = currentIndex
+
+        Repeater {
+            model: finestra.sezioni
+            delegate: TabButton {
+                required property string modelData
+                text: modelData
+                font.pixelSize: 12
+                width: implicitWidth
+            }
         }
     }
 }

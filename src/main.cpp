@@ -2,13 +2,17 @@
 #include "dati/orologiosistema.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziodatiesempio.h"
+#include "servizi/serviziomovimenti.h"
 #include "servizi/servizioprovacalcoli.h"
+#include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
+#include "viewmodel/homeviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QGuiApplication>
+#include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QStandardPaths>
@@ -21,11 +25,40 @@
 
 using namespace bilancio;
 
+namespace {
+
+// Comandi per lo sviluppo da riga di comando; restituiscono il codice di uscita.
+int datiEsempioDaRigaDiComando(Archivio *archivio, const Orologio &orologio, const QString &percorso)
+{
+    if (!archivio) {
+        std::fputs("Database non disponibile.\n", stderr);
+        return 1;
+    }
+    ServizioDatiEsempio datiEsempio(*archivio, orologio);
+    const ServizioDatiEsempio::Esito esito = datiEsempio.genera();
+    const std::string messaggio = esito.errore.empty()
+        ? "Creati " + std::to_string(esito.movimenti) + " movimenti di esempio in " + percorso.toStdString() + "\n"
+        : esito.errore + "\n";
+    std::fwrite(messaggio.data(), 1, messaggio.size(), esito.errore.empty() ? stdout : stderr);
+    return esito.errore.empty() ? 0 : 1;
+}
+
+int provaCalcoliDaRigaDiComando(ServizioProvaCalcoli &prova)
+{
+    const std::string resoconto = prova.esegui();
+    std::fwrite(resoconto.data(), 1, resoconto.size(), stdout);
+    std::fflush(stdout);
+    return 0;
+}
+
+} // namespace
+
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Bilancio"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
     // Material su tutte le piattaforme: segue il tema chiaro/scuro del sistema.
     QQuickStyle::setStyle(QStringLiteral("Material"));
 
@@ -48,50 +81,42 @@ int main(int argc, char *argv[])
         qCritical().noquote() << erroreAvvio;
     }
 
-    std::optional<ServizioStato> servizioStato;
-    std::optional<ServizioCategorie> servizioCategorie;
-    if (archivio) {
-        servizioStato.emplace(*archivio);
-        servizioCategorie.emplace(*archivio);
-    }
     ServizioProvaCalcoli servizioProva([](const Orologio &orologioProva) -> std::unique_ptr<Archivio> {
         return ArchivioSqlite::apri(ArchivioSqlite::inMemoria, orologioProva);
     });
 
-    // «bilancio --dati-esempio»: riempie il database dell'app (se vuoto) con
-    // movimenti inventati ed esce (per lo sviluppo).
-    if (QCoreApplication::arguments().contains(QStringLiteral("--dati-esempio"))) {
-        if (!archivio) {
-            std::fputs("Database non disponibile.\n", stderr);
-            return 1;
-        }
-        ServizioDatiEsempio datiEsempio(*archivio, orologio);
-        const ServizioDatiEsempio::Esito esito = datiEsempio.genera();
-        const std::string messaggio = esito.errore.empty()
-            ? "Creati " + std::to_string(esito.movimenti) + " movimenti di esempio in " + percorsoDatabase.toStdString() + "\n"
-            : esito.errore + "\n";
-        std::fwrite(messaggio.data(), 1, messaggio.size(), esito.errore.empty() ? stdout : stderr);
-        return esito.errore.empty() ? 0 : 1;
+    const QStringList argomenti = QCoreApplication::arguments();
+    if (argomenti.contains(QStringLiteral("--dati-esempio")))
+        return datiEsempioDaRigaDiComando(archivio.get(), orologio, percorsoDatabase);
+    if (argomenti.contains(QStringLiteral("--prova-calcoli")))
+        return provaCalcoliDaRigaDiComando(servizioProva);
+
+    if (!archivio) {
+        // Senza database l'app non può funzionare: mostra solo l'errore.
+        QQmlApplicationEngine motore;
+        motore.setInitialProperties({{QStringLiteral("messaggio"), erroreAvvio}});
+        motore.loadFromModule("Bilancio", "FinestraErrore");
+        return QGuiApplication::exec();
     }
 
-    // «bilancio --prova-calcoli»: stampa il resoconto della prova ed esce (per lo sviluppo).
-    if (QCoreApplication::arguments().contains(QStringLiteral("--prova-calcoli"))) {
-        const std::string resoconto = servizioProva.esegui();
-        std::fwrite(resoconto.data(), 1, resoconto.size(), stdout);
-        std::fflush(stdout);
-        return 0;
-    }
+    ServizioStato servizioStato(*archivio);
+    ServizioMovimenti servizioMovimenti(*archivio, orologio);
+    ServizioSaldi servizioSaldi(*archivio);
+    ServizioDatiEsempio servizioDatiEsempio(*archivio, orologio);
 
-    StatoViewModel stato(servizioStato ? &*servizioStato : nullptr,
-                         servizioCategorie ? &*servizioCategorie : nullptr,
-                         &servizioProva, erroreAvvio);
+    StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, erroreAvvio);
+    HomeViewModel home(servizioMovimenti, servizioSaldi);
+    QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
 
     QQmlApplicationEngine motore;
     QObject::connect(
         &motore, &QQmlApplicationEngine::objectCreationFailed,
         &app, []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
-    motore.setInitialProperties({{QStringLiteral("stato"), QVariant::fromValue(&stato)}});
+    motore.setInitialProperties({
+        {QStringLiteral("stato"), QVariant::fromValue(&stato)},
+        {QStringLiteral("home"), QVariant::fromValue(&home)},
+    });
     motore.loadFromModule("Bilancio", "Main");
 
     return QGuiApplication::exec();

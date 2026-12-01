@@ -78,19 +78,33 @@ bilancio_imposta_avvisi(bilancio_servizi)
 
 qt_add_executable(bilancio
     src/main.cpp
+    src/viewmodel/formato.h
+    src/viewmodel/homeviewmodel.cpp
+    src/viewmodel/homeviewmodel.h
     src/viewmodel/modellocategorie.cpp
     src/viewmodel/modellocategorie.h
+    src/viewmodel/modellomovimenti.cpp
+    src/viewmodel/modellomovimenti.h
     src/viewmodel/statoviewmodel.cpp
     src/viewmodel/statoviewmodel.h
 )
 # src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
 target_include_directories(bilancio PRIVATE src src/viewmodel)
 
+set_source_files_properties(qml/Stile.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(bilancio
     URI Bilancio
     VERSION 1.0
     QML_FILES
+        qml/FinestraErrore.qml
         qml/Main.qml
+        qml/PaginaImpostazioni.qml
+        qml/PaginaMovimenti.qml
+        qml/PaginaSegnaposto.qml
+        qml/RiepilogoMese.qml
+        qml/RigaMovimento.qml
+        qml/Stile.qml
 )
 
 set_target_properties(bilancio PROPERTIES

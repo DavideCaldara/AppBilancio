@@ -12,6 +12,7 @@ Page {
 
     signal chiudi()
     signal eliminaMovimento(var idMovimento)
+    signal rendiRicorrente(var idMovimento)
 
     // Su telefono l'importo si compone solo con il tastierino, senza la tastiera di sistema.
     readonly property bool tastieraDiSistema: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
@@ -347,6 +348,16 @@ Page {
                 text: pagina.modulo.errori
                 color: Stile.pericolo
                 wrapMode: Text.WordWrap
+            }
+
+            // Da un movimento salvato: una regola che lo ripete ogni mese.
+            Button {
+                Layout.fillWidth: true
+                visible: pagina.modulo.modifica && pagina.modulo.rimborsaId === 0
+                flat: true
+                text: qsTr("Rendi ricorrente (crea una regola mensile)")
+                font.capitalization: Font.MixedCase
+                onClicked: pagina.rendiRicorrente(pagina.modulo.idMovimento)
             }
 
             // Da una spesa già salvata: registra subito chi te la restituisce.

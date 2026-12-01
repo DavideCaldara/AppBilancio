@@ -5,11 +5,14 @@
 #include "servizi/serviziomovimenti.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziriconciliazione.h"
+#include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/modulomovimentoviewmodel.h"
+#include "viewmodel/regolaviewmodel.h"
 #include "viewmodel/riconciliazioneviewmodel.h"
+#include "viewmodel/ricorrentiviewmodel.h"
 #include "viewmodel/riepilogoviewmodel.h"
 #include "viewmodel/statisticheviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
@@ -110,6 +113,12 @@ int main(int argc, char *argv[])
     ServizioDatiEsempio servizioDatiEsempio(*archivio, orologio);
     ServizioCategorie servizioCategorie(*archivio);
     ServizioRiconciliazione servizioRiconciliazione(*archivio, orologio);
+    ServizioRicorrenze servizioRicorrenze(*archivio, orologio);
+
+    // Le spese ricorrenti scadute si registrano prima di costruire la home,
+    // così la prima schermata mostra già i movimenti generati (sezione 10).
+    RicorrentiViewModel ricorrenti(servizioRicorrenze);
+    ricorrenti.genera();
 
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, erroreAvvio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
@@ -117,6 +126,17 @@ int main(int argc, char *argv[])
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);
     RiconciliazioneViewModel riconciliazione(servizioRiconciliazione);
     StatisticheViewModel statistiche(servizioSaldi, servizioMovimenti);
+    RegolaViewModel regola(servizioRicorrenze, servizioCategorie, servizioMovimenti);
+
+    // Una regola salvata può avere arretrati da registrare subito; i movimenti
+    // generati aggiornano la home.
+    QObject::connect(&regola, &RegolaViewModel::regoleCambiate, &ricorrenti, &RicorrentiViewModel::genera);
+    QObject::connect(&ricorrenti, &RicorrentiViewModel::movimentiCambiati, &home, &HomeViewModel::aggiorna);
+    // Al ritorno in primo piano si generano le scadenze maturate nel frattempo.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &ricorrenti, [&ricorrenti](Qt::ApplicationState stato) {
+        if (stato == Qt::ApplicationActive)
+            ricorrenti.genera();
+    });
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
 
     QQmlApplicationEngine motore;
@@ -131,6 +151,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("riepilogo"), QVariant::fromValue(&riepilogo)},
         {QStringLiteral("riconciliazione"), QVariant::fromValue(&riconciliazione)},
         {QStringLiteral("statistiche"), QVariant::fromValue(&statistiche)},
+        {QStringLiteral("ricorrenti"), QVariant::fromValue(&ricorrenti)},
+        {QStringLiteral("regola"), QVariant::fromValue(&regola)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

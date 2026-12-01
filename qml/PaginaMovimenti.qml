@@ -8,11 +8,13 @@ Page {
     id: pagina
 
     required property HomeViewModel home
+    required property RicorrentiViewModel ricorrenti
     property bool largo: false
 
     signal apriMovimento(var idMovimento)
     signal nuovoMovimento()
     signal apriRiepilogo()
+    signal apriRicorrenti()
 
     // Sul telefono la barra di ricerca si apre a richiesta; sul desktop è sempre visibile.
     property bool ricercaAperta: false
@@ -97,6 +99,48 @@ Page {
         header: ColumnLayout {
             width: lista.width
             spacing: 0
+
+            // Avviso delle spese ricorrenti registrate all'apertura o da confermare.
+            Pane {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 12
+                visible: pagina.ricorrenti.avviso.length > 0 || pagina.ricorrenti.daConfermare.length > 0
+                padding: 10
+                Material.elevation: 0
+                Material.roundedScale: Material.SmallScale
+                Material.background: Stile.superficie
+
+                RowLayout {
+                    anchors.fill: parent
+                    Label {
+                        Layout.fillWidth: true
+                        text: {
+                            const parti = []
+                            if (pagina.ricorrenti.avviso.length > 0)
+                                parti.push(pagina.ricorrenti.avviso)
+                            const n = pagina.ricorrenti.daConfermare.length
+                            if (n > 0 && pagina.ricorrenti.avviso.indexOf("confermare") < 0)
+                                parti.push(n === 1 ? qsTr("1 scadenza ricorrente da confermare")
+                                                   : qsTr("%1 scadenze ricorrenti da confermare").arg(n))
+                            return parti.join(" · ")
+                        }
+                        wrapMode: Text.WordWrap
+                    }
+                    Button {
+                        flat: true
+                        text: qsTr("Vedi")
+                        font.capitalization: Font.MixedCase
+                        onClicked: pagina.apriRicorrenti()
+                    }
+                    ToolButton {
+                        visible: pagina.ricorrenti.avviso.length > 0
+                        text: "\u2715"
+                        onClicked: pagina.ricorrenti.chiudiAvviso()
+                    }
+                }
+            }
 
             Label {
                 Layout.fillWidth: true

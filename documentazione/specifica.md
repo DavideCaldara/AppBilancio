@@ -339,6 +339,10 @@ Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un imp
 - **Generazione:** all'avvio dell'app e al ritorno in primo piano si generano tutte le occorrenze con scadenza fino a oggi, **recuperando gli arretrati**. L'**idempotenza** è garantita dal vincolo `UNIQUE(regola_id, scadenza)`.
 - I movimenti generati sono normali movimenti, modificabili singolarmente; modificare una regola vale dalle occorrenze future.
 - Supportate anche regole di tipo `trasferimento` (versamenti periodici verso uno strumento).
+- **Calcolo delle scadenze (deciso in M7):** ogni scadenza si ricava dalla data di inizio, non dalla precedente: una mensile del 31 cade il 31 o l'ultimo giorno dei mesi più corti e torna al 31 nei mesi lunghi; un'annuale del 29 febbraio cade il 28 negli anni non bisestili. Le settimanali si ripetono nel giorno della settimana della data di inizio (`giorno_settimana` resta inutilizzato); le annuali nel giorno e mese della data di inizio.
+- **Regola nuova:** parte dalla data di inizio e, se questa è passata, registra subito gli arretrati; il modulo mostra prima quanti saranno e le prossime scadenze. **Regola modificata:** vale dalle scadenze successive a oggi. **Regola eliminata** (cancellazione logica): le sue occorrenze in attesa diventano `saltata`.
+- Se il movimento di una regola automatica non è valido (per esempio la categoria non è più coerente), la regola non avanza e si riprova alla generazione successiva; l'errore è segnalato in home.
+- Da un movimento esistente si può creare una regola mensile («Rendi ricorrente»), che parte dal mese successivo.
 - Notifiche e servizi in background: fuori dalla prima versione.
 - **Candidate da proporre dopo l'import:** rata auto (mensile, intorno al 15), telefono (mensile, fine mese), abbonamento musicale (mensile), piani di accumulo (mensili, intorno al 15), fondo pensione (mensile).
 

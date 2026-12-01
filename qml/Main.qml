@@ -13,6 +13,8 @@ ApplicationWindow {
     required property RiepilogoViewModel riepilogo
     required property RiconciliazioneViewModel riconciliazione
     required property StatisticheViewModel statistiche
+    required property RicorrentiViewModel ricorrenti
+    required property RegolaViewModel regola
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -85,7 +87,9 @@ ApplicationWindow {
 
                 PaginaMovimenti {
                     home: finestra.home
+                    ricorrenti: finestra.ricorrenti
                     largo: finestra.largo
+                    onApriRicorrenti: finestra.sezione = 2
                     onNuovoMovimento: {
                         finestra.modulo.nuovo()
                         pila.push(paginaModulo)
@@ -103,7 +107,18 @@ ApplicationWindow {
                     statistiche: finestra.statistiche
                     largo: finestra.largo
                 }
-                PaginaSegnaposto { titolo: qsTr("Ricorrenti"); tappa: "M7" }
+                PaginaRicorrenti {
+                    ricorrenti: finestra.ricorrenti
+                    largo: finestra.largo
+                    onNuovaRegola: {
+                        finestra.regola.nuova()
+                        pila.push(paginaRegola)
+                    }
+                    onApriRegola: (idRegola) => {
+                        if (finestra.regola.carica(idRegola))
+                            pila.push(paginaRegola)
+                    }
+                }
                 PaginaSegnaposto { titolo: qsTr("Investimenti"); tappa: "M8" }
                 PaginaImpostazioni {
                     stato: finestra.stato
@@ -127,6 +142,21 @@ ApplicationWindow {
                 pila.pop()
                 finestra.home.elimina(idMovimento)
             }
+            onRendiRicorrente: (idMovimento) => {
+                pila.pop()
+                if (finestra.regola.nuovaDaMovimento(idMovimento))
+                    pila.push(paginaRegola)
+            }
+        }
+    }
+
+    Component {
+        id: paginaRegola
+
+        PaginaRegola {
+            regola: finestra.regola
+            largo: finestra.largo
+            onChiudi: pila.pop()
         }
     }
 

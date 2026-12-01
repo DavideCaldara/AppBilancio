@@ -254,6 +254,12 @@ Page {
                 visible: pagina.modulo.tipo === "trasferimento"
                 spacing: 2
 
+                SceltaStrumento {
+                    Layout.fillWidth: true
+                    strumenti: pagina.modulo.strumenti
+                    strumentoId: pagina.modulo.strumentoId
+                    onScelto: (idStrumento) => pagina.modulo.strumentoId = idStrumento
+                }
                 RadioButton {
                     text: pagina.modulo.descrizioneVersamento
                     checked: pagina.modulo.versoInvestimenti
@@ -266,7 +272,7 @@ Page {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: qsTr("La scelta dello strumento (fondo, polizza…) arriva con la tappa M8.")
+                    text: qsTr("Con uno strumento, il versamento ne aumenta il versato e il prelievo lo riduce. I trasferimenti non sono mai spesa.")
                     color: Stile.testoSecondario
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap

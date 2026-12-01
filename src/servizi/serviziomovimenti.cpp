@@ -33,6 +33,11 @@ std::vector<Conto> ServizioMovimenti::conti()
     return m_archivio.conti().tutti();
 }
 
+std::vector<Strumento> ServizioMovimenti::strumenti(bool includiArchiviati)
+{
+    return m_archivio.strumenti().tutti(includiArchiviati);
+}
+
 std::optional<Movimento> ServizioMovimenti::perId(Id id)
 {
     return m_archivio.movimenti().perId(id);

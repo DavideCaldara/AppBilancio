@@ -58,7 +58,8 @@ public:
         return entrataOUscita(TipoMovimento::Entrata, mese, giorno, importo, categoria, descrizione, conto, false, rimborsa);
     }
 
-    void trasferimento(Mese mese, int giorno, Denaro importo, Id da, Id verso, const std::string &descrizione)
+    void trasferimento(Mese mese, int giorno, Denaro importo, std::optional<Id> da, std::optional<Id> verso,
+                       const std::string &descrizione, std::optional<Id> strumento = std::nullopt)
     {
         const std::optional<Data> data = dataValida(mese, giorno);
         if (!data)
@@ -69,6 +70,7 @@ public:
         m.importo = importo;
         m.contoId = da;
         m.contoDestinazioneId = verso;
+        m.strumentoId = strumento;
         m.descrizione = descrizione;
         salva(m);
     }
@@ -165,6 +167,38 @@ ServizioDatiEsempio::Esito ServizioDatiEsempio::genera()
             Generatore g(m_archivio, movimenti, oggi);
             Casuale caso(2026);
 
+            // Due strumenti inventati: un fondo nel conto investimenti e una polizza esterna.
+            const auto nuovoStrumento = [&](std::string nome, TipoStrumento tipo, Custodia custodia,
+                                            std::int64_t versato, std::int64_t valore) {
+                Strumento s;
+                s.nome = std::move(nome);
+                s.tipo = tipo;
+                s.custodia = custodia;
+                s.versatoIniziale = Denaro::daCentesimi(versato);
+                s.dataApertura = primo.primoGiorno();
+                m_archivio.strumenti().inserisci(s);
+                Valutazione v;
+                v.strumentoId = s.id;
+                v.data = primo.primoGiorno();
+                v.valore = Denaro::daCentesimi(valore);
+                m_archivio.valutazioni().salva(v);
+                return s.id;
+            };
+            const Id fondo = nuovoStrumento("Fondo azionario globale", TipoStrumento::Fondo, Custodia::ContoInvestimenti,
+                                            300000, 312000);
+            const Id polizza = nuovoStrumento("Polizza vita", TipoStrumento::Polizza, Custodia::Esterno, 500000, 525000);
+            std::int64_t valoreFondo = 312000;
+            const auto valuta = [&](Id strumento, Mese mese, std::int64_t valore) {
+                const Data fineMese = mese.ultimoGiorno();
+                if (fineMese > oggi)
+                    return;
+                Valutazione v;
+                v.strumentoId = strumento;
+                v.data = fineMese;
+                v.valore = Denaro::daCentesimi(valore);
+                m_archivio.valutazioni().salva(v);
+            };
+
             Id regalo = 0;
             int indice = 0;
             for (Mese mese = primo; mese <= Mese::di(oggi); mese = mese.successivo(), ++indice) {
@@ -188,7 +222,9 @@ ServizioDatiEsempio::Esito ServizioDatiEsempio::genera()
                 if (caso.probabilita(30))
                     g.uscita(mese, 11, caso.importo(3000, 6000), "Salute", "Farmacia", cc);
 
-                g.trasferimento(mese, 15, Denaro::daCentesimi(15000), cc, investimenti, "Piano di accumulo");
+                g.trasferimento(mese, 15, Denaro::daCentesimi(15000), cc, investimenti, "Piano di accumulo", fondo);
+                // Il fondo cresce del versamento e di un andamento di mercato inventato.
+                valoreFondo += 15000 + caso.importo(-4000, 9000).centesimi();
                 g.entrata(mese, 27, Denaro::daCentesimi(185000), "Stipendio", "Stipendio", cc);
 
                 // Casi particolari per provare rimborsi, esclusioni e prelievi.
@@ -198,10 +234,17 @@ ServizioDatiEsempio::Esito ServizioDatiEsempio::genera()
                     g.entrata(mese, 4, Denaro::daCentesimi(2000), "Rimborsi", "Quota del regalo rimborsata", cc, regalo);
                 if (indice == 3) {
                     g.uscita(mese, 18, Denaro::daCentesimi(45000), "Casa e oggetti", "Lavatrice nuova (straordinaria)", cc, true);
-                    g.trasferimento(mese, 21, Denaro::daCentesimi(30000), investimenti, cc, "Prelievo dal conto investimenti");
+                    g.trasferimento(mese, 21, Denaro::daCentesimi(30000), investimenti, cc, "Prelievo dal fondo", fondo);
+                    valoreFondo -= 30000;
                 }
                 if (indice == 4)
                     g.entrata(mese, 16, Denaro::daCentesimi(8000), "Vendite", "Vendita usato", cc);
+                if (indice == 2) {
+                    // Premio annuale della polizza: dal conto corrente a uno strumento esterno.
+                    g.trasferimento(mese, 10, Denaro::daCentesimi(30000), cc, std::nullopt, "Premio polizza vita", polizza);
+                    valuta(polizza, mese, 541000);
+                }
+                valuta(fondo, mese, valoreFondo);
             }
 
             if (!g.errore().empty())

@@ -137,13 +137,19 @@ Page {
             ColumnLayout {
                 Layout.fillWidth: true
                 visible: pagina.regola.tipo === "trasferimento"
+                SceltaStrumento {
+                    Layout.fillWidth: true
+                    strumenti: pagina.regola.strumenti
+                    strumentoId: pagina.regola.strumentoId
+                    onScelto: (idStrumento) => pagina.regola.strumentoId = idStrumento
+                }
                 RadioButton {
-                    text: qsTr("Versamento sul conto investimenti")
+                    text: qsTr("Versamento (dal conto corrente)")
                     checked: pagina.regola.versoInvestimenti
                     onClicked: pagina.regola.versoInvestimenti = true
                 }
                 RadioButton {
-                    text: qsTr("Prelievo dal conto investimenti")
+                    text: qsTr("Prelievo (verso il conto corrente)")
                     checked: !pagina.regola.versoInvestimenti
                     onClicked: pagina.regola.versoInvestimenti = false
                 }

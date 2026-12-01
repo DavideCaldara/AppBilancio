@@ -51,6 +51,8 @@ public:
     Data oggi() const { return m_orologio.oggi(); }
 
     std::vector<Conto> conti();
+    // Strumenti di investimento (gli archiviati solo se richiesti).
+    std::vector<Strumento> strumenti(bool includiArchiviati);
     std::optional<Movimento> perId(Id id);
 
     // Movimenti del mese nell'ordine della sezione 6 (data e id decrescenti).

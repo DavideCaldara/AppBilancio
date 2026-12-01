@@ -1,5 +1,6 @@
 #include "viewmodel/modulomovimentoviewmodel.h"
 
+#include "dominio/investimenti.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
 #include "viewmodel/formato.h"
@@ -117,14 +118,32 @@ void ModuloMovimentoViewModel::setVersoInvestimenti(bool verso)
     emit moduloCambiato();
 }
 
+const Strumento *ModuloMovimentoViewModel::strumentoScelto() const
+{
+    for (const Strumento &s : m_elencoStrumenti)
+        if (s.id == m_strumentoId)
+            return &s;
+    return nullptr;
+}
+
+void ModuloMovimentoViewModel::setStrumentoId(qint64 id)
+{
+    if (id == m_strumentoId)
+        return;
+    m_strumentoId = id;
+    emit moduloCambiato();
+}
+
 QString ModuloMovimentoViewModel::descrizioneVersamento() const
 {
-    return tr("Versamento: %1 → %2").arg(m_nomeContoCorrente, m_nomeContoInvestimenti);
+    const Strumento *s = strumentoScelto();
+    return tr("Versamento: %1 → %2").arg(m_nomeContoCorrente, s ? QString::fromStdString(s->nome) : m_nomeContoInvestimenti);
 }
 
 QString ModuloMovimentoViewModel::descrizionePrelievo() const
 {
-    return tr("Prelievo: %1 → %2").arg(m_nomeContoInvestimenti, m_nomeContoCorrente);
+    const Strumento *s = strumentoScelto();
+    return tr("Prelievo: %1 → %2").arg(s ? QString::fromStdString(s->nome) : m_nomeContoInvestimenti, m_nomeContoCorrente);
 }
 
 void ModuloMovimentoViewModel::setNota(const QString &nota)
@@ -156,6 +175,19 @@ void ModuloMovimentoViewModel::caricaConti()
                 m_contoInvestimenti = conto.id;
                 m_nomeContoInvestimenti = QString::fromStdString(conto.nome);
             }
+        }
+        // Strumenti attivi, più quello del movimento caricato anche se chiuso.
+        m_elencoStrumenti.clear();
+        m_strumenti.clear();
+        for (Strumento &s : m_servizioMovimenti.strumenti(true)) {
+            if (s.archiviato && s.id != m_movimento.strumentoId)
+                continue;
+            m_strumenti.append(QVariantMap{
+                {QStringLiteral("idStrumento"), QVariant::fromValue<qint64>(s.id)},
+                {QStringLiteral("nome"), QString::fromStdString(s.nome)},
+                {QStringLiteral("esterno"), s.custodia == Custodia::Esterno},
+            });
+            m_elencoStrumenti.push_back(std::move(s));
         }
     } catch (const std::exception &errore) {
         m_errori = QString::fromUtf8(errore.what());
@@ -212,6 +244,7 @@ void ModuloMovimentoViewModel::azzera(bool conservaTipoEData)
         m_tipo = TipoMovimento::Uscita;
         m_data = m_servizioMovimenti.oggi();
         m_versoInvestimenti = true;
+        m_strumentoId = 0;
     }
     m_importoTesto.clear();
     m_descrizione.clear();
@@ -259,6 +292,8 @@ bool ModuloMovimentoViewModel::carica(qint64 id)
     m_esclusa = movimento->esclusaDalleStatistiche;
     m_categoriaId = movimento->categoriaId.value_or(0);
     m_versoInvestimenti = movimento->tipo != TipoMovimento::Trasferimento || movimento->contoId == m_contoCorrente;
+    caricaConti(); // ora che m_movimento è impostato, include il suo strumento anche se chiuso
+    m_strumentoId = movimento->strumentoId.value_or(0);
     if (movimento->rimborsaMovimentoId)
         collegaSpesa(*movimento->rimborsaMovimentoId);
     caricaCategorie();
@@ -325,8 +360,13 @@ Movimento ModuloMovimentoViewModel::movimentoDalModulo() const
     if (m_tipo == TipoMovimento::Trasferimento) {
         m.categoriaId.reset();
         m.rimborsaMovimentoId.reset();
-        m.contoId = m_versoInvestimenti ? m_contoCorrente : m_contoInvestimenti;
-        m.contoDestinazioneId = m_versoInvestimenti ? m_contoInvestimenti : m_contoCorrente;
+        const Strumento *strumento = strumentoScelto();
+        const ContiTrasferimento conti = contiTrasferimento(
+            m_versoInvestimenti, m_contoCorrente, m_contoInvestimenti,
+            strumento ? std::optional<Custodia>(strumento->custodia) : std::nullopt);
+        m.contoId = conti.origine;
+        m.contoDestinazioneId = conti.destinazione;
+        m.strumentoId = strumento ? std::optional<Id>(strumento->id) : std::nullopt;
     } else {
         m.categoriaId = m_categoriaId != 0 ? std::optional<Id>(m_categoriaId) : std::nullopt;
         if (!m.contoId || eraTrasferimento)

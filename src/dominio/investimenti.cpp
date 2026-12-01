@@ -48,6 +48,15 @@ std::string nomeTipoStrumento(TipoStrumento valore)
     return {};
 }
 
+ContiTrasferimento contiTrasferimento(bool versamento, Id contoCorrente, Id contoInvestimenti,
+                                      std::optional<Custodia> custodiaStrumento)
+{
+    const std::optional<Id> latoStrumento = custodiaStrumento == Custodia::Esterno
+        ? std::nullopt : std::optional<Id>(contoInvestimenti);
+    return versamento ? ContiTrasferimento{contoCorrente, latoStrumento}
+                      : ContiTrasferimento{latoStrumento, contoCorrente};
+}
+
 Direzione direzioneRispetto(const Movimento &movimento, const Strumento &strumento, Id contoInvestimenti)
 {
     if (movimento.traccia.eliminato() || movimento.tipo != TipoMovimento::Trasferimento

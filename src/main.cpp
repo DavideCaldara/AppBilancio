@@ -80,7 +80,12 @@ int main(int argc, char *argv[])
     // Cartella privata dell'app (su Android non è accessibile alle altre app).
     const QString cartellaDati = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(cartellaDati);
-    const QString percorsoDatabase = QDir(cartellaDati).filePath(QStringLiteral("bilancio.db"));
+    // «--database <file>» (sviluppo): usa un altro file al posto di quello dell'app.
+    QString percorsoDatabase = QDir(cartellaDati).filePath(QStringLiteral("bilancio.db"));
+    const QStringList argomentiAvvio = QCoreApplication::arguments();
+    if (const qsizetype indice = argomentiAvvio.indexOf(QStringLiteral("--database"));
+        indice >= 0 && indice + 1 < argomentiAvvio.size())
+        percorsoDatabase = argomentiAvvio.at(indice + 1);
 
     std::unique_ptr<ArchivioSqlite> archivio;
     QString erroreAvvio;

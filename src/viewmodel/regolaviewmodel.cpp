@@ -1,5 +1,6 @@
 #include "viewmodel/regolaviewmodel.h"
 
+#include "dominio/investimenti.h"
 #include "dominio/ricorrenze.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
@@ -81,6 +82,14 @@ void RegolaViewModel::setCategoriaId(qint64 id)
     if (id == m_categoriaId)
         return;
     m_categoriaId = id;
+    emit moduloCambiato();
+}
+
+void RegolaViewModel::setStrumentoId(qint64 id)
+{
+    if (id == m_strumentoId)
+        return;
+    m_strumentoId = id;
     emit moduloCambiato();
 }
 
@@ -198,6 +207,18 @@ void RegolaViewModel::caricaConti()
             else if (conto.tipo == TipoConto::Investimenti && m_contoInvestimenti == 0)
                 m_contoInvestimenti = conto.id;
         }
+        m_elencoStrumenti.clear();
+        m_strumenti.clear();
+        for (Strumento &s : m_movimenti.strumenti(true)) {
+            if (s.archiviato && s.id != m_regola.strumentoId)
+                continue;
+            m_strumenti.append(QVariantMap{
+                {QStringLiteral("idStrumento"), QVariant::fromValue<qint64>(s.id)},
+                {QStringLiteral("nome"), QString::fromStdString(s.nome)},
+                {QStringLiteral("esterno"), s.custodia == Custodia::Esterno},
+            });
+            m_elencoStrumenti.push_back(std::move(s));
+        }
     } catch (const std::exception &errore) {
         m_errori = QString::fromUtf8(errore.what());
     }
@@ -227,6 +248,7 @@ void RegolaViewModel::nuova()
     m_importoTesto.clear();
     m_categoriaId = 0;
     m_versoInvestimenti = true;
+    m_strumentoId = 0;
     m_frequenza = Frequenza::Mensile;
     m_intervallo = 1;
     m_giornoDelMese = 0;
@@ -259,6 +281,8 @@ bool RegolaViewModel::carica(qint64 id)
     m_tipo = regola->tipo;
     m_importoTesto = QString::fromStdString(regola->importo.formattaSenzaSimbolo());
     m_versoInvestimenti = regola->tipo != TipoMovimento::Trasferimento || regola->contoId == m_contoCorrente;
+    caricaConti();
+    m_strumentoId = regola->strumentoId.value_or(0);
     m_frequenza = regola->frequenza;
     m_intervallo = regola->intervallo;
     m_giornoDelMese = regola->giornoDelMese.value_or(0);
@@ -288,6 +312,7 @@ bool RegolaViewModel::nuovaDaMovimento(qint64 idMovimento)
     m_tipo = movimento->tipo;
     m_importoTesto = QString::fromStdString(movimento->importo.formattaSenzaSimbolo());
     m_versoInvestimenti = movimento->tipo != TipoMovimento::Trasferimento || movimento->contoId == m_contoCorrente;
+    m_strumentoId = movimento->strumentoId.value_or(0);
     // Parte dal mese successivo, lo stesso giorno: il movimento di questo mese c'è già.
     Mese prossimo = Mese::di(movimento->data).successivo();
     m_dataInizio = *Data::crea(prossimo.anno, prossimo.mese,
@@ -318,8 +343,15 @@ RegolaRicorrente RegolaViewModel::regolaDalModulo() const
     r.strumentoId.reset();
     if (m_tipo == TipoMovimento::Trasferimento) {
         r.categoriaId.reset();
-        r.contoId = m_versoInvestimenti ? m_contoCorrente : m_contoInvestimenti;
-        r.contoDestinazioneId = m_versoInvestimenti ? m_contoInvestimenti : m_contoCorrente;
+        std::optional<Custodia> custodia;
+        for (const Strumento &s : m_elencoStrumenti)
+            if (s.id == m_strumentoId) {
+                custodia = s.custodia;
+                r.strumentoId = s.id;
+            }
+        const ContiTrasferimento conti = contiTrasferimento(m_versoInvestimenti, m_contoCorrente, m_contoInvestimenti, custodia);
+        r.contoId = conti.origine;
+        r.contoDestinazioneId = conti.destinazione;
     } else {
         r.categoriaId = m_categoriaId != 0 ? std::optional<Id>(m_categoriaId) : std::nullopt;
         r.contoId = m_contoCorrente;

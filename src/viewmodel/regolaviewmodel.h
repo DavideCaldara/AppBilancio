@@ -5,6 +5,9 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariantList>
+
+#include <vector>
 #include <QtQml/qqmlregistration.h>
 
 namespace bilancio {
@@ -28,6 +31,9 @@ class RegolaViewModel : public QObject
     Q_PROPERTY(qint64 categoriaId READ categoriaId WRITE setCategoriaId NOTIFY moduloCambiato)
     Q_PROPERTY(ModelloCategorie *categorie READ categorie CONSTANT)
     Q_PROPERTY(bool versoInvestimenti READ versoInvestimenti WRITE setVersoInvestimenti NOTIFY moduloCambiato)
+    // Strumenti tra cui scegliere: idStrumento, nome, esterno. Lo 0 è «nessuno strumento».
+    Q_PROPERTY(QVariantList strumenti READ strumenti NOTIFY moduloCambiato)
+    Q_PROPERTY(qint64 strumentoId READ strumentoId WRITE setStrumentoId NOTIFY moduloCambiato)
     Q_PROPERTY(QString frequenza READ frequenza WRITE setFrequenza NOTIFY moduloCambiato)
     Q_PROPERTY(int intervallo READ intervallo WRITE setIntervallo NOTIFY moduloCambiato)
     // 0 = il giorno della data di inizio.
@@ -57,6 +63,9 @@ public:
     void setCategoriaId(qint64 id);
     ModelloCategorie *categorie() { return &m_categorie; }
     bool versoInvestimenti() const { return m_versoInvestimenti; }
+    QVariantList strumenti() const { return m_strumenti; }
+    qint64 strumentoId() const { return m_strumentoId; }
+    void setStrumentoId(qint64 id);
     void setVersoInvestimenti(bool verso);
     QString frequenza() const;
     void setFrequenza(const QString &frequenza);
@@ -123,6 +132,9 @@ private:
 
     Id m_contoCorrente = 0;
     Id m_contoInvestimenti = 0;
+    QVariantList m_strumenti;
+    std::vector<Strumento> m_elencoStrumenti;
+    qint64 m_strumentoId = 0;
     ModelloCategorie m_categorie;
 };
 

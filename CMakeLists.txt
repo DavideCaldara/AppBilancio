@@ -146,6 +146,7 @@ qt_add_qml_module(bilancio
         qml/PaginaStrumento.qml
         qml/RiepilogoMese.qml
         qml/RigaMovimento.qml
+        qml/SceltaStrumento.qml
         qml/Stile.qml
         qml/Tastierino.qml
 )

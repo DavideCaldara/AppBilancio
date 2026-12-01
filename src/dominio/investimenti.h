@@ -27,6 +27,19 @@ std::string nomeTipoStrumento(TipoStrumento valore);
 
 enum class Direzione { Nessuna, VersoLoStrumento, DalloStrumento };
 
+// Conti di un trasferimento tra conto corrente e uno strumento (o il conto
+// investimenti se non c'è strumento): versamento = dal conto corrente verso lo
+// strumento, prelievo = il contrario. Per uno strumento esterno il lato dello
+// strumento è vuoto.
+struct ContiTrasferimento
+{
+    std::optional<Id> origine;
+    std::optional<Id> destinazione;
+};
+
+ContiTrasferimento contiTrasferimento(bool versamento, Id contoCorrente, Id contoInvestimenti,
+                                      std::optional<Custodia> custodiaStrumento);
+
 Direzione direzioneRispetto(const Movimento &movimento, const Strumento &strumento, Id contoInvestimenti);
 
 // Versato = versato iniziale + trasferimenti verso lo strumento − trasferimenti dallo strumento.

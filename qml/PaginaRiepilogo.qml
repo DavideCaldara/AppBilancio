@@ -12,6 +12,14 @@ Page {
 
     signal chiudi()
 
+    // Gruppo di uscite aperto (torta evidenziata e sue categorie visibili), -1 nessuno.
+    property int gruppoAperto: -1
+
+    Connections {
+        target: pagina.riepilogo
+        function onDatiCambiati() { pagina.gruppoAperto = -1 }
+    }
+
     header: ToolBar {
         Material.background: "transparent"
         Material.elevation: 0
@@ -87,6 +95,29 @@ Page {
                 }
             }
 
+            // Grafico a torta delle uscite effettive per gruppo: la vista principale.
+            GraficoTorta {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 8
+                Layout.preferredWidth: Math.min(lista.width, 320)
+                Layout.preferredHeight: Math.min(lista.width, 320)
+                fette: pagina.riepilogo.fette
+                selezionato: pagina.gruppoAperto
+                titoloCentro: qsTr("Uscite effettive")
+                valoreCentro: pagina.riepilogo.usciteEffettive
+                onSceltaFetta: (gruppo) => pagina.gruppoAperto = gruppo
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: pagina.riepilogo.fette.length > 0
+                text: qsTr("Tocca una fetta o un gruppo per vedere le sue categorie.")
+                horizontalAlignment: Text.AlignHCenter
+                color: Stile.testoSecondario
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
             Label {
                 Layout.fillWidth: true
                 text: pagina.riepilogo.controllo
@@ -106,9 +137,22 @@ Page {
             required property real frazione
             required property string dettaglio
             required property bool uscita
+            required property int gruppo
+
+            // Le categorie delle uscite si vedono solo per il gruppo aperto.
+            readonly property bool nascosta: livello === 2 && uscita && gruppo !== pagina.gruppoAperto
+            readonly property bool apribile: livello === 1 && uscita
+            readonly property bool aperta: apribile && gruppo === pagina.gruppoAperto
 
             width: lista.width
+            height: nascosta ? 0 : implicitHeight
+            visible: !nascosta
             spacing: 2
+
+            TapHandler {
+                enabled: riga.apribile
+                onTapped: pagina.gruppoAperto = riga.aperta ? -1 : riga.gruppo
+            }
 
             Item { Layout.preferredHeight: riga.livello === 0 ? 14 : (riga.livello === 1 ? 6 : 0) }
 
@@ -123,6 +167,11 @@ Page {
                     height: 10
                     radius: 5
                     color: riga.colore.length > 0 ? riga.colore : Stile.testoSecondario
+                }
+                Label {
+                    visible: riga.apribile
+                    text: riga.aperta ? "▾" : "▸"
+                    color: Stile.testoSecondario
                 }
                 Label {
                     Layout.fillWidth: true

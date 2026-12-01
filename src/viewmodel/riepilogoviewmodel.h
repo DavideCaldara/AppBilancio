@@ -6,6 +6,7 @@
 #include <QAbstractListModel>
 #include <QObject>
 #include <QString>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 #include <vector>
@@ -31,6 +32,7 @@ public:
         RuoloFrazione,     // 0..1, per la barra
         RuoloDettaglio,    // «3 movimenti · rimborsati 30,00 €»
         RuoloUscita,       // la riga appartiene alle uscite
+        RuoloGruppo,       // indice del gruppo nella sezione (anche per le sue categorie), -1 per le sezioni
     };
 
     struct Riga
@@ -43,6 +45,7 @@ public:
         double frazione = 0.0;
         QString dettaglio;
         bool uscita = true;
+        int gruppo = -1;
     };
 
     explicit ModelloRiepilogo(QObject *parent = nullptr);
@@ -72,6 +75,9 @@ class RiepilogoViewModel : public QObject
     Q_PROPERTY(QString controllo READ controllo NOTIFY datiCambiati)
     Q_PROPERTY(bool controlloOk READ controlloOk NOTIFY datiCambiati)
     Q_PROPERTY(ModelloRiepilogo *righe READ righe CONSTANT)
+    // Fette della torta: gruppi di uscite con totale positivo, nell'ordine delle righe.
+    // Ogni voce: nome, colore, frazione (0..1), importo, percentuale, gruppo (indice).
+    Q_PROPERTY(QVariantList fette READ fette NOTIFY datiCambiati)
 
 public:
     RiepilogoViewModel(ServizioSaldi &saldi, ServizioMovimenti &movimenti, QObject *parent = nullptr);
@@ -84,6 +90,7 @@ public:
     QString controllo() const { return m_controllo; }
     bool controlloOk() const { return m_controlloOk; }
     ModelloRiepilogo *righe() { return &m_righe; }
+    QVariantList fette() const { return m_fette; }
 
     // Mostra il mese della data ISO indicata (di solito quello della home).
     Q_INVOKABLE void mostraMese(const QString &dataIso);
@@ -108,6 +115,7 @@ private:
     QString m_controllo;
     bool m_controlloOk = true;
     ModelloRiepilogo m_righe;
+    QVariantList m_fette;
 };
 
 } // namespace bilancio

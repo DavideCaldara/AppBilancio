@@ -41,6 +41,7 @@ QVariant ModelloRiepilogo::data(const QModelIndex &index, int role) const
     case RuoloFrazione: return riga.frazione;
     case RuoloDettaglio: return riga.dettaglio;
     case RuoloUscita: return riga.uscita;
+    case RuoloGruppo: return riga.gruppo;
     default: return {};
     }
 }
@@ -56,6 +57,7 @@ QHash<int, QByteArray> ModelloRiepilogo::roleNames() const
         {RuoloFrazione, "frazione"},
         {RuoloDettaglio, "dettaglio"},
         {RuoloUscita, "uscita"},
+        {RuoloGruppo, "gruppo"},
     };
 }
 
@@ -90,15 +92,17 @@ QString dettaglioCategoria(const VoceRiepilogoCategoria &voce)
 void aggiungiSezione(std::vector<ModelloRiepilogo::Riga> &righe, const QString &titolo, bool uscita,
                      const std::vector<GruppoRiepilogo> &gruppi, Denaro totale)
 {
-    righe.push_back({0, titolo, QString(), formato::importo(totale), QString(), 0.0, QString(), uscita});
+    righe.push_back({0, titolo, QString(), formato::importo(totale), QString(), 0.0, QString(), uscita, -1});
+    int indice = 0;
     for (const GruppoRiepilogo &gruppo : gruppi) {
         const QString colore = QString::fromStdString(gruppo.colore);
         righe.push_back({1, QString::fromStdString(gruppo.nome), colore, formato::importo(gruppo.totale),
-                         percentuale(gruppo.totale, totale), frazione(gruppo.totale, totale), QString(), uscita});
+                         percentuale(gruppo.totale, totale), frazione(gruppo.totale, totale), QString(), uscita, indice});
         for (const VoceRiepilogoCategoria &categoria : gruppo.categorie)
             righe.push_back({2, QString::fromStdString(categoria.nome), colore, formato::importo(categoria.netto),
                              percentuale(categoria.netto, totale), frazione(categoria.netto, totale),
-                             dettaglioCategoria(categoria), uscita});
+                             dettaglioCategoria(categoria), uscita, indice});
+        ++indice;
     }
 }
 
@@ -158,10 +162,32 @@ void RiepilogoViewModel::aggiorna()
         aggiungiSezione(righe, tr("Uscite effettive"), true, r.uscite, r.totaleUscite);
         aggiungiSezione(righe, tr("Entrate"), false, r.entrate, r.totaleEntrate);
         m_righe.imposta(std::move(righe));
+
+        // Torta: solo i gruppi con totale positivo (un gruppo può andare sotto zero
+        // se i rimborsi superano le spese).
+        Denaro sommaPositivi;
+        for (const GruppoRiepilogo &gruppo : r.uscite)
+            if (gruppo.totale.positivo())
+                sommaPositivi += gruppo.totale;
+        m_fette.clear();
+        for (std::size_t i = 0; i < r.uscite.size(); ++i) {
+            const GruppoRiepilogo &gruppo = r.uscite[i];
+            if (!gruppo.totale.positivo())
+                continue;
+            m_fette.append(QVariantMap{
+                {QStringLiteral("nome"), QString::fromStdString(gruppo.nome)},
+                {QStringLiteral("colore"), QString::fromStdString(gruppo.colore)},
+                {QStringLiteral("frazione"), frazione(gruppo.totale, sommaPositivi)},
+                {QStringLiteral("importo"), formato::importo(gruppo.totale)},
+                {QStringLiteral("percentuale"), percentuale(gruppo.totale, sommaPositivi)},
+                {QStringLiteral("gruppo"), static_cast<int>(i)},
+            });
+        }
     } catch (const std::exception &errore) {
         m_controlloOk = false;
         m_controllo = tr("Impossibile calcolare il riepilogo: %1").arg(QString::fromUtf8(errore.what()));
         m_righe.imposta({});
+        m_fette.clear();
     }
     emit datiCambiati();
 }

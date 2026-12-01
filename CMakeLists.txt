@@ -111,6 +111,7 @@ qt_add_qml_module(bilancio
         qml/DialogoData.qml
         qml/DialogoSpese.qml
         qml/FinestraErrore.qml
+        qml/GraficoTorta.qml
         qml/BarraFiltri.qml
         qml/Main.qml
         qml/PaginaImpostazioni.qml

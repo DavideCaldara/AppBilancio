@@ -14,6 +14,10 @@ Page {
     signal nuovoMovimento()
     signal apriRiepilogo()
 
+    // Sul telefono la barra di ricerca si apre a richiesta; sul desktop è sempre visibile.
+    property bool ricercaAperta: false
+    readonly property bool mostraFiltri: largo || ricercaAperta || home.filtroAttivo
+
     header: ToolBar {
         Material.background: "transparent"
         Material.elevation: 0
@@ -49,12 +53,43 @@ Page {
                 ToolTip.visible: hovered
                 ToolTip.text: qsTr("Mese successivo")
             }
+            ToolButton {
+                visible: !pagina.largo
+                text: pagina.mostraFiltri ? qsTr("Chiudi") : qsTr("Cerca")
+                onClicked: {
+                    if (pagina.mostraFiltri) {
+                        pagina.home.azzeraFiltri()
+                        pagina.ricercaAperta = false
+                    } else {
+                        pagina.ricercaAperta = true
+                        barraFiltri.attivaRicerca()
+                    }
+                }
+            }
         }
+    }
+
+    // La barra dei filtri sta fuori dalla lista: la lista si ricarica a ogni
+    // lettera e, se la barra fosse nella sua intestazione, il campo perderebbe il fuoco.
+    BarraFiltri {
+        id: barraFiltri
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        visible: pagina.mostraFiltri
+        height: visible ? implicitHeight : 0
+        home: pagina.home
+        largo: pagina.largo
     }
 
     ListView {
         id: lista
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: barraFiltri.bottom
+        anchors.bottom: parent.bottom
         model: pagina.home.movimenti
         clip: true
         bottomMargin: 88 // spazio per il pulsante «+»
@@ -79,14 +114,6 @@ Page {
                 home: pagina.home
                 largo: pagina.largo
                 onApriRiepilogo: pagina.apriRiepilogo()
-            }
-
-            BarraFiltri {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                home: pagina.home
-                largo: pagina.largo
             }
 
             Label {

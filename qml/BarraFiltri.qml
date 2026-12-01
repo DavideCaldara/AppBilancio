@@ -12,6 +12,10 @@ ColumnLayout {
 
     spacing: 4
 
+    function attivaRicerca() {
+        ricerca.forceActiveFocus()
+    }
+
     GridLayout {
         Layout.fillWidth: true
         columns: barra.largo ? 2 : 1

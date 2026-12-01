@@ -96,6 +96,18 @@ public:
     virtual std::vector<UtilizzoCategoria> utilizzoCategorie(Data da) = 0;
 };
 
+class RepositorioRiconciliazioni
+{
+public:
+    virtual ~RepositorioRiconciliazioni() = default;
+
+    // Riconciliazioni del conto, dalla più recente (data e id decrescenti).
+    virtual std::vector<Riconciliazione> delConto(Id contoId) = 0;
+    virtual void inserisci(Riconciliazione &riconciliazione) = 0;
+    // Cancellazione logica.
+    virtual void elimina(Id id) = 0;
+};
+
 struct InformazioniArchivio
 {
     std::string percorso;
@@ -112,6 +124,7 @@ public:
     virtual RepositorioConti &conti() = 0;
     virtual RepositorioCategorie &categorie() = 0;
     virtual RepositorioMovimenti &movimenti() = 0;
+    virtual RepositorioRiconciliazioni &riconciliazioni() = 0;
 
     virtual InformazioniArchivio informazioni() = 0;
 

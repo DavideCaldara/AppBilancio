@@ -4,10 +4,12 @@
 #include "servizi/serviziodatiesempio.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/servizioprovacalcoli.h"
+#include "servizi/serviziriconciliazione.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/modulomovimentoviewmodel.h"
+#include "viewmodel/riconciliazioneviewmodel.h"
 #include "viewmodel/riepilogoviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
 
@@ -106,11 +108,13 @@ int main(int argc, char *argv[])
     ServizioSaldi servizioSaldi(*archivio);
     ServizioDatiEsempio servizioDatiEsempio(*archivio, orologio);
     ServizioCategorie servizioCategorie(*archivio);
+    ServizioRiconciliazione servizioRiconciliazione(*archivio, orologio);
 
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, erroreAvvio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie);
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);
+    RiconciliazioneViewModel riconciliazione(servizioRiconciliazione);
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
 
     QQmlApplicationEngine motore;
@@ -123,6 +127,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("home"), QVariant::fromValue(&home)},
         {QStringLiteral("modulo"), QVariant::fromValue(&modulo)},
         {QStringLiteral("riepilogo"), QVariant::fromValue(&riepilogo)},
+        {QStringLiteral("riconciliazione"), QVariant::fromValue(&riconciliazione)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

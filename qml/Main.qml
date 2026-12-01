@@ -11,6 +11,7 @@ ApplicationWindow {
     required property HomeViewModel home
     required property ModuloMovimentoViewModel modulo
     required property RiepilogoViewModel riepilogo
+    required property RiconciliazioneViewModel riconciliazione
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -100,7 +101,13 @@ ApplicationWindow {
                 PaginaSegnaposto { titolo: qsTr("Statistiche"); tappa: "M6" }
                 PaginaSegnaposto { titolo: qsTr("Ricorrenti"); tappa: "M7" }
                 PaginaSegnaposto { titolo: qsTr("Investimenti"); tappa: "M8" }
-                PaginaImpostazioni { stato: finestra.stato }
+                PaginaImpostazioni {
+                    stato: finestra.stato
+                    onApriRiconciliazione: {
+                        finestra.riconciliazione.nuova()
+                        pila.push(paginaRiconciliazione)
+                    }
+                }
             }
         }
     }
@@ -116,6 +123,16 @@ ApplicationWindow {
                 pila.pop()
                 finestra.home.elimina(idMovimento)
             }
+        }
+    }
+
+    Component {
+        id: paginaRiconciliazione
+
+        PaginaRiconciliazione {
+            riconciliazione: finestra.riconciliazione
+            largo: finestra.largo
+            onChiudi: pila.pop()
         }
     }
 

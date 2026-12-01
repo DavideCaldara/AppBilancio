@@ -63,4 +63,18 @@ private:
     const Orologio &m_orologio;
 };
 
+class RepositorioRiconciliazioniSqlite final : public RepositorioRiconciliazioni
+{
+public:
+    RepositorioRiconciliazioniSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Riconciliazione> delConto(Id contoId) override;
+    void inserisci(Riconciliazione &riconciliazione) override;
+    void elimina(Id id) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
 } // namespace bilancio

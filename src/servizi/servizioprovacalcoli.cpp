@@ -2,6 +2,7 @@
 
 #include "dominio/calcolosaldi.h"
 #include "servizi/serviziomovimenti.h"
+#include "servizi/serviziriconciliazione.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
 
@@ -296,6 +297,21 @@ std::string ServizioProvaCalcoli::esegui()
             << (perCategoria.totaleUscite == perCategoria.totali.usciteEffettive ? " = uscite effettive" : " DIVERSA dalle uscite effettive!")
             << "; somma entrate " << perCategoria.totaleEntrate.formatta()
             << (perCategoria.totaleEntrate == perCategoria.totali.entrate ? " = entrate" : " DIVERSA dalle entrate!") << '\n';
+        out << '\n';
+
+        // --- 8. Riconciliazione -----------------------------------------------------
+        out << "8. Riconciliazione (discrepanza = saldo calcolato - saldo reale)\n";
+        ServizioRiconciliazione riconciliazione(*archivio, orologio);
+        riconciliazione.registra(data("2026-01-31"), importo("1.814,70"), "estratto conto di gennaio");
+        riconciliazione.registra(data("2026-02-28"), importo("3.400,00"), "app della banca");
+        riconciliazione.registra(data("2026-02-10"), importo("3.350,00"), "");
+        for (const VoceRiconciliazione &voce : riconciliazione.storico())
+            out << "   " << voce.riconciliazione.data.iso()
+                << "   banca " << aDestra(voce.riconciliazione.saldoReale.formatta(), 11)
+                << "   app " << aDestra(voce.saldoCalcolato.formatta(), 11)
+                << "   discrepanza " << aDestra(voce.discrepanza.formatta(), 9) << '\n';
+        const std::vector<std::string> futura = riconciliazione.registra(data("2026-03-02"), importo("1,00"), "");
+        out << "   riconciliazione con data futura: " << (futura.empty() ? "ACCETTATA (errore!)" : "rifiutata") << '\n';
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

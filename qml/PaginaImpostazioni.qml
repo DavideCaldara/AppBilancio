@@ -10,6 +10,8 @@ Page {
 
     required property StatoViewModel stato
 
+    signal apriRiconciliazione()
+
     onVisibleChanged: if (visible) stato.aggiorna()
 
     ScrollView {
@@ -27,6 +29,29 @@ Page {
                 text: qsTr("Impostazioni")
                 font.pixelSize: 22
                 font.bold: true
+            }
+
+            GroupBox {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Riconciliazione")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Confronta il saldo calcolato dall'app con quello reale della banca e trova le differenze.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                    Button {
+                        text: qsTr("Riconcilia con la banca")
+                        highlighted: true
+                        onClicked: pagina.apriRiconciliazione()
+                    }
+                }
             }
 
             GroupBox {
@@ -119,7 +144,7 @@ Page {
             Label {
                 Layout.margins: 16
                 Layout.fillWidth: true
-                text: qsTr("Categorie, conti, riconciliazione e backup arriveranno nelle prossime tappe.")
+                text: qsTr("Gestione di categorie e conti, backup ed export arriveranno nelle prossime tappe.")
                 color: Stile.testoSecondario
                 wrapMode: Text.WordWrap
             }

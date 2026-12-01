@@ -436,4 +436,60 @@ std::vector<UtilizzoCategoria> RepositorioMovimentiSqlite::utilizzoCategorie(Dat
     return risultato;
 }
 
+// ============================================================================
+// Riconciliazioni
+// ============================================================================
+
+std::vector<Riconciliazione> RepositorioRiconciliazioniSqlite::delConto(Id contoId)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT id, conto_id, data, saldo_reale_centesimi, nota, uuid, creato_il, aggiornato_il, eliminato_il"
+        " FROM riconciliazione WHERE conto_id = ? AND eliminato_il IS NULL ORDER BY data DESC, id DESC"));
+    q.addBindValue(static_cast<qint64>(contoId));
+    esegui(q);
+    std::vector<Riconciliazione> risultato;
+    while (q.next()) {
+        Riconciliazione r;
+        r.id = q.value(0).toLongLong();
+        r.contoId = q.value(1).toLongLong();
+        r.data = data(q.value(2));
+        r.saldoReale = Denaro::daCentesimi(q.value(3).toLongLong());
+        r.nota = testoOpzionale(q.value(4));
+        r.traccia = leggiTraccia(q, 5);
+        risultato.push_back(std::move(r));
+    }
+    return risultato;
+}
+
+void RepositorioRiconciliazioniSqlite::inserisci(Riconciliazione &riconciliazione)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO riconciliazione(conto_id, data, saldo_reale_centesimi, nota, uuid, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?)"));
+    q.addBindValue(static_cast<qint64>(riconciliazione.contoId));
+    q.addBindValue(testo(riconciliazione.data.iso()));
+    q.addBindValue(static_cast<qint64>(riconciliazione.saldoReale.centesimi()));
+    q.addBindValue(valore(riconciliazione.nota));
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    riconciliazione.id = q.lastInsertId().toLongLong();
+    riconciliazione.traccia = std::move(traccia);
+}
+
+void RepositorioRiconciliazioniSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE riconciliazione SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Riconciliazione da eliminare non trovata: " + std::to_string(id));
+}
+
 } // namespace bilancio

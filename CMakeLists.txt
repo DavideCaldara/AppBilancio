@@ -67,6 +67,8 @@ add_library(bilancio_servizi STATIC
     src/servizi/serviziomovimenti.h
     src/servizi/servizioprovacalcoli.cpp
     src/servizi/servizioprovacalcoli.h
+    src/servizi/serviziriconciliazione.cpp
+    src/servizi/serviziriconciliazione.h
     src/servizi/serviziosaldi.cpp
     src/servizi/serviziosaldi.h
     src/servizi/serviziostato.cpp
@@ -89,10 +91,13 @@ qt_add_executable(bilancio
     src/viewmodel/modellospese.h
     src/viewmodel/modulomovimentoviewmodel.cpp
     src/viewmodel/modulomovimentoviewmodel.h
+    src/viewmodel/riconciliazioneviewmodel.cpp
+    src/viewmodel/riconciliazioneviewmodel.h
     src/viewmodel/riepilogoviewmodel.cpp
     src/viewmodel/riepilogoviewmodel.h
     src/viewmodel/statoviewmodel.cpp
     src/viewmodel/statoviewmodel.h
+    src/viewmodel/tastierinoimporto.h
 )
 # src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
 target_include_directories(bilancio PRIVATE src src/viewmodel)
@@ -110,6 +115,7 @@ qt_add_qml_module(bilancio
         qml/Main.qml
         qml/PaginaImpostazioni.qml
         qml/PaginaModulo.qml
+        qml/PaginaRiconciliazione.qml
         qml/PaginaRiepilogo.qml
         qml/PaginaMovimenti.qml
         qml/PaginaSegnaposto.qml

@@ -184,7 +184,7 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
 
 - **Saldo del conto corrente** a una data = saldo di apertura + entrate − uscite − trasferimenti in uscita + trasferimenti in entrata. Non è memorizzato, si calcola.
 - **Liquidità disponibile** = saldo calcolato del conto principale a fine del mese selezionato.
-- **Riconciliazione:** si registra il saldo reale della banca a una data; la discrepanza = saldo calcolato − saldo reale, mostrata all'utente.
+- **Riconciliazione:** si registra il saldo reale della banca a una data; la discrepanza = saldo calcolato − saldo reale, mostrata all'utente. Il saldo calcolato è quello a fine giornata della data indicata (compresa), che non può essere futura. Nello storico la discrepanza si ricalcola sempre con i movimenti attuali, così correggendo un movimento si vede subito se la differenza si chiude.
 - **Saldo del conto investimenti** = somma dell'ultima valutazione di ogni strumento con `custodia = 'conto_investimenti'`. Non deriva dai movimenti.
 - **Versato di uno strumento** = `versato_iniziale_centesimi` + trasferimenti verso lo strumento − trasferimenti dallo strumento.
 - **Rendimento** = ultimo valore di mercato − versato; **rendimento %** = rendimento / versato.

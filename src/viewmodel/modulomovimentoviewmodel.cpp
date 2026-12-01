@@ -3,6 +3,7 @@
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
 #include "viewmodel/formato.h"
+#include "viewmodel/tastierinoimporto.h"
 
 #include <QDate>
 
@@ -10,7 +11,7 @@ namespace bilancio {
 
 namespace {
 
-constexpr int cifreInteriMassime = 9;
+
 constexpr int suggerimentiMassimi = 6;
 
 Data daQDate(const QDate &data)
@@ -270,35 +271,12 @@ bool ModuloMovimentoViewModel::carica(qint64 id)
 
 void ModuloMovimentoViewModel::aggiungiCarattere(const QString &carattere)
 {
-    QString testo = m_importoTesto;
-    const qsizetype virgola = testo.indexOf(u',');
-
-    if (carattere == QStringLiteral(",") || carattere == QStringLiteral(".")) {
-        if (virgola >= 0)
-            return;
-        testo += testo.isEmpty() ? QStringLiteral("0,") : QStringLiteral(",");
-    } else if (carattere.size() == 1 && carattere.at(0).isDigit()) {
-        if (virgola >= 0) {
-            if (testo.size() - virgola - 1 >= 2)
-                return; // al massimo due decimali
-            testo += carattere;
-        } else {
-            if (testo == QStringLiteral("0"))
-                testo.clear();
-            if (testo.size() >= cifreInteriMassime)
-                return;
-            testo += carattere;
-        }
-    } else {
-        return;
-    }
-    setImportoTesto(testo);
+    setImportoTesto(tastierino::aggiungi(m_importoTesto, carattere));
 }
 
 void ModuloMovimentoViewModel::cancellaCarattere()
 {
-    if (!m_importoTesto.isEmpty())
-        setImportoTesto(m_importoTesto.chopped(1));
+    setImportoTesto(tastierino::cancella(m_importoTesto));
 }
 
 void ModuloMovimentoViewModel::scegliSuggerimento(int indice)

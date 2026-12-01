@@ -47,6 +47,13 @@ RiepilogoPeriodo riepilogoPeriodo(Id contoId,
                                   std::span<const Movimento> movimentiPeriodo,
                                   std::span<const Movimento> rimborsiCollegati);
 
+// Riconciliazione (sezione 6): discrepanza = saldo calcolato − saldo reale della banca.
+// Positiva: l'app conta più soldi della banca; negativa: ne conta meno.
+inline Denaro discrepanzaRiconciliazione(Denaro saldoCalcolato, Denaro saldoReale)
+{
+    return saldoCalcolato - saldoReale;
+}
+
 // Totali di una categoria nel periodo, con le stesse regole di riepilogoPeriodo():
 // la somma dei netti delle uscite è uguale alle uscite effettive, quella delle
 // entrate alle entrate.

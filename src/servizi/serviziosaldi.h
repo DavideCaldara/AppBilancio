@@ -55,6 +55,8 @@ public:
     Denaro saldoConto(Id contoId, Data finoA);
     RiepilogoMese riepilogoMese(Id contoId, Mese mese);
     RiepilogoCategorie riepilogoCategorie(Id contoId, Mese mese);
+    // Riepiloghi dei mesi che terminano con ultimo (compreso), dal più vecchio.
+    std::vector<RiepilogoMese> andamento(Id contoId, Mese ultimo, int mesi);
 
 private:
     Conto conto(Id contoId);

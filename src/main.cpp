@@ -11,6 +11,7 @@
 #include "viewmodel/modulomovimentoviewmodel.h"
 #include "viewmodel/riconciliazioneviewmodel.h"
 #include "viewmodel/riepilogoviewmodel.h"
+#include "viewmodel/statisticheviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
 
 #include <QCoreApplication>
@@ -115,6 +116,7 @@ int main(int argc, char *argv[])
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie);
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);
     RiconciliazioneViewModel riconciliazione(servizioRiconciliazione);
+    StatisticheViewModel statistiche(servizioSaldi, servizioMovimenti);
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
 
     QQmlApplicationEngine motore;
@@ -128,6 +130,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("modulo"), QVariant::fromValue(&modulo)},
         {QStringLiteral("riepilogo"), QVariant::fromValue(&riepilogo)},
         {QStringLiteral("riconciliazione"), QVariant::fromValue(&riconciliazione)},
+        {QStringLiteral("statistiche"), QVariant::fromValue(&statistiche)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

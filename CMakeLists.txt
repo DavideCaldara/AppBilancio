@@ -95,6 +95,8 @@ qt_add_executable(bilancio
     src/viewmodel/riconciliazioneviewmodel.h
     src/viewmodel/riepilogoviewmodel.cpp
     src/viewmodel/riepilogoviewmodel.h
+    src/viewmodel/statisticheviewmodel.cpp
+    src/viewmodel/statisticheviewmodel.h
     src/viewmodel/statoviewmodel.cpp
     src/viewmodel/statoviewmodel.h
     src/viewmodel/tastierinoimporto.h
@@ -111,6 +113,7 @@ qt_add_qml_module(bilancio
         qml/DialogoData.qml
         qml/DialogoSpese.qml
         qml/FinestraErrore.qml
+        qml/GraficoAndamento.qml
         qml/GraficoTorta.qml
         qml/BarraFiltri.qml
         qml/Main.qml
@@ -120,6 +123,7 @@ qt_add_qml_module(bilancio
         qml/PaginaRiepilogo.qml
         qml/PaginaMovimenti.qml
         qml/PaginaSegnaposto.qml
+        qml/PaginaStatistiche.qml
         qml/RiepilogoMese.qml
         qml/RigaMovimento.qml
         qml/Stile.qml

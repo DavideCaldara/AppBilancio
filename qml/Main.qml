@@ -12,6 +12,7 @@ ApplicationWindow {
     required property ModuloMovimentoViewModel modulo
     required property RiepilogoViewModel riepilogo
     required property RiconciliazioneViewModel riconciliazione
+    required property StatisticheViewModel statistiche
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -98,7 +99,10 @@ ApplicationWindow {
                             pila.push(paginaModulo)
                     }
                 }
-                PaginaSegnaposto { titolo: qsTr("Statistiche"); tappa: "M6" }
+                PaginaStatistiche {
+                    statistiche: finestra.statistiche
+                    largo: finestra.largo
+                }
                 PaginaSegnaposto { titolo: qsTr("Ricorrenti"); tappa: "M7" }
                 PaginaSegnaposto { titolo: qsTr("Investimenti"); tappa: "M8" }
                 PaginaImpostazioni {

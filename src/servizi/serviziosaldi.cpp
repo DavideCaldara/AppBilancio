@@ -58,6 +58,17 @@ RiepilogoMese ServizioSaldi::riepilogoMese(Id contoId, Mese mese)
     return riepilogo;
 }
 
+std::vector<RiepilogoMese> ServizioSaldi::andamento(Id contoId, Mese ultimo, int mesi)
+{
+    Mese primo = ultimo;
+    for (int i = 1; i < mesi; ++i)
+        primo = primo.precedente();
+    std::vector<RiepilogoMese> risultato;
+    for (Mese mese = primo; mese <= ultimo; mese = mese.successivo())
+        risultato.push_back(riepilogoMese(contoId, mese));
+    return risultato;
+}
+
 RiepilogoCategorie ServizioSaldi::riepilogoCategorie(Id contoId, Mese mese)
 {
     conto(contoId); // verifica che esista

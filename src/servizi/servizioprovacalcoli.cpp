@@ -312,6 +312,18 @@ std::string ServizioProvaCalcoli::esegui()
                 << "   discrepanza " << aDestra(voce.discrepanza.formatta(), 9) << '\n';
         const std::vector<std::string> futura = riconciliazione.registra(data("2026-03-02"), importo("1,00"), "");
         out << "   riconciliazione con data futura: " << (futura.empty() ? "ACCETTATA (errore!)" : "rifiutata") << '\n';
+        out << '\n';
+
+        // --- 9. Andamento degli ultimi mesi (statistiche) ----------------------------
+        out << "9. Andamento dei 3 mesi fino a febbraio 2026 (confronto con il riepilogo di ogni mese)\n";
+        for (const RiepilogoMese &r : saldi.andamento(cc, Mese{2026, 2}, 3)) {
+            const RiepilogoCategorie c = saldi.riepilogoCategorie(cc, r.mese);
+            const bool coincide = c.totaleUscite == r.totali.usciteEffettive && c.totaleEntrate == r.totali.entrate;
+            out << "   " << aSinistra(r.mese.nome(), 16)
+                << "entrate " << aDestra(r.totali.entrate.formatta(), 11)
+                << "   uscite effettive " << aDestra(r.totali.usciteEffettive.formatta(), 10)
+                << (coincide ? "   = somma delle categorie" : "   DIVERSO dalla somma delle categorie!") << '\n';
+        }
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

@@ -8,6 +8,7 @@ namespace bilancio {
 
 class ServizioDatiEsempio;
 class ServizioProvaCalcoli;
+class ServizioBackup;
 class ServizioStato;
 
 // Viewmodel della sezione «Informazioni e sviluppo» delle impostazioni:
@@ -26,12 +27,14 @@ class StatoViewModel : public QObject
     Q_PROPERTY(QString riepilogoCategorie READ riepilogoCategorie NOTIFY statoCambiato)
     Q_PROPERTY(bool datiEsempioDisponibili READ datiEsempioDisponibili NOTIFY statoCambiato)
     Q_PROPERTY(QString esitoDatiEsempio READ esitoDatiEsempio NOTIFY statoCambiato)
+    Q_PROPERTY(QString esitoBackup READ esitoBackup NOTIFY statoCambiato)
     Q_PROPERTY(QString resocontoProva READ resocontoProva NOTIFY resocontoProvaCambiato)
 
 public:
     // I servizi dell'archivio possono mancare se il database non si è aperto:
     // in quel caso la finestra mostra erroreAvvio.
     StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEsempio, ServizioProvaCalcoli *prova,
+                   ServizioBackup *backup,
                    QString erroreAvvio, QObject *parent = nullptr);
 
     QString erroreAvvio() const { return m_erroreAvvio; }
@@ -42,11 +45,13 @@ public:
     QString riepilogoCategorie() const { return m_riepilogoCategorie; }
     bool datiEsempioDisponibili() const { return m_datiEsempioDisponibili; }
     QString esitoDatiEsempio() const { return m_esitoDatiEsempio; }
+    QString esitoBackup() const { return m_esitoBackup; }
     QString resocontoProva() const { return m_resocontoProva; }
 
     Q_INVOKABLE void aggiorna();
     Q_INVOKABLE void generaDatiEsempio();
     Q_INVOKABLE void eseguiProvaCalcoli();
+    Q_INVOKABLE void creaBackup(const QString &percorsoDestinazione);
 
 signals:
     void statoCambiato();
@@ -58,6 +63,7 @@ private:
     ServizioStato *m_servizioStato;
     ServizioDatiEsempio *m_servizioDatiEsempio;
     ServizioProvaCalcoli *m_servizioProva;
+    ServizioBackup *m_servizioBackup;
 
     QString m_erroreAvvio;
     QString m_percorsoDatabase;
@@ -67,6 +73,7 @@ private:
     QString m_riepilogoCategorie;
     bool m_datiEsempioDisponibili = false;
     QString m_esitoDatiEsempio;
+    QString m_esitoBackup;
     QString m_resocontoProva;
 };
 

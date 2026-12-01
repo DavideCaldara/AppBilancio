@@ -37,9 +37,9 @@ Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo
 | --- | --- |
 | Linguaggio | C++17 o C++20 |
 | Framework | **Qt 6.12.0** (fissata in M0) con Qt Quick / QML e Qt Quick Controls 2 |
-| Build | CMake **3.30.5** (fornito con Qt) con `CMakePresets.json`: preset desktop (Ninja e MSVC) e preset Android |
-| IDE | Qt Creator 19 (kit MSVC desktop e kit Android); Visual Studio 2022 facoltativo per il debug |
-| Compilatore | MSVC di **Visual Studio 2022**, toolset **v143**, con il kit Qt `msvc2022_64` |
+| Build | CMake **3.30.5** (fornito con Qt) con `CMakePresets.json`: preset desktop (NMake Makefiles JOM e MSVC) e preset Android (Ninja) |
+| IDE | Qt Creator (kit MSVC desktop e kit Android); su questo PC è installato Qt Creator 21.0.0 |
+| Compilatore | Kit Qt desktop `msvc2022_64`; su questo PC Qt Creator compila con Visual Studio 2026 Community, MSVC 14.52.37025 (cl 19.52) |
 | Android | **JDK 21**, **NDK r27c (27.2.12479018)**, SDK con `platforms;android-36` e `build-tools;36.0.0`; API minima 28, target 36, ABI `arm64-v8a` (da «Qt for Android» di Qt 6.12); telefono fisico con debug USB |
 | Database | SQLite tramite QtSql, migrazioni con `PRAGMA user_version` |
 | Grafici | Componenti custom in QML (Canvas o Shape) per torta e barre |
@@ -52,7 +52,7 @@ Vincoli: nessuna dipendenza esterna oltre Qt; importi in **centesimi interi** (`
 
 **Primo avvio: analisi dell'ambiente (compito di Claude Code).** Prima di scrivere codice, Claude Code ispeziona il PC Windows dell'utente e riporta una tabella con ciò che è presente, la versione e ciò che manca. Non dà per scontato nulla di quanto scritto in questo documento: usa gli strumenti già installati quando sono adeguati e propone la scelta migliore quando ce ne sono più di uno.
 
-- **Da verificare:** Claude Code stesso, Git, CMake (versione), Ninja, Visual Studio 2026 e i toolset MSVC installati (serve il v143), Qt (cartelle, versioni, kit `msvc2022_64` e `android_arm64_v8a`), Qt Creator, JDK, Android SDK e NDK (nelle versioni richieste dalla versione di Qt scelta), `adb` e il telefono collegato con debug USB.
+- **Da verificare:** Claude Code stesso, Git, CMake, Ninja, Visual Studio 2026 e il toolset MSVC presente, Qt (cartelle, versioni, kit `msvc2022_64` e `android_arm64_v8a`), Qt Creator, JDK, Android SDK e NDK (nelle versioni richieste dalla versione di Qt scelta), `adb` e il telefono collegato con debug USB. Su questo PC la build desktop da Qt Creator è riuscita; JDK e SDK/NDK Android restano da configurare e il telefono non è ancora disponibile.
 - **Ciò che manca** lo installa o lo scarica Claude Code, **dopo aver mostrato all'utente l'elenco e ricevuto conferma**: cosa si scarica, da dove, dove viene installato. Per Qt si può usare il Qt Online Installer oppure `aqtinstall` da riga di comando, a seconda di cosa è più affidabile sul PC; per SDK e NDK le impostazioni Android di Qt Creator oppure `sdkmanager`.
 - **Versioni da fissare** (Qt, NDK, JDK, CMake): scelte consultando la documentazione ufficiale «Qt for Android» della versione di Qt adottata e riportate in questo documento.
 - **Risultato dell'analisi:** le versioni trovate o installate e i comandi di build si annotano in una sezione «Ambiente di sviluppo» di `CLAUDE.md`.
@@ -402,7 +402,7 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 2. **Polizze:** non è chiaro se ricevano ancora versamenti dal conto corrente. Default: strumenti esterni con versato iniziale e sole valutazioni; i premi si modellano come trasferimenti senza conto di destinazione se servono.
 3. **Rimborsi e rata auto:** i rimborsi collegabili alla spesa originale e il flag di esclusione dalle statistiche sono realizzati (M5, regole nella sezione 6); resta da decidere se la rata rimborsata conti come spesa effettiva.
 4. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
-5. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata in M0: Qt 6.12.0, VS 2022 v143, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36 (sezione 3).
+5. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata in M0: Qt 6.12.0, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36. Su questo PC il desktop usa Qt Creator 21 e Visual Studio 2026 Community con MSVC 14.52.37025; la toolchain Android va ancora configurata (sezione 3).
 6. **Nome del progetto** e convenzioni del repository.
 7. **Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.
 

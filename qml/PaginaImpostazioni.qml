@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// Impostazioni: per ora solo informazioni sul database e strumenti di sviluppo.
-// Categorie, conti, riconciliazione e backup arrivano nelle tappe successive.
+// Impostazioni: stato del database, riconciliazione, backup e strumenti di sviluppo.
 Page {
     id: pagina
 
@@ -110,6 +110,43 @@ Page {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
+                title: qsTr("Backup database")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Salva una copia coerente del database. Se il file esiste già, viene sostituito solo dopo aver creato correttamente il nuovo backup.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                    Button {
+                        visible: Qt.platform.os !== "android"
+                        text: qsTr("Crea backup")
+                        highlighted: true
+                        onClicked: selettoreBackup.open()
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: Qt.platform.os === "android"
+                        text: qsTr("La creazione e la condivisione del backup su Android saranno aggiunte nella prossima sotto-tappa.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: pagina.stato.esitoBackup
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
+            GroupBox {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 title: qsTr("Prova dei calcoli")
 
                 ColumnLayout {
@@ -144,10 +181,23 @@ Page {
             Label {
                 Layout.margins: 16
                 Layout.fillWidth: true
-                text: qsTr("Gestione di categorie e conti, backup ed export arriveranno nelle prossime tappe.")
+                text: qsTr("Gestione di categorie, ripristino ed export arriveranno nelle prossime sotto-tappe.")
                 color: Stile.testoSecondario
                 wrapMode: Text.WordWrap
             }
+        }
+    }
+
+    FileDialog {
+        id: selettoreBackup
+        visible: Qt.platform.os !== "android"
+        title: qsTr("Salva backup del database")
+        fileMode: FileDialog.SaveFile
+        nameFilters: [qsTr("Database SQLite (*.db)")]
+        onAccepted: {
+            const percorso = selectedFile.toLocalFile()
+            if (percorso.length > 0)
+                pagina.stato.creaBackup(percorso)
         }
     }
 }

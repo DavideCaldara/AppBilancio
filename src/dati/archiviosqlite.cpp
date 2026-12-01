@@ -4,9 +4,14 @@
 #include "dati/repositorysqlite.h"
 #include "dati/utilsql.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QTemporaryFile>
 
 namespace bilancio {
 
@@ -125,6 +130,69 @@ InformazioniArchivio ArchivioSqlite::informazioni()
     if (q.next())
         info.idDispositivo = sql::stringa(q.value(0));
     return info;
+}
+
+void ArchivioSqlite::creaSnapshot(const std::string &percorsoDestinazione)
+{
+    if (m_percorso == inMemoria)
+        throw ErroreDati("Non è possibile creare un backup di un database in memoria.");
+
+    const QString destinazione = QString::fromUtf8(percorsoDestinazione.data(),
+                                                   static_cast<qsizetype>(percorsoDestinazione.size()));
+    if (destinazione.trimmed().isEmpty())
+        throw ErroreDati("Il percorso del backup non è valido.");
+
+    const QFileInfo infoSorgente(m_percorso);
+    const QFileInfo infoDestinazione(destinazione);
+    const QString percorsoSorgente = QDir::cleanPath(
+        infoSorgente.canonicalFilePath().isEmpty() ? infoSorgente.absoluteFilePath() : infoSorgente.canonicalFilePath());
+    const QString percorsoFinale = QDir::cleanPath(
+        infoDestinazione.canonicalFilePath().isEmpty() ? infoDestinazione.absoluteFilePath()
+                                                       : infoDestinazione.canonicalFilePath());
+#ifdef Q_OS_WIN
+    constexpr Qt::CaseSensitivity sensibilitaPercorso = Qt::CaseInsensitive;
+#else
+    constexpr Qt::CaseSensitivity sensibilitaPercorso = Qt::CaseSensitive;
+#endif
+    if (percorsoSorgente.compare(percorsoFinale, sensibilitaPercorso) == 0)
+        throw ErroreDati("Il file di backup non può coincidere con il database attivo.");
+
+    // Crea lo snapshot nella stessa cartella del file finale, così il successivo
+    // salvataggio atomico resta sullo stesso volume e non danneggia un backup esistente.
+    QTemporaryFile temporaneo(QDir(QFileInfo(percorsoFinale).absolutePath())
+                                  .filePath(QStringLiteral(".bilancio-backup-XXXXXX")));
+    if (!temporaneo.open())
+        throw ErroreDati("Impossibile creare un file temporaneo per il backup: "
+                         + temporaneo.errorString().toStdString());
+    const QString percorsoTemporaneo = temporaneo.fileName();
+    temporaneo.close();
+    if (!temporaneo.remove())
+        throw ErroreDati("Impossibile preparare il file temporaneo per il backup.");
+
+    QSqlQuery query(connessione(m_nomeConnessione));
+    if (!query.prepare(QStringLiteral("VACUUM INTO ?")))
+        throw ErroreDati("Impossibile preparare lo snapshot SQLite: " + query.lastError().text().toStdString());
+    query.addBindValue(percorsoTemporaneo);
+    if (!query.exec())
+        throw ErroreDati("Impossibile creare lo snapshot SQLite: " + query.lastError().text().toStdString());
+    query.finish();
+
+    QFile sorgente(percorsoTemporaneo);
+    if (!sorgente.open(QIODevice::ReadOnly))
+        throw ErroreDati("Impossibile leggere lo snapshot creato: " + sorgente.errorString().toStdString());
+
+    QSaveFile finale(percorsoFinale);
+    if (!finale.open(QIODevice::WriteOnly))
+        throw ErroreDati("Impossibile salvare il backup: " + finale.errorString().toStdString());
+    while (!sorgente.atEnd()) {
+        const QByteArray blocco = sorgente.read(1024 * 1024);
+        if (blocco.isEmpty() && sorgente.error() != QFileDevice::NoError)
+            throw ErroreDati("Errore durante la lettura dello snapshot: " + sorgente.errorString().toStdString());
+        if (!blocco.isEmpty() && finale.write(blocco) != blocco.size())
+            throw ErroreDati("Errore durante la scrittura del backup: " + finale.errorString().toStdString());
+    }
+    if (!finale.commit())
+        throw ErroreDati("Impossibile completare il backup: " + finale.errorString().toStdString());
 }
 
 void ArchivioSqlite::inTransazione(const std::function<void()> &operazione)

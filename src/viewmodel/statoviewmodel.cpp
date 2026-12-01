@@ -1,19 +1,25 @@
 #include "viewmodel/statoviewmodel.h"
 
 #include "servizi/serviziodatiesempio.h"
+#include "servizi/serviziobackup.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziostato.h"
 
+#include <QFileInfo>
 #include <QStringList>
+
+#include <exception>
 
 namespace bilancio {
 
 StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEsempio, ServizioProvaCalcoli *prova,
+                               ServizioBackup *backup,
                                QString erroreAvvio, QObject *parent)
     : QObject(parent)
     , m_servizioStato(stato)
     , m_servizioDatiEsempio(datiEsempio)
     , m_servizioProva(prova)
+    , m_servizioBackup(backup)
     , m_erroreAvvio(std::move(erroreAvvio))
 {
     aggiorna();
@@ -67,6 +73,20 @@ void StatoViewModel::eseguiProvaCalcoli()
         return;
     m_resocontoProva = QString::fromStdString(m_servizioProva->esegui());
     emit resocontoProvaCambiato();
+}
+
+void StatoViewModel::creaBackup(const QString &percorsoDestinazione)
+{
+    if (!m_servizioBackup)
+        return;
+
+    try {
+        m_servizioBackup->creaBackup(percorsoDestinazione.toUtf8().toStdString());
+        m_esitoBackup = tr("Backup creato: %1").arg(QFileInfo(percorsoDestinazione).fileName());
+    } catch (const std::exception &errore) {
+        m_esitoBackup = tr("Backup non riuscito: %1").arg(QString::fromUtf8(errore.what()));
+    }
+    emit statoCambiato();
 }
 
 } // namespace bilancio

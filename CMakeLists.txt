@@ -63,6 +63,8 @@ bilancio_imposta_avvisi(bilancio_dati)
 
 # Servizi applicativi (casi d'uso): C++ puro, parlano col dominio e con le interfacce dei repository.
 add_library(bilancio_servizi STATIC
+    src/servizi/serviziobackup.cpp
+    src/servizi/serviziobackup.h
     src/servizi/serviziocategorie.cpp
     src/servizi/serviziocategorie.h
     src/servizi/serviziodatiesempio.cpp

@@ -18,17 +18,17 @@ Le versioni e i percorsi indicati qui sono quelli di `CLAUDE.md` (sezione «Ambi
 | Strumento | Versione | Percorso previsto |
 | --- | --- | --- |
 | Git | 2.55 o successiva | `C:\Program Files\Git` |
-| Visual Studio 2022 (Community, Professional o Enterprise) | 17.14, toolset MSVC **v143 14.44** | `C:\Program Files\Microsoft Visual Studio\2022\<Edizione>` |
-| Ninja | 1.12.1, fornito con gli strumenti CMake di Visual Studio | `…\2022\<Edizione>\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
+| Visual Studio Community 2026 | 18.12.1, MSVC **14.52.37025** (cl 19.52), Windows SDK 10.0.26100.0 | `C:\Program Files\Microsoft Visual Studio\18\Community` |
+| Ninja | 1.13.2, fornito con gli strumenti CMake di Visual Studio | `…\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
 | Qt | **6.12.0**, kit `msvc2022_64` e `android_arm64_v8a` | `C:\Qt\6.12.0\…` |
-| Qt Creator | 19.0 | `C:\Qt\Tools\QtCreator` |
+| Qt Creator | 21.0.0 | `C:\Qt\Tools\QtCreator` |
 | CMake | **3.30.5**, quello fornito da Qt | `C:\Qt\Tools\CMake_64\bin` |
-| JDK | **21** (Microsoft Build of OpenJDK) | `%LOCALAPPDATA%\Programs\jdk-21` |
-| Android SDK | cmdline-tools latest, platform-tools, `platforms;android-36`, `build-tools;36.0.0`, USB driver | `%LOCALAPPDATA%\Android\Sdk` |
-| Android NDK | **r27c (27.2.12479018)** | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
+| JDK | **21** (Microsoft Build of OpenJDK), da installare | `%LOCALAPPDATA%\Programs\jdk-21` |
+| Android SDK | cmdline-tools latest, platform-tools, `platforms;android-36`, `build-tools;36.0.0`, USB driver; da installare | `%LOCALAPPDATA%\Android\Sdk` |
+| Android NDK | **r27c (27.2.12479018)**, da installare | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
 | Gradle / AGP | 9.5.1 / 9.2.1, scaricati in automatico al primo build Android | `%USERPROFILE%\.gradle` |
 
-Se si installa tutto nei percorsi della colonna di destra **e** Visual Studio è l'edizione Enterprise, non serve cambiare nessun file. Con un'altra edizione (per esempio Community) vanno cambiate tre righe: vedi la [sezione 2](#2-percorsi-assoluti-da-adattare).
+Questo è l'ambiente rilevato sul PC corrente. La build desktop in Qt Creator 21 è riuscita usando MSVC 14.52.37025 con il kit Qt `msvc2022_64`. JDK, Android SDK e NDK restano da configurare; il telefono non è ancora disponibile per la prova.
 
 ---
 
@@ -57,19 +57,19 @@ L'ordine conta: Visual Studio prima di Qt (Qt usa il suo compilatore), il JDK pr
 
 Su GitHub c'è solo `main`, che contiene già M0, M1 e M4–M8. I rami `sviluppo/mN` del vecchio PC sono confluiti in `main` e sono stati eliminati: non servono.
 
-### 1.2 Visual Studio 2022
+### 1.2 Visual Studio 2026
 
 Va bene qualsiasi edizione; la Community è gratuita per uso personale.
 
-1. Scarica il Visual Studio Installer da <https://visualstudio.microsoft.com/it/vs/> (Visual Studio **2022**, non 2026: il kit Qt `msvc2022_64` è compilato con il toolset v143).
+1. Visual Studio Community 2026 è già installato su questo PC.
 2. Nel carico di lavoro **«Sviluppo di applicazioni desktop con C++»** verifica che siano selezionati:
-   - **MSVC v143 – Strumenti di compilazione C++ VS 2022 x64/x86 (più recente)**;
-   - **Strumenti CMake C++ per Windows** (includono Ninja 1.12.1);
+   - **Strumenti di compilazione MSVC x64/x86** (installata la versione 14.52.37025);
+   - **Strumenti CMake C++ per Windows** (includono Ninja 1.13.2);
    - **Windows 11 SDK** (o Windows 10 SDK), già incluso di default.
-3. Percorso di installazione predefinito: `C:\Program Files\Microsoft Visual Studio\2022\<Edizione>`. Annota l'edizione: serve alla [sezione 2](#2-percorsi-assoluti-da-adattare).
+3. Percorso installato: `C:\Program Files\Microsoft Visual Studio\18\Community`.
 4. Serve un account amministratore per l'installazione.
 
-Dopo l'installazione verifica la versione del toolset: la cartella `C:\Program Files\Microsoft Visual Studio\2022\<Edizione>\VC\Tools\MSVC\` deve contenere una sottocartella `14.44.xxxxx` (sul vecchio PC `14.44.35207`). Visual Studio 2022 17.14 installa la 14.44; se trovi un numero diverso, vedi la [sezione 2.2](#22-strumentiambiente-msvcps1).
+Il kit Qt si chiama `msvc2022_64`, ma su questo PC Qt Creator ha compilato correttamente usando MSVC 14.52 di Visual Studio 2026. La toolchain è in `C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025`.
 
 ### 1.3 Qt 6.12.0 e Qt Creator
 
@@ -82,9 +82,9 @@ Dopo l'installazione verifica la versione del toolset: la cartella `C:\Program F
    - facoltativo: **Qt Quick 3D** anche per Android. Elimina l'avviso, innocuo, `Qt6Quick3DSpatialAudio … dependency Qt6Quick3D could not be found` del preset `android`. Il progetto non usa Qt Quick 3D;
    - facoltativo ma consigliato: **Qt Documentation** (contiene «Qt for Android», `C:\Qt\Docs\Qt-6.12.0\qtdoc\android.html`, fonte delle scelte su API e NDK).
 4. Sotto **Developer and Designer Tools** seleziona:
-   - **Qt Creator 19**;
+   - **Qt Creator 21**;
    - **CMake 3.30.5** (finisce in `C:\Qt\Tools\CMake_64`; Qt 6.12 richiede almeno 3.25).
-   Ninja di Qt non serve: si usa quello di Visual Studio.
+   Il build desktop da Qt Creator e dal preset CLI è riuscito con NMake Makefiles JOM. Il preset Android usa Ninja di Visual Studio 2026.
 5. Componenti che sul vecchio PC c'erano ma **non servono**: `mingw_64`, `android_armv7`, `android_x86`, `android_x86_64`.
 
 In seguito il **MaintenanceTool** (`C:\Qt\MaintenanceTool.exe`) aggiunge o toglie componenti.
@@ -180,7 +180,7 @@ Installa Claude Code (app desktop o CLI, vedi <https://claude.com/claude-code>) 
 
 ## 2. Percorsi assoluti da adattare
 
-Due file del repository contengono percorsi assoluti. Con Visual Studio **Enterprise** in `C:\Program Files\Microsoft Visual Studio\2022\Enterprise` e Qt in `C:\Qt` non c'è nulla da cambiare. Altrimenti, cambia **solo** le righe elencate qui sotto. Una modifica a questi file è legata alla macchina: falla in un commit separato e chiaro, oppure tienila locale (vedi anche la [sezione 6](#6-proposta-preset-indipendenti-dalla-macchina-non-implementata)).
+I percorsi assoluti del repository sono aggiornati per Visual Studio Community 2026 in `C:\Program Files\Microsoft Visual Studio\18\Community` e Qt in `C:\Qt`.
 
 I percorsi che usano `%LOCALAPPDATA%` (JDK, SDK, NDK) si adattano da soli all'utente Windows e non vanno toccati, se si sono rispettate le cartelle della sezione 1.
 
@@ -188,16 +188,17 @@ I percorsi che usano `%LOCALAPPDATA%` (JDK, SDK, NDK) si adattano da soli all'ut
 
 | Preset | Chiave | Valore attuale | Quando cambiarlo |
 | --- | --- | --- | --- |
-| `base` (ereditato da tutti) | `CMAKE_MAKE_PROGRAM` | `C:/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe` | edizione di Visual Studio diversa da Enterprise, o VS installato altrove |
+| `base` (ereditato da tutti) | `CMAKE_MAKE_PROGRAM` | `C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe` | Visual Studio installato altrove |
+| `desktop` | `CMAKE_MAKE_PROGRAM` | `C:/Qt/Tools/QtCreator/bin/jom/jom.exe` | Qt Creator installato altrove |
 | `desktop` | `CMAKE_PREFIX_PATH` | `C:/Qt/6.12.0/msvc2022_64` | Qt non in `C:\Qt` |
 | `android` | `toolchainFile` | `C:/Qt/6.12.0/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake` | Qt non in `C:\Qt` |
 | `android` | `QT_HOST_PATH` | `C:/Qt/6.12.0/msvc2022_64` | Qt non in `C:\Qt` |
 | `android` | `JAVA_HOME`, `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` | `$env{LOCALAPPDATA}/…` | solo se JDK, SDK o NDK sono in altre cartelle |
 
-Esempio con Visual Studio **Community**: nella riga di `CMAKE_MAKE_PROGRAM` sostituisci `Enterprise` con `Community`:
+Il percorso corrente di `CMAKE_MAKE_PROGRAM` corrisponde a Visual Studio Community 2026:
 
 ```json
-"CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
+"CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
 ```
 
 In JSON i percorsi usano la barra `/`.
@@ -206,15 +207,15 @@ In JSON i percorsi usano la barra `/`.
 
 | Riga | Contenuto attuale | Quando cambiarla |
 | --- | --- | --- |
-| `$vs = …` | `'C:\Program Files\Microsoft Visual Studio\2022\Enterprise'` | edizione o percorso di VS diversi (es. `…\2022\Community`) |
+| `$vs = …` | `'C:\Program Files\Microsoft Visual Studio\18\Community'` | Visual Studio installato altrove |
 | `$qt = …` | `'C:\Qt\6.12.0\msvc2022_64'` | Qt non in `C:\Qt` |
-| `Enter-VsDevShell … -vcvars_ver=14.44` | toolset MSVC 14.44 | se in `VC\Tools\MSVC\` non c'è una cartella `14.44.*`: metti la versione `14.4x` presente (deve restare un toolset v143, cioè 14.3x o 14.4x) |
+| `Enter-VsDevShell … -vcvars_ver=14.52` | toolset MSVC 14.52 | se cambia la versione MSVC installata |
 | `$env:PATH = "C:\Qt\Tools\CMake_64\bin;…"` | CMake di Qt | Qt non in `C:\Qt` |
 
-Esempio con Visual Studio Community:
+Valore corrente:
 
 ```powershell
-$vs = 'C:\Program Files\Microsoft Visual Studio\2022\Community'
+$vs = 'C:\Program Files\Microsoft Visual Studio\18\Community'
 ```
 
 La riga che aggiunge `${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer` al PATH (per `vswhere.exe`) è uguale per tutte le edizioni.
@@ -244,7 +245,7 @@ Tutti i comandi si danno da PowerShell nella cartella del repository.
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
    ```
 
-2. Controlla che si usino gli strumenti giusti: `cmake --version` deve dire **3.30.5** e `cl` deve rispondere con la versione **19.44**.
+2. Controlla che si usino gli strumenti giusti: `cmake --version` deve dire **3.30.5** e `cl` deve rispondere con la versione **19.52**.
 
    ```powershell
    cmake --version
@@ -383,6 +384,7 @@ Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: 
   - M7: spese ricorrenti (regole, arretrati, idempotenza, scadenze da confermare, «Rendi ricorrente»);
   - M8: investimenti (strumenti, valutazioni, versato, rendimento, patrimonio con interruttore per gli esterni, strumento nei trasferimenti e nelle regole).
 - La **prossima tappa è M3**: backup e ripristino del file del database (snapshot con `VACUUM INTO`), export CSV, condivisione con il menu di Android. Fatto quando: il database preparato sul PC si ripristina sul telefono. Poi M2 (importer del foglio), il passaggio definitivo e M9.
+- **M3 in corso su questo PC:** la creazione di uno snapshot coerente del database è implementata nelle Impostazioni; restano ripristino, export CSV, condivisione Android e prova sul telefono.
 - **La prova sul telefono non è ancora stata fatta per nessuna tappa**: va fatta sul nuovo PC (sezione 3.5), al più tardi durante M3, che la richiede comunque.
 - **Lavoro rimandato a M9 (rifiniture)**: icone nella barra di navigazione (ora solo testo); avvisi di stile di `qmllint` (`cmake --build --preset desktop --target bilancio_qmllint`): accessi non qualificati, dimensioni fissate dentro i layout, tipi dei modelli C++ non risolti; tasto «±» per un saldo bancario negativo nel tastierino; ricerca che non distingue le maiuscole accentate.
 - Il database di sviluppo del vecchio PC non aveva strumenti: sul nuovo PC, con `--dati-esempio` su un database vuoto, si parte direttamente con fondo e polizza di esempio.
@@ -414,7 +416,7 @@ documentazione/specifica.md (soprattutto sezioni 3, 14 e 15) e
 documentazione/setup-nuovo-pc.md.
 
 1. Verifica l'ambiente come da sezione 3 di setup-nuovo-pc.md: versioni e percorsi
-   di VS 2022 (qui è l'edizione Community), Qt 6.12.0, CMake 3.30.5, JDK 21,
+   di VS 2026 Community, Qt 6.12.0, CMake 3.30.5, JDK 21,
    SDK e NDK. Non installare nulla senza chiedermelo. Se i percorsi in
    CMakePresets.json o strumenti/ambiente-msvc.ps1 non corrispondono, proponimi la
    modifica e aggiorna la sezione «Ambiente di sviluppo» di CLAUDE.md.
@@ -456,7 +458,7 @@ Oggi passare a un'edizione diversa di Visual Studio o a un'altra cartella di Qt 
          "name": "desktop-locale",
          "inherits": "desktop",
          "cacheVariables": {
-           "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
+           "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
          }
        }
      ]
@@ -465,6 +467,6 @@ Oggi passare a un'edizione diversa di Visual Studio o a un'altra cartella di Qt 
 
    In alternativa, i preset versionati potrebbero leggere i percorsi da variabili d'ambiente (`$env{QT_DIR}`, `$env{VS_DIR}`) impostate una volta per utente.
 
-2. **vswhere nello script.** `strumenti/ambiente-msvc.ps1` potrebbe trovare Visual Studio 2022 da solo invece di avere `$vs` fisso, per esempio con
-   `vswhere -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`.
+2. **vswhere nello script.** `strumenti/ambiente-msvc.ps1` potrebbe trovare Visual Studio 2026 da solo invece di avere `$vs` fisso, per esempio con
+   `vswhere -version "[18.0,19.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`.
    Siccome lo script mette già nel PATH le cartelle di VS e di Ninja, nel preset `base` basterebbe allora `"CMAKE_MAKE_PROGRAM": "ninja"`, togliendo il percorso di Ninja (per il preset `android`, che gira senza lo script, servirebbe comunque un Ninja nel PATH o in `CMakeUserPresets.json`).

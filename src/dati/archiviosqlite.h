@@ -47,6 +47,7 @@ public:
     RepositorioStrumenti &strumenti() override;
     RepositorioValutazioni &valutazioni() override;
     InformazioniArchivio informazioni() override;
+    void creaSnapshot(const std::string &percorsoDestinazione) override;
     void inTransazione(const std::function<void()> &operazione) override;
 
     ArchivioSqlite(Chiave, QString nomeConnessione, QString percorso, const Orologio &orologio);

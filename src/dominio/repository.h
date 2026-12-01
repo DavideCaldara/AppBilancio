@@ -189,6 +189,9 @@ public:
 
     virtual InformazioniArchivio informazioni() = 0;
 
+    // Crea una copia coerente del database nel percorso indicato.
+    virtual void creaSnapshot(const std::string &percorsoDestinazione) = 0;
+
     // Esegue operazione in una transazione: commit se termina, rollback se solleva.
     virtual void inTransazione(const std::function<void()> &operazione) = 0;
 };

@@ -20,23 +20,23 @@ Prima di scrivere codice segui la sezione 3 della specifica («Primo avvio: anal
 
 ## Ambiente di sviluppo
 
-Analisi del 1/12/2026. Si riusa ciò che era già installato; scaricato solo il minimo per Android.
+Analisi del 1/12/2026. Qt per desktop e Android è installato. La compilazione desktop da Qt Creator è riuscita; JDK e Android SDK/NDK non risultano ancora installati nei percorsi previsti. Il telefono non è ancora collegabile a questo PC.
 
 | Strumento | Versione | Percorso |
 | --- | --- | --- |
 | Git | 2.55.0 | `C:\Program Files\Git\cmd\git.exe` |
-| Visual Studio 2022 Enterprise | 17.14, toolset MSVC **v143 14.44.35207** (cl 19.44) | `C:\Program Files\Microsoft Visual Studio\2022\Enterprise` |
+| Visual Studio 2026 Community | 18.12.1, MSVC **14.52.37025** (cl 19.52), Windows SDK 10.0.26100.0 | `C:\Program Files\Microsoft Visual Studio\18\Community` |
 | Qt | **6.12.0**, kit `msvc2022_64` e `android_arm64_v8a` | `C:\Qt\6.12.0\…` (gestito da `C:\Qt\MaintenanceTool.exe`) |
-| Qt Creator | 19.0.0 | `C:\Qt\Tools\QtCreator` |
+| Qt Creator | 21.0.0; kit desktop MSVC2022 rilevato e compilazione desktop riuscita | `C:\Qt\Tools\QtCreator` |
 | CMake | **3.30.5** (quello di Qt, usato anche da Qt Creator; Qt 6.12 richiede ≥ 3.25) | `C:\Qt\Tools\CMake_64\bin` |
-| Ninja | 1.12.1 (fornito con VS 2022) | `…\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
-| JDK | **21** (Microsoft Build of OpenJDK 21.0.13), `JAVA_HOME` utente | `%LOCALAPPDATA%\Programs\jdk-21` |
-| Android SDK | cmdline-tools latest, platform-tools (adb), `platforms;android-36`, `build-tools;36.0.0`, USB driver | `%LOCALAPPDATA%\Android\Sdk` |
-| Android NDK | **r27c (27.2.12479018)**, quello con cui è compilata Qt 6.12 | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
-| Gradle / AGP | 9.5.1 / 9.2.1, scaricati in automatico dal wrapper | `%USERPROFILE%\.gradle` |
+| Ninja | 1.13.2 (fornito con VS 2026; usato dal preset Android) | `…\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` |
+| JDK | **21** richiesto, non trovato durante la verifica | `%LOCALAPPDATA%\Programs\jdk-21` |
+| Android SDK | richiesti cmdline-tools, platform-tools, `platforms;android-36`, `build-tools;36.0.0`, USB driver; non trovato durante la verifica | `%LOCALAPPDATA%\Android\Sdk` |
+| Android NDK | **r27c (27.2.12479018)** richiesto da Qt 6.12; non trovato durante la verifica | `%LOCALAPPDATA%\Android\Sdk\ndk\27.2.12479018` |
+| Gradle / AGP | 9.5.1 / 9.2.1, scaricati dal wrapper al primo build Android | `%USERPROFILE%\.gradle` |
 
 Scelte e scostamenti dalla specifica:
-- VS 2022 (non 2026): il toolset v143 è quello del kit `msvc2022_64`; con Ninja non serve CMake 4.2.
+- Visual Studio 2026 Community è l'installazione presente. Qt Creator usa MSVC 14.52.37025 e il kit Qt `msvc2022_64`; la compilazione desktop è riuscita con NMake Makefiles JOM. Anche il preset CLI desktop è stato configurato e compilato con JOM; il preset Android usa Ninja di VS 2026.
 - Android: API minima 28 (Android 9), target 36 (Android 16), solo `arm64-v8a` (fonte: documentazione Qt 6.12 «Qt for Android», `C:\Qt\Docs\Qt-6.12.0\qtdoc\android.html`).
 - I percorsi assoluti sono in `CMakePresets.json`; se cambiano, aggiornare lì.
 - Nel MaintenanceTool va installato anche il componente **Qt TaskTree** di 6.12.0: senza, la configurazione CMake avvisa `Qt6QmlAssetDownloaderPrivate … Qt6TaskTree could not be found`.

@@ -8,27 +8,28 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
+        "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {
       "name": "desktop",
-      "displayName": "Desktop Windows (MSVC 2022 x64, Debug)",
-      "description": "Richiede l'ambiente MSVC x64 attivo: vedi strumenti/ambiente-msvc.ps1",
+      "displayName": "Desktop Windows (Qt MSVC2022 64-bit, Debug)",
+      "description": "Richiede l'ambiente MSVC x64 attivo di Visual Studio 2026: vedi strumenti/ambiente-msvc.ps1",
       "inherits": "base",
+      "generator": "NMake Makefiles JOM",
       "architecture": { "value": "x64", "strategy": "external" },
-      "toolset": { "value": "v143,host=x64", "strategy": "external" },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/QtCreator/bin/jom/jom.exe",
         "CMAKE_PREFIX_PATH": "C:/Qt/6.12.0/msvc2022_64"
       },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
       "name": "desktop-release",
-      "displayName": "Desktop Windows (MSVC 2022 x64, Release)",
+      "displayName": "Desktop Windows (Qt MSVC2022 64-bit, Release)",
       "inherits": "desktop",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },

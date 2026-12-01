@@ -166,8 +166,6 @@ void ArchivioSqlite::creaSnapshot(const std::string &percorsoDestinazione)
                          + temporaneo.errorString().toStdString());
     const QString percorsoTemporaneo = temporaneo.fileName();
     temporaneo.close();
-    if (!temporaneo.remove())
-        throw ErroreDati("Impossibile preparare il file temporaneo per il backup.");
 
     QSqlQuery query(connessione(m_nomeConnessione));
     if (!query.prepare(QStringLiteral("VACUUM INTO ?")))

@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
 namespace bilancio {
@@ -51,7 +52,7 @@ public:
     Q_INVOKABLE void aggiorna();
     Q_INVOKABLE void generaDatiEsempio();
     Q_INVOKABLE void eseguiProvaCalcoli();
-    Q_INVOKABLE void creaBackup(const QString &percorsoDestinazione);
+    Q_INVOKABLE void creaBackup(const QUrl &urlDestinazione);
 
 signals:
     void statoCambiato();

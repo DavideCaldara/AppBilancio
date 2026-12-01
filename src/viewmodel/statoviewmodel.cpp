@@ -75,10 +75,17 @@ void StatoViewModel::eseguiProvaCalcoli()
     emit resocontoProvaCambiato();
 }
 
-void StatoViewModel::creaBackup(const QString &percorsoDestinazione)
+void StatoViewModel::creaBackup(const QUrl &urlDestinazione)
 {
     if (!m_servizioBackup)
         return;
+
+    const QString percorsoDestinazione = urlDestinazione.toLocalFile();
+    if (percorsoDestinazione.isEmpty()) {
+        m_esitoBackup = tr("Il percorso selezionato non è un file locale.");
+        emit statoCambiato();
+        return;
+    }
 
     try {
         m_servizioBackup->creaBackup(percorsoDestinazione.toUtf8().toStdString());

@@ -194,9 +194,7 @@ Page {
         fileMode: FileDialog.SaveFile
         nameFilters: [qsTr("Database SQLite (*.db)")]
         onAccepted: {
-            const percorso = selectedFile.toLocalFile()
-            if (percorso.length > 0)
-                pagina.stato.creaBackup(percorso)
+            pagina.stato.creaBackup(selectedFile)
         }
     }
 }

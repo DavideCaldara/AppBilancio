@@ -116,11 +116,16 @@ cmake --preset desktop
 cmake --build --preset desktop
 .\build\desktop\bilancio.exe
 
+# prova dei calcoli su dati inventati (database in memoria), resoconto su stdout
+Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
+
 # android (non serve l'ambiente MSVC)
 cmake --preset android
 cmake --build --preset android-apk
 # APK: build\android\android-build\build\outputs\apk\debug\
 ```
+
+Database dell'app su desktop: `%APPDATA%\Bilancio\bilancio.db` (su Android nella cartella privata dell'app).
 
 Sul telefono si prova da Qt Creator (kit Android Qt 6.12.0 arm64-v8a, pulsante Esegui).
 

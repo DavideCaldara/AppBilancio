@@ -57,9 +57,32 @@ add_library(bilancio_dati STATIC
 target_link_libraries(bilancio_dati PUBLIC bilancio_dominio Qt6::Core Qt6::Sql)
 bilancio_imposta_avvisi(bilancio_dati)
 
+# Servizi applicativi (casi d'uso): C++ puro, parlano col dominio e con le interfacce dei repository.
+add_library(bilancio_servizi STATIC
+    src/servizi/serviziocategorie.cpp
+    src/servizi/serviziocategorie.h
+    src/servizi/serviziomovimenti.cpp
+    src/servizi/serviziomovimenti.h
+    src/servizi/servizioprovacalcoli.cpp
+    src/servizi/servizioprovacalcoli.h
+    src/servizi/serviziosaldi.cpp
+    src/servizi/serviziosaldi.h
+    src/servizi/serviziostato.cpp
+    src/servizi/serviziostato.h
+)
+target_link_libraries(bilancio_servizi PUBLIC bilancio_dominio)
+set_target_properties(bilancio_servizi PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+bilancio_imposta_avvisi(bilancio_servizi)
+
 qt_add_executable(bilancio
     src/main.cpp
+    src/viewmodel/modellocategorie.cpp
+    src/viewmodel/modellocategorie.h
+    src/viewmodel/statoviewmodel.cpp
+    src/viewmodel/statoviewmodel.h
 )
+# src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
+target_include_directories(bilancio PRIVATE src src/viewmodel)
 
 qt_add_qml_module(bilancio
     URI Bilancio
@@ -83,6 +106,7 @@ bilancio_imposta_avvisi(bilancio)
 target_link_libraries(bilancio PRIVATE
     bilancio_dominio
     bilancio_dati
+    bilancio_servizi
     Qt6::Quick
     Qt6::QuickControls2
 )

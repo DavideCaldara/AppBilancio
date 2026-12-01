@@ -1,0 +1,276 @@
+#include "servizi/servizioprovacalcoli.h"
+
+#include "dominio/calcolosaldi.h"
+#include "servizi/serviziomovimenti.h"
+#include "servizi/serviziosaldi.h"
+#include "servizi/serviziostato.h"
+
+#include <algorithm>
+#include <sstream>
+#include <vector>
+
+namespace bilancio {
+
+namespace {
+
+// Larghezza in caratteri visibili di un testo UTF-8 (conta i code point).
+std::size_t larghezza(std::string_view testo)
+{
+    return static_cast<std::size_t>(std::count_if(testo.begin(), testo.end(), [](char c) {
+        return (static_cast<unsigned char>(c) & 0xC0) != 0x80;
+    }));
+}
+
+std::string aSinistra(std::string_view testo, std::size_t colonne)
+{
+    std::string risultato(testo);
+    for (std::size_t n = larghezza(testo); n < colonne; ++n)
+        risultato += ' ';
+    return risultato;
+}
+
+std::string aDestra(std::string_view testo, std::size_t colonne)
+{
+    std::string risultato;
+    for (std::size_t n = larghezza(testo); n < colonne; ++n)
+        risultato += ' ';
+    risultato += testo;
+    return risultato;
+}
+
+Data data(std::string_view iso)
+{
+    return *Data::daIso(iso);
+}
+
+Denaro importo(std::string_view testo)
+{
+    return *Denaro::analizza(testo);
+}
+
+// Contesto con i dati inventati della prova.
+class Prova
+{
+public:
+    explicit Prova(Archivio &archivio) : m_archivio(archivio), m_movimenti(archivio) {}
+
+    Id categoria(std::string_view nome)
+    {
+        for (const Categoria &c : m_archivio.categorie().tutte(true))
+            if (!c.gruppo() && c.nome == nome)
+                return c.id;
+        throw ErroreDati("Categoria di prova non trovata: " + std::string(nome));
+    }
+
+    Movimento entrataOUscita(TipoMovimento tipo, std::string_view quando, std::string_view quanto,
+                             std::string_view nomeCategoria, std::string descrizione, Id conto)
+    {
+        Movimento m;
+        m.tipo = tipo;
+        m.data = data(quando);
+        m.importo = importo(quanto);
+        m.contoId = conto;
+        m.categoriaId = categoria(nomeCategoria);
+        m.descrizione = std::move(descrizione);
+        return m;
+    }
+
+    Movimento trasferimento(std::string_view quando, std::string_view quanto, Id da, Id verso, std::string descrizione)
+    {
+        Movimento m;
+        m.tipo = TipoMovimento::Trasferimento;
+        m.data = data(quando);
+        m.importo = importo(quanto);
+        m.contoId = da;
+        m.contoDestinazioneId = verso;
+        m.descrizione = std::move(descrizione);
+        return m;
+    }
+
+    // Registra il movimento; gli errori finiscono nel resoconto.
+    Id registra(Movimento m)
+    {
+        const std::vector<std::string> errori = m_movimenti.registra(m);
+        for (const std::string &errore : errori)
+            m_erroriInattesi.push_back(m.descrizione + ": " + errore);
+        if (errori.empty())
+            m_registrati.push_back(m);
+        return m.id;
+    }
+
+    void elimina(Id id)
+    {
+        m_movimenti.elimina(id);
+        for (Movimento &m : m_registrati)
+            if (m.id == id)
+                m.traccia.eliminatoIl = "eliminato";
+    }
+
+    std::vector<std::string> provaNonValido(Movimento m)
+    {
+        return m_movimenti.registra(m);
+    }
+
+    const std::vector<Movimento> &registrati() const { return m_registrati; }
+    const std::vector<std::string> &erroriInattesi() const { return m_erroriInattesi; }
+
+private:
+    Archivio &m_archivio;
+    ServizioMovimenti m_movimenti;
+    std::vector<Movimento> m_registrati;
+    std::vector<std::string> m_erroriInattesi;
+};
+
+void sezioneImporti(std::ostringstream &out)
+{
+    out << "2. Lettura e formattazione degli importi\n";
+    for (std::string_view testo : {"12,50", "12.50", "12,5", "1.234,56 \xE2\x82\xAC", "1,234.56", "1.234",
+                                   "0,1", "-7,5", "12,3,4", "1,234", "abc"}) {
+        const std::optional<Denaro> letto = Denaro::analizza(testo);
+        out << "   " << aSinistra("\xC2\xAB" + std::string(testo) + "\xC2\xBB", 16) << " -> "
+            << (letto ? letto->formatta() : std::string("non valido")) << '\n';
+    }
+    out << '\n';
+}
+
+} // namespace
+
+std::string ServizioProvaCalcoli::esegui()
+{
+    std::ostringstream out;
+    const OrologioFisso orologio(data("2026-03-01"), "2026-03-01T09:00:00.000Z");
+
+    std::unique_ptr<Archivio> archivio;
+    try {
+        archivio = m_creaArchivioVuoto(orologio);
+    } catch (const std::exception &errore) {
+        return std::string("ERRORE nella creazione del database di prova: ") + errore.what();
+    }
+
+    try {
+        out << "Prova dei calcoli su un database nuovo, in memoria, con dati INVENTATI.\n"
+               "Il database dell'app non viene toccato.\n\n";
+
+        // --- 1. Migrazioni e dati iniziali ------------------------------------
+        ServizioStato servizioStato(*archivio);
+        const StatoArchivio stato = servizioStato.stato();
+        out << "1. Migrazioni e dati iniziali\n"
+            << "   Versione dello schema: " << stato.informazioni.versioneSchema << '\n'
+            << "   Conti:";
+        for (const Conto &conto : stato.conti)
+            out << ' ' << conto.nome << (conto.principale ? " (principale)" : "") << ';';
+        out << "\n   Gruppi: " << stato.gruppi << " (archiviati " << stato.gruppiArchiviati << ")"
+            << ", categorie: " << stato.categorie << " (archiviate " << stato.categorieArchiviate << ")\n\n";
+
+        sezioneImporti(out);
+
+        // --- 3. Movimenti inventati -------------------------------------------
+        Conto corrente = *archivio->conti().principale();
+        corrente.saldoApertura = importo("1.000,00");
+        corrente.dataApertura = data("2026-01-01");
+        archivio->conti().aggiorna(corrente);
+        Id investimenti = 0;
+        for (const Conto &conto : archivio->conti().tutti())
+            if (conto.tipo == TipoConto::Investimenti)
+                investimenti = conto.id;
+
+        Prova prova(*archivio);
+        const Id cc = corrente.id;
+        using enum TipoMovimento;
+
+        prova.registra(prova.entrataOUscita(Uscita, "2026-01-05", "45,30", "Spesa", "Supermercato", cc));
+        prova.registra(prova.entrataOUscita(Entrata, "2026-01-10", "1.500,00", "Stipendio", "Stipendio gennaio", cc));
+        prova.registra(prova.entrataOUscita(Uscita, "2026-01-12", "60,00", "Carburante", "Benzina", cc));
+        prova.registra(prova.trasferimento("2026-01-15", "200,00", cc, investimenti, "Versamento sul conto investimenti"));
+        const Id regalo = prova.registra(prova.entrataOUscita(Uscita, "2026-01-20", "80,00", "Regali", "Regalo di compleanno", cc));
+        Movimento caparra = prova.entrataOUscita(Uscita, "2026-01-25", "300,00", "Vacanze e gite", "Caparra viaggio", cc);
+        caparra.esclusaDalleStatistiche = true;
+        prova.registra(caparra);
+        const Id pizzeria = prova.registra(prova.entrataOUscita(Uscita, "2026-01-28", "12,50", "Uscite e locali", "Pizzeria (poi eliminata)", cc));
+        prova.elimina(pizzeria);
+
+        Movimento rimborso = prova.entrataOUscita(Entrata, "2026-02-03", "30,00", "Rimborsi", "Quota del regalo rimborsata", cc);
+        rimborso.rimborsaMovimentoId = regalo;
+        prova.registra(rimborso);
+        prova.registra(prova.entrataOUscita(Entrata, "2026-02-10", "1.500,00", "Stipendio", "Stipendio febbraio", cc));
+        prova.registra(prova.entrataOUscita(Uscita, "2026-02-14", "25,00", "Cinema e concerti", "Cinema", cc));
+        prova.registra(prova.trasferimento("2026-02-20", "100,00", investimenti, cc, "Prelievo dal conto investimenti"));
+        prova.registra(prova.entrataOUscita(Uscita, "2026-02-27", "9,99", "Telefono", "Ricarica telefono", cc));
+
+        out << "3. Movimenti inventati sul conto corrente (saldo di apertura "
+            << corrente.saldoApertura.formatta() << " al " << corrente.dataApertura->iso() << ")\n"
+            << "   " << aSinistra("data", 11) << aSinistra("tipo", 14) << aDestra("importo", 13)
+            << aDestra("saldo", 14) << "   descrizione\n";
+
+        std::vector<Movimento> ordinati = prova.registrati();
+        std::ranges::stable_sort(ordinati, [](const Movimento &a, const Movimento &b) {
+            return a.data != b.data ? a.data < b.data : a.id < b.id;
+        });
+        Denaro progressivo = corrente.saldoApertura;
+        for (const Movimento &m : ordinati) {
+            const Denaro effetto = effettoSulConto(m, cc);
+            progressivo += effetto;
+            std::string note;
+            if (m.traccia.eliminato()) note += " [eliminato: non conta]";
+            if (m.esclusaDalleStatistiche) note += " [escluso dalle statistiche]";
+            if (m.rimborsaMovimentoId) note += " [rimborsa il movimento " + std::to_string(*m.rimborsaMovimentoId) + "]";
+            out << "   " << aSinistra(m.data.iso(), 11) << aSinistra(std::string(testo(m.tipo)), 14)
+                << aDestra((m.traccia.eliminato() ? Denaro{} : effetto).formatta(), 13)
+                << aDestra(progressivo.formatta(), 14) << "   #" << m.id << ' ' << m.descrizione << note << '\n';
+        }
+        out << '\n';
+
+        // --- 4. Riepiloghi calcolati dal database --------------------------------
+        ServizioSaldi saldi(*archivio);
+        out << "4. Riepilogo per mese del conto corrente (calcolato dal database)\n";
+        for (const Mese mese : {Mese{2026, 1}, Mese{2026, 2}}) {
+            const RiepilogoMese r = saldi.riepilogoMese(cc, mese);
+            const auto riga = [&out](std::string_view etichetta, Denaro valore) {
+                out << "   " << aSinistra(etichetta, 30) << aDestra(valore.formatta(), 14) << '\n';
+            };
+            out << "   " << mese.nome() << '\n';
+            riga("saldo a inizio mese", r.saldoInizio);
+            riga("entrate", r.totali.entrate);
+            riga("uscite (lorde, non escluse)", r.totali.usciteLorde);
+            riga("rimborsi collegati", r.totali.rimborsi);
+            riga("uscite effettive", r.totali.usciteEffettive);
+            riga("trasferimenti in uscita", r.totali.trasferimentiInUscita);
+            riga("trasferimenti in entrata", r.totali.trasferimentiInEntrata);
+            riga("variazione del mese", r.totali.variazione);
+            riga("liquidità a fine mese", r.saldoFine);
+        }
+        const Denaro saldoFinale = saldi.saldoConto(cc, data("2026-02-28"));
+        out << "   Saldo al 2026-02-28 dal database: " << saldoFinale.formatta()
+            << (saldoFinale == progressivo ? "  (coincide con il saldo progressivo)" : "  (DIVERSO dal saldo progressivo!)")
+            << "\n\n";
+
+        // --- 5. Movimenti non validi ---------------------------------------------
+        out << "5. Movimenti non validi (devono essere rifiutati)\n";
+        const auto provaRifiuto = [&](std::string_view titolo, Movimento m) {
+            const std::vector<std::string> errori = prova.provaNonValido(std::move(m));
+            out << "   " << titolo << ": " << (errori.empty() ? "ACCETTATO (errore!)" : "rifiutato") << '\n';
+            for (const std::string &errore : errori)
+                out << "      - " << errore << '\n';
+        };
+        provaRifiuto("uscita con categoria di entrata",
+                     prova.entrataOUscita(Uscita, "2026-02-28", "10,00", "Stipendio", "Prova", cc));
+        Movimento senzaConti = prova.trasferimento("2026-02-28", "10,00", cc, cc, "Prova");
+        senzaConti.contoId.reset();
+        senzaConti.contoDestinazioneId.reset();
+        provaRifiuto("trasferimento senza conti", senzaConti);
+        Movimento zero = prova.entrataOUscita(Uscita, "2026-02-28", "1,00", "Spesa", "Prova", cc);
+        zero.importo = Denaro{};
+        provaRifiuto("uscita di importo zero", zero);
+
+        if (!prova.erroriInattesi().empty()) {
+            out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";
+            for (const std::string &errore : prova.erroriInattesi())
+                out << "   - " << errore << '\n';
+        }
+    } catch (const std::exception &errore) {
+        out << "\nERRORE durante la prova: " << errore.what() << '\n';
+    }
+    return out.str();
+}
+
+} // namespace bilancio

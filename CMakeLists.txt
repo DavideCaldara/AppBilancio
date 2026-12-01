@@ -102,6 +102,11 @@ set_target_properties(bilancio PROPERTIES
 )
 
 bilancio_imposta_avvisi(bilancio)
+if(MSVC)
+    # C4702 (codice non eseguibile) nasce negli header di Qt dentro il C++ generato
+    # da qmlcachegen per i file QML: non riguarda il codice scritto a mano.
+    target_compile_options(bilancio PRIVATE /wd4702)
+endif()
 
 target_link_libraries(bilancio PRIVATE
     bilancio_dominio

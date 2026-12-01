@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Material
 import QtQuick.Layouts
 
 // Finestra di verifica della tappa M1: provvisoria, sarà sostituita dalla home (M4).
@@ -12,6 +13,9 @@ ApplicationWindow {
     height: 860
     visible: true
     title: qsTr("Bilancio")
+
+    Material.theme: Material.System
+    Material.accent: Material.Teal
 
     ScrollView {
         id: scorrimento
@@ -40,7 +44,7 @@ ApplicationWindow {
                 Layout.rightMargin: 16
                 visible: finestra.stato.erroreAvvio.length > 0
                 text: finestra.stato.erroreAvvio
-                color: "#c62828"
+                color: Material.color(Material.Red)
                 wrapMode: Text.WordWrap
             }
 

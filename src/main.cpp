@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQuickStyle>
 #include <QStandardPaths>
 #include <QtDebug>
 
@@ -24,6 +25,8 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Bilancio"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    // Material su tutte le piattaforme: segue il tema chiaro/scuro del sistema.
+    QQuickStyle::setStyle(QStringLiteral("Material"));
 
     // Composizione: orologio, archivio, servizi, viewmodel. L'ordine delle
     // dichiarazioni garantisce che il motore QML sia distrutto per primo.

@@ -190,6 +190,11 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
 - **Rendimento** = ultimo valore di mercato − versato; **rendimento %** = rendimento / versato.
 - **Patrimonio** = liquidità + valore degli strumenti nel conto investimenti + (opzionale, interruttore) valore degli strumenti esterni, come le polizze.
 - **Uscite effettive** = movimenti `uscita` con `esclusa_dalle_statistiche = 0`, al netto degli eventuali rimborsi collegati (`rimborsa_movimento_id`). I trasferimenti non sono mai spesa.
+  - Il rimborso collegato si scala **nel mese della spesa**, anche se arriva in un mese successivo (le statistiche mostrano la spesa netta). Non si limita a zero: un rimborso superiore alla spesa la rende negativa, così il totale complessivo resta coerente.
+  - Un'entrata collegata come rimborso **non conta tra le entrate**: vale solo come riduzione della spesa, per non contarla due volte nella variazione del mese.
+  - Un rimborso conta solo se né il rimborso né la spesa sono esclusi dalle statistiche.
+- **Entrate** del mese = movimenti `entrata` del conto con `esclusa_dalle_statistiche = 0`, esclusi i rimborsi collegati.
+- Il flag di esclusione non tocca i **saldi**, che restano denaro reale.
 - **Variazione del mese** = entrate − uscite effettive − trasferimenti in uscita dal conto corrente.
 - **Ordinamento** movimenti: data decrescente, poi `id` decrescente.
 - **Cancellazione:** sempre logica (`eliminato_il`).

@@ -13,6 +13,34 @@ find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
+# Avvisi del compilatore per tutti i target del progetto.
+function(bilancio_imposta_avvisi target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endfunction()
+
+# Dominio: C++ puro, nessuna dipendenza da Qt (non vede nemmeno gli header di Qt).
+add_library(bilancio_dominio STATIC
+    src/dominio/calcolosaldi.cpp
+    src/dominio/calcolosaldi.h
+    src/dominio/data.cpp
+    src/dominio/data.h
+    src/dominio/denaro.cpp
+    src/dominio/denaro.h
+    src/dominio/entita.cpp
+    src/dominio/entita.h
+    src/dominio/orologio.h
+    src/dominio/regolemovimento.cpp
+    src/dominio/regolemovimento.h
+    src/dominio/repository.h
+)
+target_include_directories(bilancio_dominio PUBLIC src)
+set_target_properties(bilancio_dominio PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+bilancio_imposta_avvisi(bilancio_dominio)
+
 qt_add_executable(bilancio
     src/main.cpp
 )
@@ -34,13 +62,10 @@ set_target_properties(bilancio PROPERTIES
     QT_ANDROID_TARGET_SDK_VERSION 36
 )
 
-if(MSVC)
-    target_compile_options(bilancio PRIVATE /W4 /permissive- /utf-8)
-else()
-    target_compile_options(bilancio PRIVATE -Wall -Wextra -Wpedantic)
-endif()
+bilancio_imposta_avvisi(bilancio)
 
 target_link_libraries(bilancio PRIVATE
+    bilancio_dominio
     Qt6::Quick
     Qt6::QuickControls2
 )

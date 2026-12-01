@@ -1,0 +1,96 @@
+#pragma once
+
+#include "dominio/data.h"
+#include "dominio/entita.h"
+
+#include <functional>
+#include <optional>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace bilancio {
+
+// Interfacce dei repository: il dominio e i servizi conoscono solo queste,
+// l'implementazione SQLite sta in src/dati.
+//
+// Regole comuni:
+// - inserisci() assegna id, uuid, creatoIl e aggiornatoIl al record passato;
+// - aggiorna() rinnova aggiornatoIl;
+// - le letture escludono i record eliminati logicamente;
+// - un errore del database solleva ErroreDati.
+
+class ErroreDati : public std::runtime_error
+{
+public:
+    using std::runtime_error::runtime_error;
+};
+
+class RepositorioConti
+{
+public:
+    virtual ~RepositorioConti() = default;
+
+    virtual std::vector<Conto> tutti() = 0;
+    virtual std::optional<Conto> perId(Id id) = 0;
+    virtual std::optional<Conto> principale() = 0;
+    virtual void inserisci(Conto &conto) = 0;
+    virtual void aggiorna(Conto &conto) = 0;
+};
+
+class RepositorioCategorie
+{
+public:
+    virtual ~RepositorioCategorie() = default;
+
+    // Gruppi e categorie, ordinati per gruppo e poi per ordine.
+    virtual std::vector<Categoria> tutte(bool includiArchiviate) = 0;
+    virtual std::optional<Categoria> perId(Id id) = 0;
+    virtual void inserisci(Categoria &categoria) = 0;
+    virtual void aggiorna(Categoria &categoria) = 0;
+};
+
+class RepositorioMovimenti
+{
+public:
+    virtual ~RepositorioMovimenti() = default;
+
+    virtual std::optional<Movimento> perId(Id id) = 0;
+    // Movimenti con data compresa tra da e a (inclusi), ordinati per data
+    // decrescente e poi per id decrescente (sezione 6).
+    virtual std::vector<Movimento> nelPeriodo(Data da, Data a) = 0;
+    // Movimenti con data fino ad a compresa, nello stesso ordine.
+    virtual std::vector<Movimento> finoA(Data a) = 0;
+    // Entrate che rimborsano uno dei movimenti indicati, di qualunque data.
+    virtual std::vector<Movimento> rimborsiDi(std::span<const Id> idSpese) = 0;
+    virtual void inserisci(Movimento &movimento) = 0;
+    virtual void aggiorna(Movimento &movimento) = 0;
+    // Cancellazione logica: valorizza eliminatoIl.
+    virtual void elimina(Id id) = 0;
+};
+
+struct InformazioniArchivio
+{
+    std::string percorso;
+    int versioneSchema = 0;
+    std::string idDispositivo;
+};
+
+// Accesso unitario ai dati: repository e transazioni.
+class Archivio
+{
+public:
+    virtual ~Archivio() = default;
+
+    virtual RepositorioConti &conti() = 0;
+    virtual RepositorioCategorie &categorie() = 0;
+    virtual RepositorioMovimenti &movimenti() = 0;
+
+    virtual InformazioniArchivio informazioni() = 0;
+
+    // Esegue operazione in una transazione: commit se termina, rollback se solleva.
+    virtual void inTransazione(const std::function<void()> &operazione) = 0;
+};
+
+} // namespace bilancio

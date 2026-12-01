@@ -116,6 +116,9 @@ cmake --preset desktop
 cmake --build --preset desktop
 .\build\desktop\bilancio.exe
 
+# riempie il database di sviluppo (se senza movimenti) con sei mesi di movimenti inventati
+Start-Process .\build\desktop\bilancio.exe -ArgumentList '--dati-esempio' -Wait -NoNewWindow
+
 # prova dei calcoli su dati inventati (database in memoria), resoconto su stdout
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
 

@@ -33,6 +33,14 @@ inline QString maiuscolaIniziale(QString testo)
     return testo;
 }
 
+// Percentuale da centesimi di punto: 1234 → «+12,34 %», -96 → «-0,96 %».
+inline QString percentualeDaCentesimi(std::int64_t centesimi)
+{
+    const std::int64_t assoluto = centesimi < 0 ? -centesimi : centesimi;
+    const QString segno = centesimi > 0 ? QStringLiteral("+") : (centesimi < 0 ? QStringLiteral("-") : QString());
+    return QStringLiteral("%1%2,%3 %").arg(segno).arg(assoluto / 100).arg(assoluto % 100, 2, 10, QLatin1Char('0'));
+}
+
 // «Lunedì 5 gennaio»
 inline QString titoloGiorno(Data valore)
 {

@@ -91,6 +91,8 @@ qt_add_executable(bilancio
     src/viewmodel/formato.h
     src/viewmodel/homeviewmodel.cpp
     src/viewmodel/homeviewmodel.h
+    src/viewmodel/investimentiviewmodel.cpp
+    src/viewmodel/investimentiviewmodel.h
     src/viewmodel/modellocategorie.cpp
     src/viewmodel/modellocategorie.h
     src/viewmodel/modellomovimenti.cpp
@@ -111,6 +113,8 @@ qt_add_executable(bilancio
     src/viewmodel/statisticheviewmodel.h
     src/viewmodel/statoviewmodel.cpp
     src/viewmodel/statoviewmodel.h
+    src/viewmodel/strumentoviewmodel.cpp
+    src/viewmodel/strumentoviewmodel.h
     src/viewmodel/tastierinoimporto.h
 )
 # src/viewmodel serve al registro dei tipi QML generato, che include gli header per nome semplice.
@@ -130,6 +134,7 @@ qt_add_qml_module(bilancio
         qml/BarraFiltri.qml
         qml/Main.qml
         qml/PaginaImpostazioni.qml
+        qml/PaginaInvestimenti.qml
         qml/PaginaModulo.qml
         qml/PaginaRegola.qml
         qml/PaginaRiconciliazione.qml
@@ -138,6 +143,7 @@ qt_add_qml_module(bilancio
         qml/PaginaMovimenti.qml
         qml/PaginaSegnaposto.qml
         qml/PaginaStatistiche.qml
+        qml/PaginaStrumento.qml
         qml/RiepilogoMese.qml
         qml/RigaMovimento.qml
         qml/Stile.qml

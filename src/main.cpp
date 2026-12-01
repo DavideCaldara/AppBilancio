@@ -4,18 +4,21 @@
 #include "servizi/serviziodatiesempio.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/servizioprovacalcoli.h"
+#include "servizi/serviziinvestimenti.h"
 #include "servizi/serviziriconciliazione.h"
 #include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/modulomovimentoviewmodel.h"
+#include "viewmodel/investimentiviewmodel.h"
 #include "viewmodel/regolaviewmodel.h"
 #include "viewmodel/riconciliazioneviewmodel.h"
 #include "viewmodel/ricorrentiviewmodel.h"
 #include "viewmodel/riepilogoviewmodel.h"
 #include "viewmodel/statisticheviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
+#include "viewmodel/strumentoviewmodel.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -114,6 +117,7 @@ int main(int argc, char *argv[])
     ServizioCategorie servizioCategorie(*archivio);
     ServizioRiconciliazione servizioRiconciliazione(*archivio, orologio);
     ServizioRicorrenze servizioRicorrenze(*archivio, orologio);
+    ServizioInvestimenti servizioInvestimenti(*archivio, orologio);
 
     // Le spese ricorrenti scadute si registrano prima di costruire la home,
     // così la prima schermata mostra già i movimenti generati (sezione 10).
@@ -127,6 +131,8 @@ int main(int argc, char *argv[])
     RiconciliazioneViewModel riconciliazione(servizioRiconciliazione);
     StatisticheViewModel statistiche(servizioSaldi, servizioMovimenti);
     RegolaViewModel regola(servizioRicorrenze, servizioCategorie, servizioMovimenti);
+    InvestimentiViewModel investimenti(servizioInvestimenti);
+    StrumentoViewModel strumento(servizioInvestimenti);
 
     // Una regola salvata può avere arretrati da registrare subito; i movimenti
     // generati aggiornano la home.
@@ -153,6 +159,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("statistiche"), QVariant::fromValue(&statistiche)},
         {QStringLiteral("ricorrenti"), QVariant::fromValue(&ricorrenti)},
         {QStringLiteral("regola"), QVariant::fromValue(&regola)},
+        {QStringLiteral("investimenti"), QVariant::fromValue(&investimenti)},
+        {QStringLiteral("strumento"), QVariant::fromValue(&strumento)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

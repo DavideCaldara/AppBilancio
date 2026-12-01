@@ -15,6 +15,8 @@ ApplicationWindow {
     required property StatisticheViewModel statistiche
     required property RicorrentiViewModel ricorrenti
     required property RegolaViewModel regola
+    required property InvestimentiViewModel investimenti
+    required property StrumentoViewModel strumento
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -119,7 +121,18 @@ ApplicationWindow {
                             pila.push(paginaRegola)
                     }
                 }
-                PaginaSegnaposto { titolo: qsTr("Investimenti"); tappa: "M8" }
+                PaginaInvestimenti {
+                    investimenti: finestra.investimenti
+                    largo: finestra.largo
+                    onNuovoStrumento: {
+                        finestra.strumento.nuovo()
+                        pila.push(paginaStrumento)
+                    }
+                    onApriStrumento: (idStrumento) => {
+                        if (finestra.strumento.carica(idStrumento))
+                            pila.push(paginaStrumento)
+                    }
+                }
                 PaginaImpostazioni {
                     stato: finestra.stato
                     onApriRiconciliazione: {
@@ -146,6 +159,19 @@ ApplicationWindow {
                 pila.pop()
                 if (finestra.regola.nuovaDaMovimento(idMovimento))
                     pila.push(paginaRegola)
+            }
+        }
+    }
+
+    Component {
+        id: paginaStrumento
+
+        PaginaStrumento {
+            strumento: finestra.strumento
+            largo: finestra.largo
+            onChiudi: {
+                pila.pop()
+                finestra.investimenti.aggiorna()
             }
         }
     }

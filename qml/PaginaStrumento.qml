@@ -1,0 +1,293 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Layouts
+
+// Uno strumento: dati, situazione, aggiornamento del valore e storico delle valutazioni.
+Page {
+    id: pagina
+
+    required property StrumentoViewModel strumento
+    property bool largo: false
+
+    signal chiudi()
+
+    // Quale data sta scegliendo il calendario: "apertura" o "valore".
+    property string dataInScelta: "valore"
+
+    header: ToolBar {
+        Material.background: "transparent"
+        Material.elevation: 0
+        RowLayout {
+            anchors.fill: parent
+            ToolButton {
+                text: "←"
+                font.pixelSize: 22
+                onClicked: pagina.chiudi()
+            }
+            Label {
+                Layout.fillWidth: true
+                text: pagina.strumento.modifica ? pagina.strumento.nome : qsTr("Nuovo strumento")
+                font.pixelSize: 18
+                font.bold: true
+                elide: Text.ElideRight
+            }
+        }
+    }
+
+    ScrollView {
+        id: scorrimento
+        anchors.fill: parent
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            x: (scorrimento.availableWidth - width) / 2
+            width: Math.min(scorrimento.availableWidth - 32, 560)
+            spacing: 12
+
+            Item { Layout.preferredHeight: 2 }
+
+            // --- Situazione e aggiornamento del valore (strumento salvato) ----------------
+            Pane {
+                Layout.fillWidth: true
+                visible: pagina.strumento.modifica
+                padding: 16
+                Material.elevation: 1
+                Material.roundedScale: Material.MediumScale
+                Material.background: Stile.superficie
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 2
+                        rowSpacing: 4
+                        Label { text: qsTr("Valore attuale"); color: Stile.testoSecondario }
+                        Label { Layout.alignment: Qt.AlignRight; text: pagina.strumento.valore; font.bold: true; font.pixelSize: 18 }
+                        Label { text: qsTr("Versato"); color: Stile.testoSecondario }
+                        Label { Layout.alignment: Qt.AlignRight; text: pagina.strumento.versato }
+                        Label { text: qsTr("Rendimento"); color: Stile.testoSecondario }
+                        Label {
+                            Layout.alignment: Qt.AlignRight
+                            text: pagina.strumento.rendimento
+                            font.bold: true
+                            color: pagina.strumento.segnoRendimento > 0 ? Stile.entrata
+                                 : (pagina.strumento.segnoRendimento < 0 ? Stile.uscita : Material.foreground)
+                        }
+                    }
+
+                    Label { Layout.topMargin: 6; text: qsTr("Aggiorna il valore"); font.bold: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        TextField {
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Valore di mercato")
+                            text: pagina.strumento.nuovoValoreTesto
+                            onTextEdited: pagina.strumento.nuovoValoreTesto = text
+                            inputMethodHints: Qt.ImhFormattedNumbersOnly
+                            horizontalAlignment: TextInput.AlignRight
+                        }
+                        Label { text: "€"; color: Stile.testoSecondario }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label { text: qsTr("al"); color: Stile.testoSecondario }
+                        Button {
+                            Layout.fillWidth: true
+                            flat: true
+                            text: pagina.strumento.dataValoreTesto
+                            font.capitalization: Font.MixedCase
+                            onClicked: {
+                                pagina.dataInScelta = "valore"
+                                dialogoData.dataIso = pagina.strumento.dataValoreIso
+                                dialogoData.open()
+                            }
+                        }
+                        Button {
+                            text: qsTr("Registra")
+                            highlighted: true
+                            font.capitalization: Font.MixedCase
+                            onClicked: pagina.strumento.registraValore()
+                        }
+                    }
+                }
+            }
+
+            // --- Dati dello strumento ------------------------------------------------------
+            Label { text: qsTr("Dati dello strumento"); font.bold: true; font.pixelSize: 16 }
+
+            TextField {
+                Layout.fillWidth: true
+                placeholderText: qsTr("Nome (es. Fondo azionario, Polizza vita)")
+                text: pagina.strumento.nome
+                onTextEdited: pagina.strumento.nome = text
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: qsTr("Tipo"); color: Stile.testoSecondario }
+                ComboBox {
+                    Layout.fillWidth: true
+                    readonly property var valori: ["fondo", "certificato", "polizza", "previdenza", "altro"]
+                    model: [qsTr("Fondo"), qsTr("Certificato"), qsTr("Polizza"), qsTr("Previdenza"), qsTr("Altro")]
+                    currentIndex: valori.indexOf(pagina.strumento.tipo)
+                    onActivated: (indice) => pagina.strumento.tipo = valori[indice]
+                }
+            }
+
+            RadioButton {
+                text: qsTr("Nel conto investimenti")
+                checked: !pagina.strumento.esterno
+                onClicked: pagina.strumento.esterno = false
+            }
+            RadioButton {
+                text: qsTr("Esterno (polizze, fondi pensione fuori dal conto)")
+                checked: pagina.strumento.esterno
+                onClicked: pagina.strumento.esterno = true
+            }
+
+            TextField {
+                Layout.fillWidth: true
+                placeholderText: qsTr("Identificativo (ISIN o numero di polizza, facoltativo)")
+                text: pagina.strumento.identificativo
+                onTextEdited: pagina.strumento.identificativo = text
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 12
+
+                Label { text: qsTr("Versato prima dell'app"); color: Stile.testoSecondario }
+                TextField {
+                    Layout.fillWidth: true
+                    placeholderText: "0,00"
+                    text: pagina.strumento.versatoInizialeTesto
+                    onTextEdited: pagina.strumento.versatoInizialeTesto = text
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    horizontalAlignment: TextInput.AlignRight
+                }
+
+                Label {
+                    visible: !pagina.strumento.modifica
+                    text: qsTr("Valore attuale")
+                    color: Stile.testoSecondario
+                }
+                TextField {
+                    visible: !pagina.strumento.modifica
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("uguale al versato")
+                    text: pagina.strumento.valoreInizialeTesto
+                    onTextEdited: pagina.strumento.valoreInizialeTesto = text
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    horizontalAlignment: TextInput.AlignRight
+                }
+
+                Label { text: qsTr("Aperto il"); color: Stile.testoSecondario }
+                Button {
+                    Layout.fillWidth: true
+                    flat: true
+                    text: pagina.strumento.dataAperturaTesto
+                    font.capitalization: Font.MixedCase
+                    onClicked: {
+                        pagina.dataInScelta = "apertura"
+                        dialogoData.dataIso = pagina.strumento.dataAperturaIso
+                        dialogoData.open()
+                    }
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Il versato cresce con i versamenti registrati come investimento verso questo strumento e cala con i prelievi.")
+                color: Stile.testoSecondario
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Switch {
+                visible: pagina.strumento.modifica
+                text: qsTr("Strumento chiuso (non conta nel patrimonio)")
+                checked: pagina.strumento.archiviato
+                onToggled: pagina.strumento.archiviato = checked
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: pagina.strumento.errori.length > 0
+                text: pagina.strumento.errori
+                color: Stile.pericolo
+                wrapMode: Text.WordWrap
+            }
+
+            Button {
+                Layout.fillWidth: true
+                text: pagina.strumento.modifica ? qsTr("Salva le modifiche") : qsTr("Crea lo strumento")
+                highlighted: true
+                font.capitalization: Font.MixedCase
+                onClicked: {
+                    const nuovo = !pagina.strumento.modifica
+                    if (pagina.strumento.salva() && nuovo)
+                        pagina.chiudi()
+                }
+            }
+
+            // --- Storico delle valutazioni ----------------------------------------------------
+            Label {
+                visible: pagina.strumento.modifica
+                Layout.topMargin: 8
+                text: qsTr("Valutazioni")
+                font.bold: true
+                font.pixelSize: 16
+            }
+
+            Repeater {
+                model: pagina.strumento.modifica ? pagina.strumento.valutazioni : []
+
+                delegate: SwipeDelegate {
+                    id: valutazione
+                    required property var modelData
+                    Layout.fillWidth: true
+                    swipe.onCompleted: pagina.strumento.eliminaValutazione(modelData.idValutazione)
+
+                    contentItem: RowLayout {
+                        Label { Layout.fillWidth: true; text: valutazione.modelData.data }
+                        Label { text: valutazione.modelData.valore; font.bold: true }
+                    }
+                    swipe.right: Rectangle {
+                        width: parent.width
+                        height: parent.height
+                        color: Stile.pericolo
+                        Label {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 24
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Elimina")
+                            color: "white"
+                            font.bold: true
+                        }
+                    }
+                }
+            }
+
+            Item { Layout.preferredHeight: 16 }
+        }
+    }
+
+    DialogoData {
+        id: dialogoData
+        onScelta: (dataIso) => {
+            if (pagina.dataInScelta === "apertura")
+                pagina.strumento.dataAperturaIso = dataIso
+            else
+                pagina.strumento.dataValoreIso = dataIso
+        }
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Cancel]
+        onActivated: pagina.chiudi()
+    }
+}

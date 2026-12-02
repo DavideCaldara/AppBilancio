@@ -24,6 +24,8 @@ class StatisticheViewModel : public QObject
     QML_UNCREATABLE("Creato dal C++")
 
     Q_PROPERTY(QString titoloMese READ titoloMese NOTIFY datiCambiati)
+    // Primo giorno del mese mostrato, «AAAA-MM-GG» (per il dialogo di scelta del mese).
+    Q_PROPERTY(QString meseIso READ meseIso NOTIFY datiCambiati)
     Q_PROPERTY(bool meseDiOggi READ meseDiOggi NOTIFY datiCambiati)
     Q_PROPERTY(QString usciteEffettive READ usciteEffettive NOTIFY datiCambiati)
     Q_PROPERTY(QString entrate READ entrate NOTIFY datiCambiati)
@@ -46,6 +48,7 @@ public:
     StatisticheViewModel(ServizioSaldi &saldi, ServizioMovimenti &movimenti, QObject *parent = nullptr);
 
     QString titoloMese() const { return m_titoloMese; }
+    QString meseIso() const { return QString::fromStdString(m_mese.primoGiorno().iso()); }
     bool meseDiOggi() const;
     QString usciteEffettive() const { return m_usciteEffettive; }
     QString entrate() const { return m_entrate; }

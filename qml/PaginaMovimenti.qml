@@ -20,6 +20,12 @@ Page {
     property bool ricercaAperta: false
     readonly property bool mostraFiltri: largo || ricercaAperta || home.filtroAttivo
 
+    DialogoMese {
+        id: sceltaMese
+        meseIso: pagina.home.meseIso
+        onScelto: (dataIso) => pagina.home.mostraMeseDi(dataIso)
+    }
+
     header: ToolBar {
         Material.background: "transparent"
         Material.elevation: 0
@@ -36,12 +42,15 @@ Page {
                 ToolTip.visible: hovered
                 ToolTip.text: qsTr("Mese precedente")
             }
-            Label {
+            // Tocco sul mese: scelta rapida di mese e anno.
+            ToolButton {
                 Layout.fillWidth: true
                 text: pagina.home.titoloMese
-                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 18
                 font.bold: true
+                onClicked: sceltaMese.open()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Scegli il mese")
             }
             ToolButton {
                 visible: !pagina.home.meseDiOggi

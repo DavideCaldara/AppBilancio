@@ -8,6 +8,12 @@ Page {
     id: pagina
 
     required property RiepilogoViewModel riepilogo
+
+    DialogoMese {
+        id: sceltaMese
+        meseIso: pagina.riepilogo.meseIso
+        onScelto: (dataIso) => pagina.riepilogo.mostraMese(dataIso)
+    }
     property bool largo: false
 
     signal chiudi()
@@ -38,13 +44,15 @@ Page {
                 font.pixelSize: 24
                 onClicked: pagina.riepilogo.mesePrecedente()
             }
-            Label {
+            // Tocco sul mese: scelta rapida di mese e anno.
+            ToolButton {
                 Layout.fillWidth: true
                 text: qsTr("Riepilogo · %1").arg(pagina.riepilogo.titoloMese)
-                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 18
                 font.bold: true
-                elide: Text.ElideRight
+                onClicked: sceltaMese.open()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Scegli il mese")
             }
             ToolButton {
                 text: "›"

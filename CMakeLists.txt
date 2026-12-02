@@ -131,6 +131,7 @@ qt_add_qml_module(bilancio
     VERSION 1.0
     QML_FILES
         qml/DialogoData.qml
+        qml/DialogoMese.qml
         qml/DialogoSpese.qml
         qml/FinestraErrore.qml
         qml/GraficoAndamento.qml

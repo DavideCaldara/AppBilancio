@@ -68,6 +68,8 @@ class RiepilogoViewModel : public QObject
     QML_UNCREATABLE("Creato dal C++")
 
     Q_PROPERTY(QString titoloMese READ titoloMese NOTIFY datiCambiati)
+    // Primo giorno del mese mostrato, «AAAA-MM-GG» (per il dialogo di scelta del mese).
+    Q_PROPERTY(QString meseIso READ meseIso NOTIFY datiCambiati)
     Q_PROPERTY(QString entrate READ entrate NOTIFY datiCambiati)
     Q_PROPERTY(QString usciteEffettive READ usciteEffettive NOTIFY datiCambiati)
     Q_PROPERTY(QString variazione READ variazione NOTIFY datiCambiati)
@@ -83,6 +85,7 @@ public:
     RiepilogoViewModel(ServizioSaldi &saldi, ServizioMovimenti &movimenti, QObject *parent = nullptr);
 
     QString titoloMese() const { return m_titoloMese; }
+    QString meseIso() const { return QString::fromStdString(m_mese.primoGiorno().iso()); }
     QString entrate() const { return m_entrate; }
     QString usciteEffettive() const { return m_usciteEffettive; }
     QString variazione() const { return m_variazione; }

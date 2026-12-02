@@ -9,6 +9,12 @@ Page {
     id: pagina
 
     required property StatisticheViewModel statistiche
+
+    DialogoMese {
+        id: sceltaMese
+        meseIso: pagina.statistiche.meseIso
+        onScelto: (dataIso) => pagina.statistiche.mostraMese(dataIso)
+    }
     property bool largo: false
 
     // Voce evidenziata nella torta (indice «gruppo» delle voci), -1 nessuna.
@@ -52,13 +58,15 @@ Page {
                 font.pixelSize: 24
                 onClicked: pagina.statistiche.mesePrecedente()
             }
-            Label {
+            // Tocco sul mese: scelta rapida di mese e anno.
+            ToolButton {
                 Layout.fillWidth: true
                 text: qsTr("Statistiche · %1").arg(pagina.statistiche.titoloMese)
-                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 18
                 font.bold: true
-                elide: Text.ElideRight
+                onClicked: sceltaMese.open()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Scegli il mese")
             }
             ToolButton {
                 visible: !pagina.statistiche.meseDiOggi

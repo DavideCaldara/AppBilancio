@@ -9,6 +9,8 @@ ColumnLayout {
 
     property var mesi: []
     property int altezzaBarre: 160
+    // Quota dell'altezza delle colonne (0..1), animata dalla pagina.
+    property real crescita: 1
 
     signal sceltoMese(string meseIso)
 
@@ -56,6 +58,7 @@ ColumnLayout {
                     }
 
                     Row {
+                        id: barre
                         anchors.bottom: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
                         spacing: 3
@@ -65,7 +68,7 @@ ColumnLayout {
                             anchors.bottom: parent.bottom
                             width: parent.larghezzaBarra
                             height: Math.max(colonna.modelData.altezzaEntrate > 0 ? 2 : 0,
-                                             colonna.modelData.altezzaEntrate * (grafico.altezzaBarre - 8))
+                                             colonna.modelData.altezzaEntrate * (grafico.altezzaBarre - 8)) * grafico.crescita
                             radius: 2
                             color: Stile.entrata
                         }
@@ -73,7 +76,7 @@ ColumnLayout {
                             anchors.bottom: parent.bottom
                             width: parent.larghezzaBarra
                             height: Math.max(colonna.modelData.altezzaUscite > 0 ? 2 : 0,
-                                             colonna.modelData.altezzaUscite * (grafico.altezzaBarre - 8))
+                                             colonna.modelData.altezzaUscite * (grafico.altezzaBarre - 8)) * grafico.crescita
                             radius: 2
                             color: Stile.uscita
                         }

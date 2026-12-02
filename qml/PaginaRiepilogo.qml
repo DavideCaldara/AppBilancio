@@ -212,7 +212,10 @@ Page {
                 color: Stile.separatore
 
                 Rectangle {
-                    width: parent.width * riga.frazione
+                    // Cresce da zero quando la barra compare.
+                    property real crescita: 0
+                    NumberAnimation on crescita { from: 0; to: 1; duration: 500; easing.type: Easing.OutCubic }
+                    width: parent.width * riga.frazione * crescita
                     height: parent.height
                     radius: 3
                     color: riga.colore.length > 0 ? riga.colore : Stile.testoSecondario

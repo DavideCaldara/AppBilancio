@@ -28,7 +28,22 @@ Item {
         return null
     }
 
-    onFetteChanged: tela.requestPaint()
+    // Quota del giro disegnata (0..1): a ogni nuovo insieme di fette la torta
+    // si disegna girando da ore 12; evidenziare una fetta non la riavvia.
+    property real progresso: 1
+    NumberAnimation on progresso {
+        id: animazione
+        from: 0
+        to: 1
+        duration: 550
+        easing.type: Easing.OutCubic
+    }
+    onProgressoChanged: tela.requestPaint()
+
+    onFetteChanged: {
+        animazione.restart()
+        tela.requestPaint()
+    }
     onSelezionatoChanged: tela.requestPaint()
     onWidthChanged: tela.requestPaint()
     onHeightChanged: tela.requestPaint()
@@ -55,11 +70,12 @@ Item {
                 return
             }
 
-            // Si parte da ore 12 in senso orario.
+            // Si parte da ore 12 in senso orario, fino alla quota animata.
             let inizio = -Math.PI / 2
-            for (let i = 0; i < torta.fette.length; ++i) {
+            const limite = -Math.PI / 2 + torta.progresso * 2 * Math.PI
+            for (let i = 0; i < torta.fette.length && inizio < limite; ++i) {
                 const fetta = torta.fette[i]
-                const fine = inizio + fetta.frazione * 2 * Math.PI
+                const fine = Math.min(inizio + fetta.frazione * 2 * Math.PI, limite)
                 const evidenziata = fetta.gruppo === torta.selezionato
                 const esterno = evidenziata ? r : r - 4
                 ctx.beginPath()

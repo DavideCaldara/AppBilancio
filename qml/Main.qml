@@ -71,10 +71,46 @@ ApplicationWindow {
     Material.accent: Stile.accento
     Material.background: Stile.sfondo
 
+    // Contenitore di una sezione con dissolvenza (vedi il guscio).
+    component SezioneAnimata: Item {
+        required property int indice
+        readonly property bool attiva: finestra.sezione === indice
+
+        anchors.fill: parent
+        opacity: attiva ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        transform: Translate {
+            y: attiva ? 0 : 16
+            Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        }
+    }
+
     StackView {
         id: pila
         anchors.fill: parent
         initialItem: guscio
+
+        // Una pagina aperta sopra (movimento, regola, strumento…) entra da destra
+        // in dissolvenza ed esce dalla stessa parte; sotto, il guscio sfuma.
+        pushEnter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "x"; from: pila.width * 0.25; to: 0; duration: 260; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.OutCubic }
+            }
+        }
+        pushExit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 260; easing.type: Easing.OutCubic }
+        }
+        popEnter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.OutCubic }
+        }
+        popExit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "x"; from: 0; to: pila.width * 0.25; duration: 220; easing.type: Easing.InCubic }
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 220; easing.type: Easing.InCubic }
+            }
+        }
     }
 
     Component {
@@ -121,6 +157,7 @@ ApplicationWindow {
                                 radius: height / 2
                                 color: voceLaterale.attiva ? Stile.accentoTenue
                                      : (voceLaterale.hovered ? Stile.tenue : "transparent")
+                                Behavior on color { ColorAnimation { duration: 160 } }
                             }
                             contentItem: RowLayout {
                                 spacing: 14
@@ -143,63 +180,84 @@ ApplicationWindow {
                 }
             }
 
-            StackLayout {
+            // Sezioni: quella scelta entra con una dissolvenza salendo di poco,
+            // quella lasciata sfuma; a dissolvenza finita è invisibile.
+            Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: finestra.sezione
 
-                PaginaMovimenti {
-                    home: finestra.home
-                    ricorrenti: finestra.ricorrenti
-                    largo: finestra.largo
-                    onApriRicorrenti: finestra.sezione = 2
-                    onNuovoMovimento: {
-                        finestra.modulo.nuovo()
-                        pila.push(paginaModulo)
-                    }
-                    onApriRiepilogo: {
-                        finestra.riepilogo.mostraMese(finestra.home.meseIso)
-                        pila.push(paginaRiepilogo)
-                    }
-                    onApriMovimento: (idMovimento) => {
-                        if (finestra.modulo.carica(idMovimento))
+                SezioneAnimata {
+                    indice: 0
+                    PaginaMovimenti {
+                        anchors.fill: parent
+                        home: finestra.home
+                        ricorrenti: finestra.ricorrenti
+                        largo: finestra.largo
+                        onApriRicorrenti: finestra.sezione = 2
+                        onNuovoMovimento: {
+                            finestra.modulo.nuovo()
                             pila.push(paginaModulo)
+                        }
+                        onApriRiepilogo: {
+                            finestra.riepilogo.mostraMese(finestra.home.meseIso)
+                            pila.push(paginaRiepilogo)
+                        }
+                        onApriMovimento: (idMovimento) => {
+                            if (finestra.modulo.carica(idMovimento))
+                                pila.push(paginaModulo)
+                        }
                     }
                 }
-                PaginaStatistiche {
-                    statistiche: finestra.statistiche
-                    largo: finestra.largo
-                }
-                PaginaRicorrenti {
-                    ricorrenti: finestra.ricorrenti
-                    largo: finestra.largo
-                    onNuovaRegola: {
-                        finestra.regola.nuova()
-                        pila.push(paginaRegola)
+                SezioneAnimata {
+                    indice: 1
+                    PaginaStatistiche {
+                        anchors.fill: parent
+                        statistiche: finestra.statistiche
+                        largo: finestra.largo
                     }
-                    onApriRegola: (idRegola) => {
-                        if (finestra.regola.carica(idRegola))
+                }
+                SezioneAnimata {
+                    indice: 2
+                    PaginaRicorrenti {
+                        anchors.fill: parent
+                        ricorrenti: finestra.ricorrenti
+                        largo: finestra.largo
+                        onNuovaRegola: {
+                            finestra.regola.nuova()
                             pila.push(paginaRegola)
+                        }
+                        onApriRegola: (idRegola) => {
+                            if (finestra.regola.carica(idRegola))
+                                pila.push(paginaRegola)
+                        }
                     }
                 }
-                PaginaInvestimenti {
-                    investimenti: finestra.investimenti
-                    largo: finestra.largo
-                    onNuovoStrumento: {
-                        finestra.strumento.nuovo()
-                        pila.push(paginaStrumento)
-                    }
-                    onApriStrumento: (idStrumento) => {
-                        if (finestra.strumento.carica(idStrumento))
+                SezioneAnimata {
+                    indice: 3
+                    PaginaInvestimenti {
+                        anchors.fill: parent
+                        investimenti: finestra.investimenti
+                        largo: finestra.largo
+                        onNuovoStrumento: {
+                            finestra.strumento.nuovo()
                             pila.push(paginaStrumento)
+                        }
+                        onApriStrumento: (idStrumento) => {
+                            if (finestra.strumento.carica(idStrumento))
+                                pila.push(paginaStrumento)
+                        }
                     }
                 }
-                PaginaImpostazioni {
-                    stato: finestra.stato
-                    preferenze: finestra.preferenze
-                    onApriRiconciliazione: {
-                        finestra.riconciliazione.nuova()
-                        pila.push(paginaRiconciliazione)
+                SezioneAnimata {
+                    indice: 4
+                    PaginaImpostazioni {
+                        anchors.fill: parent
+                        stato: finestra.stato
+                        preferenze: finestra.preferenze
+                        onApriRiconciliazione: {
+                            finestra.riconciliazione.nuova()
+                            pila.push(paginaRiconciliazione)
+                        }
                     }
                 }
             }
@@ -334,16 +392,25 @@ ApplicationWindow {
                 background: Item { }
                 contentItem: Column {
                     spacing: 4
-                    Rectangle {
+                    // La capsula della sezione attiva si allarga e si colora.
+                    Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 56
                         height: 30
-                        radius: 15
-                        color: voce.attiva ? Stile.accentoTenue : "transparent"
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: voce.attiva ? 56 : 28
+                            height: 30
+                            radius: 15
+                            color: voce.attiva ? Stile.accentoTenue : Qt.alpha(Stile.accentoTenue, 0)
+                            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                            Behavior on color { ColorAnimation { duration: 180 } }
+                        }
                         Icona {
                             anchors.centerIn: parent
                             nome: finestra.iconeSezioni[voce.index]
                             colore: voce.attiva ? Stile.accento : Stile.testoSecondario
+                            Behavior on colore { ColorAnimation { duration: 180 } }
                         }
                     }
                     Label {
@@ -352,6 +419,7 @@ ApplicationWindow {
                         font.pixelSize: 11
                         font.bold: voce.attiva
                         color: voce.attiva ? Stile.accento : Stile.testoSecondario
+                        Behavior on color { ColorAnimation { duration: 180 } }
                     }
                 }
             }

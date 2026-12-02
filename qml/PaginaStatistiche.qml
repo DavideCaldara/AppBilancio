@@ -29,9 +29,26 @@ Page {
 
     onVisibleChanged: if (visible) statistiche.aggiorna()
 
+    // Le barre (per gruppo e degli ultimi 6 mesi) crescono da zero a ogni
+    // aggiornamento: la pagina esiste già nascosta, un'animazione alla creazione
+    // delle barre finirebbe prima di essere vista.
+    property real crescitaBarre: 1
+    NumberAnimation {
+        id: animazioneBarre
+        target: pagina
+        property: "crescitaBarre"
+        from: 0
+        to: 1
+        duration: 500
+        easing.type: Easing.OutCubic
+    }
+
     Connections {
         target: pagina.statistiche
-        function onDatiCambiati() { pagina.evidenziata = -1 }
+        function onDatiCambiati() {
+            pagina.evidenziata = -1
+            animazioneBarre.restart()
+        }
     }
 
     // Tocco su un gruppo: si scende nelle sue categorie; dentro un gruppo si evidenzia.
@@ -199,7 +216,7 @@ Page {
                                 radius: 4
                                 color: Stile.separatore
                                 Rectangle {
-                                    width: parent.width * barra.modelData.lunghezza
+                                    width: parent.width * barra.modelData.lunghezza * pagina.crescitaBarre
                                     height: parent.height
                                     radius: 4
                                     color: barra.modelData.colore
@@ -231,6 +248,7 @@ Page {
             GraficoAndamento {
                 Layout.fillWidth: true
                 mesi: pagina.statistiche.andamento
+                crescita: pagina.crescitaBarre
                 onSceltoMese: (meseIso) => pagina.statistiche.mostraMese(meseIso)
             }
 

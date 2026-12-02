@@ -221,10 +221,40 @@ ApplicationWindow {
     }
 
     // Barra inferiore (telefono), nascosta quando è aperta una schermata sopra il guscio.
+    // Se è più larga dello schermo, la barra scorre liberamente. La lista interna
+    // sostituisce quella dello stile Material, che si aggancia ai pulsanti e tiene la
+    // sezione attiva a 48 px dai bordi: tornando tutta a sinistra rimbalzava e
+    // «Movimenti» restava tagliato.
     footer: TabBar {
+        id: barraInferiore
+
         visible: !finestra.largo && pila.depth === 1
         currentIndex: finestra.sezione
         onCurrentIndexChanged: finestra.sezione = currentIndex
+
+        contentItem: ListView {
+            model: barraInferiore.contentModel
+            currentIndex: barraInferiore.currentIndex
+            spacing: barraInferiore.spacing
+            orientation: ListView.Horizontal
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.AutoFlickIfNeeded
+            snapMode: ListView.NoSnap
+            highlightRangeMode: ListView.NoHighlightRange
+            highlightMoveDuration: 250
+            highlightResizeDuration: 0
+            highlightFollowsCurrentItem: true
+            highlight: Item {
+                z: 2
+                Rectangle {
+                    width: parent.width
+                    height: 2
+                    color: barraInferiore.Material.accentColor
+                }
+            }
+            // Una sezione scelta mezza nascosta entra tutta in vista.
+            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+        }
 
         Repeater {
             model: finestra.sezioni

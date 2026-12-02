@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -70,6 +72,7 @@ Dialog {
             locale: Qt.locale()
 
             delegate: Label {
+                id: giorno
                 required property var model
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -84,7 +87,7 @@ Dialog {
                     height: 34
                     radius: 17
                     color: "transparent"
-                    border.width: dialogo.iso(model.date) === dialogo.dataIso ? 2 : 0
+                    border.width: dialogo.iso(giorno.model.date) === dialogo.dataIso ? 2 : 0
                     border.color: Stile.trasferimento
                 }
             }

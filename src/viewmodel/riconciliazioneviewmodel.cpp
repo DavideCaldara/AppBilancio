@@ -137,6 +137,11 @@ void RiconciliazioneViewModel::aggiungiCarattere(const QString &carattere)
     setSaldoRealeTesto(tastierino::aggiungi(m_saldoRealeTesto, carattere));
 }
 
+void RiconciliazioneViewModel::cambiaSegno()
+{
+    setSaldoRealeTesto(tastierino::cambiaSegno(m_saldoRealeTesto));
+}
+
 void RiconciliazioneViewModel::cancellaCarattere()
 {
     setSaldoRealeTesto(tastierino::cancella(m_saldoRealeTesto));

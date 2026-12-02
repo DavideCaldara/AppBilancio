@@ -5,9 +5,11 @@
 #include "servizi/servizioesportazionecsv.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziostato.h"
+#include "viewmodel/preferenze.h"
 
 #include <QFileInfo>
 #include <QDir>
+#include <QDate>
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
@@ -26,6 +28,16 @@
 namespace bilancio {
 
 namespace {
+
+// Chiavi delle preferenze del promemoria di backup (date ISO).
+const QString chiaveUltimoBackup = QStringLiteral("backup/ultimo");
+const QString chiaveRiferimentoBackup = QStringLiteral("backup/riferimento"); // da quando si conta senza backup
+const QString chiaveRinvioBackup = QStringLiteral("backup/rinviatoFino");
+
+QDate dataDaPreferenze(const QSettings &impostazioni, const QString &chiave)
+{
+    return QDate::fromString(impostazioni.value(chiave).toString(), Qt::ISODate);
+}
 
 QString percorsoCondivisione(const QString &nome)
 {
@@ -77,6 +89,69 @@ StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEs
     , m_erroreAvvio(std::move(erroreAvvio))
 {
     aggiorna();
+    aggiornaPromemoriaBackup();
+}
+
+void StatoViewModel::registraBackup()
+{
+    QSettings impostazioni = preferenze::apri();
+    impostazioni.setValue(chiaveUltimoBackup, QDate::currentDate().toString(Qt::ISODate));
+    impostazioni.remove(chiaveRinvioBackup);
+    impostazioni.sync();
+    aggiornaPromemoriaBackup();
+}
+
+void StatoViewModel::rimandaPromemoriaBackup()
+{
+    QSettings impostazioni = preferenze::apri();
+    impostazioni.setValue(chiaveRinvioBackup,
+                          QDate::currentDate().addDays(giorniRinvioBackup).toString(Qt::ISODate));
+    impostazioni.sync();
+    aggiornaPromemoriaBackup();
+}
+
+void StatoViewModel::aggiornaPromemoriaBackup()
+{
+    m_promemoriaBackup = false;
+    m_testoPromemoriaBackup.clear();
+    m_ultimoBackup.clear();
+    if (!m_servizioBackup) {
+        emit backupCambiato();
+        return;
+    }
+
+    QSettings impostazioni = preferenze::apri();
+    const QDate oggi = QDate::currentDate();
+    const QDate ultimo = dataDaPreferenze(impostazioni, chiaveUltimoBackup);
+    QDate riferimento = ultimo;
+    if (!riferimento.isValid()) {
+        // Mai fatto un backup: si conta dal primo avvio con il promemoria.
+        riferimento = dataDaPreferenze(impostazioni, chiaveRiferimentoBackup);
+        if (!riferimento.isValid()) {
+            riferimento = oggi;
+            impostazioni.setValue(chiaveRiferimentoBackup, oggi.toString(Qt::ISODate));
+            impostazioni.sync();
+        }
+    }
+
+    const qint64 giorni = qMax<qint64>(0, riferimento.daysTo(oggi));
+    if (!ultimo.isValid())
+        m_ultimoBackup = tr("Non hai ancora fatto un backup.");
+    else if (giorni == 0)
+        m_ultimoBackup = tr("Ultimo backup: oggi.");
+    else if (giorni == 1)
+        m_ultimoBackup = tr("Ultimo backup: ieri.");
+    else
+        m_ultimoBackup = tr("Ultimo backup: %1 giorni fa.").arg(giorni);
+
+    const QDate rinvio = dataDaPreferenze(impostazioni, chiaveRinvioBackup);
+    m_promemoriaBackup = giorni >= giorniPromemoriaBackup && (!rinvio.isValid() || oggi >= rinvio);
+    if (m_promemoriaBackup) {
+        m_testoPromemoriaBackup = ultimo.isValid()
+            ? tr("L'ultimo backup è di %1 giorni fa: conviene farne uno nuovo.").arg(giorni)
+            : tr("Non hai ancora fatto un backup dei dati: conviene farne uno.");
+    }
+    emit backupCambiato();
 }
 
 void StatoViewModel::aggiorna()
@@ -144,6 +219,7 @@ void StatoViewModel::creaBackup(const QUrl &urlDestinazione)
     try {
         m_servizioBackup->creaBackup(percorsoDestinazione.toUtf8().toStdString());
         m_esitoBackup = tr("Backup creato: %1").arg(QFileInfo(percorsoDestinazione).fileName());
+        registraBackup();
     } catch (const std::exception &errore) {
         m_esitoBackup = tr("Backup non riuscito: %1").arg(QString::fromUtf8(errore.what()));
     }
@@ -235,6 +311,7 @@ void StatoViewModel::condividiBackup()
         if (!condividiFileAndroid(percorso, "application/octet-stream", tr("Condividi backup")))
             throw std::runtime_error("Android non è riuscito ad aprire il menu di condivisione.");
         m_esitoBackup = tr("Backup pronto per la condivisione.");
+        registraBackup();
     } catch (const std::exception &errore) {
         if (!percorso.isEmpty()) QFile::remove(percorso);
         m_esitoBackup = tr("Backup non riuscito: %1").arg(QString::fromUtf8(errore.what()));

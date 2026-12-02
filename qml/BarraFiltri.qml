@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -87,7 +89,9 @@ ColumnLayout {
             model: barra.home.opzioniFiltro
             textRole: "nome"
             valueRole: "id"
-            currentIndex: indexOfValue(barra.home.filtroCategoria)
+            // Ricalcolato anche quando arriva l'elenco, altrimenti resta vuota.
+            currentIndex: count > 0 ? indexOfValue(barra.home.filtroCategoria) : -1
+            displayText: currentIndex >= 0 ? currentText.trim() : qsTr("Tutte le categorie")
             onActivated: barra.home.filtroCategoria = currentValue
             onPressedChanged: if (pressed) barra.home.aggiornaOpzioniFiltro()
 

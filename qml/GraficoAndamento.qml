@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -26,7 +28,7 @@ ColumnLayout {
             delegate: RowLayout {
                 required property var modelData
                 spacing: 6
-                Rectangle { width: 12; height: 12; radius: 2; color: parent.modelData.colore }
+                Rectangle { implicitWidth: 12; implicitHeight: 12; radius: 2; color: parent.modelData.colore }
                 Label { text: parent.modelData.nome; font.pixelSize: 12; color: Stile.testoSecondario }
             }
         }

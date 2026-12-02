@@ -1,6 +1,33 @@
 {
     "versioni": [
         {
+            "versione": "0.2.1",
+            "data": "2026-12-02",
+            "titolo": "Promemoria di backup e piccole rifiniture",
+            "novita": [
+                {
+                    "icona": "documento",
+                    "titolo": "Promemoria di backup",
+                    "testo": "Se l'ultimo backup ha più di 30 giorni, in cima ai movimenti compare un avviso che porta alle impostazioni. Chiudendolo te lo ricorda fra una settimana. Nelle impostazioni vedi quando hai fatto l'ultimo backup."
+                },
+                {
+                    "icona": "trasferimento",
+                    "titolo": "Saldo della banca negativo",
+                    "testo": "Nella riconciliazione il tasto «±» accanto al saldo permette di scrivere un saldo sotto zero."
+                },
+                {
+                    "icona": "cerca",
+                    "titolo": "Ricerca senza badare agli accenti",
+                    "testo": "La ricerca nei movimenti trova le parole anche se scrivi le lettere accentate in modo diverso: «È», «è» ed «e» si equivalgono."
+                },
+                {
+                    "icona": "movimenti",
+                    "titolo": "Filtro per categoria più chiaro",
+                    "testo": "Il menu del filtro mostra sempre la scelta attiva, anche «Tutte le categorie»."
+                }
+            ]
+        },
+        {
             "versione": "0.2.0",
             "data": "2026-12-02",
             "titolo": "Nuovo aspetto e categorie su misura",

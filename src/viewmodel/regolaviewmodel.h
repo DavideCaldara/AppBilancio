@@ -29,7 +29,7 @@ class RegolaViewModel : public QObject
     Q_PROPERTY(QString tipo READ tipo WRITE setTipo NOTIFY moduloCambiato)
     Q_PROPERTY(QString importoTesto READ importoTesto WRITE setImportoTesto NOTIFY moduloCambiato)
     Q_PROPERTY(qint64 categoriaId READ categoriaId WRITE setCategoriaId NOTIFY moduloCambiato)
-    Q_PROPERTY(ModelloCategorie *categorie READ categorie CONSTANT)
+    Q_PROPERTY(bilancio::ModelloCategorie *categorie READ categorie CONSTANT)
     Q_PROPERTY(bool versoInvestimenti READ versoInvestimenti WRITE setVersoInvestimenti NOTIFY moduloCambiato)
     // Strumenti tra cui scegliere: idStrumento, nome, esterno. Lo 0 è «nessuno strumento».
     Q_PROPERTY(QVariantList strumenti READ strumenti NOTIFY moduloCambiato)

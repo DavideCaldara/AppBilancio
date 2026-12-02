@@ -76,7 +76,7 @@ class RiepilogoViewModel : public QObject
     Q_PROPERTY(int segnoVariazione READ segnoVariazione NOTIFY datiCambiati)
     Q_PROPERTY(QString controllo READ controllo NOTIFY datiCambiati)
     Q_PROPERTY(bool controlloOk READ controlloOk NOTIFY datiCambiati)
-    Q_PROPERTY(ModelloRiepilogo *righe READ righe CONSTANT)
+    Q_PROPERTY(bilancio::ModelloRiepilogo *righe READ righe CONSTANT)
     // Fette della torta: gruppi di uscite con totale positivo, nell'ordine delle righe.
     // Ogni voce: nome, colore, frazione (0..1), importo, percentuale, gruppo (indice).
     Q_PROPERTY(QVariantList fette READ fette NOTIFY datiCambiati)

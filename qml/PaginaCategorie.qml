@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -114,8 +116,8 @@ Page {
                             Layout.fillWidth: true
                             spacing: 10
                             Rectangle {
-                                width: 14
-                                height: 14
+                                implicitWidth: 14
+                                implicitHeight: 14
                                 radius: 7
                                 color: riquadroGruppo.gruppo.colore.length > 0 ? riquadroGruppo.gruppo.colore : Stile.testoSecondario
                                 opacity: riquadroGruppo.gruppo.archiviata ? 0.5 : 1
@@ -538,15 +540,16 @@ Page {
 
             Label { text: qsTr("Tinta"); color: Stile.testoSecondario; font.pixelSize: 12 }
             Slider {
+                id: cursoreTinta
                 Layout.fillWidth: true
                 from: 0; to: 0.999
                 value: libero.tinta
                 onMoved: libero.tinta = value
                 // Barra con tutte le tinte.
                 background: Rectangle {
-                    x: parent.leftPadding
-                    y: parent.topPadding + parent.availableHeight / 2 - height / 2
-                    width: parent.availableWidth
+                    x: cursoreTinta.leftPadding
+                    y: cursoreTinta.topPadding + cursoreTinta.availableHeight / 2 - height / 2
+                    width: cursoreTinta.availableWidth
                     height: 8
                     radius: 4
                     gradient: Gradient {
@@ -572,8 +575,8 @@ Page {
                 Layout.fillWidth: true
                 spacing: 10
                 Rectangle {
-                    width: 36
-                    height: 36
+                    implicitWidth: 36
+                    implicitHeight: 36
                     radius: 18
                     color: libero.colore
                 }

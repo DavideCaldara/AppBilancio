@@ -38,7 +38,7 @@ class ModuloMovimentoViewModel : public QObject
     Q_PROPERTY(QString dataIso READ dataIso WRITE setDataIso NOTIFY moduloCambiato)
     Q_PROPERTY(QString dataTesto READ dataTesto NOTIFY moduloCambiato)
     Q_PROPERTY(qint64 categoriaId READ categoriaId WRITE setCategoriaId NOTIFY moduloCambiato)
-    Q_PROPERTY(ModelloCategorie *categorie READ categorie CONSTANT)
+    Q_PROPERTY(bilancio::ModelloCategorie *categorie READ categorie CONSTANT)
     Q_PROPERTY(bool versoInvestimenti READ versoInvestimenti WRITE setVersoInvestimenti NOTIFY moduloCambiato)
     // Strumenti tra cui scegliere: idStrumento, nome, esterno. Lo 0 è «nessuno strumento».
     Q_PROPERTY(QVariantList strumenti READ strumenti NOTIFY moduloCambiato)
@@ -51,7 +51,7 @@ class ModuloMovimentoViewModel : public QObject
     Q_PROPERTY(QString avvisi READ avvisi NOTIFY moduloCambiato)
     Q_PROPERTY(qint64 rimborsaId READ rimborsaId NOTIFY moduloCambiato)
     Q_PROPERTY(QString rimborsaTesto READ rimborsaTesto NOTIFY moduloCambiato)
-    Q_PROPERTY(ModelloSpese *spese READ spese CONSTANT)
+    Q_PROPERTY(bilancio::ModelloSpese *spese READ spese CONSTANT)
     // Registro benzina: per un'uscita di carburante, km del contachilometri e
     // litri (facoltativi); al salvataggio diventano un rifornimento collegato.
     Q_PROPERTY(bool carburante READ carburante NOTIFY moduloCambiato)

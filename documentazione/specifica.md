@@ -185,7 +185,7 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
 
 - **Saldo del conto corrente** a una data = saldo di apertura + entrate − uscite − trasferimenti in uscita + trasferimenti in entrata. Non è memorizzato, si calcola.
 - **Liquidità disponibile** = saldo calcolato del conto principale a fine del mese selezionato.
-- **Riconciliazione:** si registra il saldo reale della banca a una data; la discrepanza = saldo calcolato − saldo reale, mostrata all'utente. Il saldo calcolato è quello a fine giornata della data indicata (compresa), che non può essere futura. Nello storico la discrepanza si ricalcola sempre con i movimenti attuali, così correggendo un movimento si vede subito se la differenza si chiude.
+- **Riconciliazione:** si registra il saldo reale della banca a una data; la discrepanza = saldo calcolato − saldo reale, mostrata all'utente. Il saldo calcolato è quello a fine giornata della data indicata (compresa), che non può essere futura. Il saldo reale può essere negativo: sul telefono, dove l'importo si compone con il tastierino, il tasto «±» accanto al campo ne cambia il segno (M9). Nello storico la discrepanza si ricalcola sempre con i movimenti attuali, così correggendo un movimento si vede subito se la differenza si chiude.
 - **Saldo del conto investimenti** = somma dell'ultima valutazione di ogni strumento con `custodia = 'conto_investimenti'`. Non deriva dai movimenti.
 - **Versato di uno strumento** = `versato_iniziale_centesimi` + trasferimenti verso lo strumento − trasferimenti dallo strumento.
 - **Rendimento** = ultimo valore di mercato − versato; **rendimento %** = rendimento / versato.
@@ -246,7 +246,7 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 
 - Selettore del mese con frecce.
 - In evidenza la **liquidità disponibile a fine mese**; sotto variazione del mese, entrate, uscite effettive e versato in investimenti.
-- Ricerca testuale e filtro per categoria.
+- Ricerca testuale e filtro per categoria. La ricerca non distingue maiuscole, minuscole e lettere accentate («È», «è» ed «e» si equivalgono; deciso in M9).
 - Lista raggruppata per giorno; tocco per aprire il movimento, da cui si modifica o si elimina (con «Annulla» in home). Importo con segno e colore (uscita, entrata, trasferimento).
 - Su telefono lo scorrimento orizzontale passa alla sezione accanto (deciso in M9: sostituisce lo scorrimento per eliminare).
 - Pulsante flottante «+» per aggiungere.
@@ -368,12 +368,12 @@ Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un imp
 
 ## 11. Rimborsi e movimenti straordinari
 
-Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Il collegamento si crea dalla spesa («Aggiungi rimborso di questa spesa») o dall'entrata («Collega alla spesa rimborsata»). Caso tipico: si paga per più persone e una restituisce la sua quota via PayPal, poi spostata sul conto corrente; il rimborso si registra con la data di arrivo sul conto corrente, così il saldo resta riconciliabile con la banca (nelle statistiche conta comunque nel mese della spesa). Se un trasferimento da PayPal copre più spese, si registrano più rimborsi dello stesso giorno. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Va ancora deciso se la rata auto debba contare come spesa effettiva (sezione 15).
+Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Il collegamento si crea dalla spesa («Aggiungi rimborso di questa spesa») o dall'entrata («Collega alla spesa rimborsata»). Caso tipico: si paga per più persone e una restituisce la sua quota via PayPal, poi spostata sul conto corrente; il rimborso si registra con la data di arrivo sul conto corrente, così il saldo resta riconciliabile con la banca (nelle statistiche conta comunque nel mese della spesa). Se un trasferimento da PayPal copre più spese, si registrano più rimborsi dello stesso giorno. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Il finanziamento dell'auto è stato saldato a dicembre 2026: la questione della rata rimborsata è chiusa (sezione 15).
 
 ## 12. Backup, export e sicurezza
 
 - Esportazione e ripristino del **file del database** (con snapshot coerente tramite `VACUUM INTO`) ed export CSV, condivisibili con il menu di condivisione di Android.
-- Promemoria periodico di backup.
+- **Promemoria periodico di backup (M9):** la data dell'ultimo backup riuscito (creato o condiviso) è nelle preferenze dell'app. Se ha più di 30 giorni, o se un backup non è mai stato fatto da 30 giorni dal primo avvio con il promemoria, in cima alla home compare un avviso con il pulsante «Backup», che apre le impostazioni sulla sezione del backup; chiudendo l'avviso ricompare dopo 7 giorni. Le impostazioni mostrano quando è stato fatto l'ultimo backup. Senza notifiche di sistema né servizi in background.
 - Database nella cartella privata dell'app.
 - **Azzeramento completo** dalle impostazioni, con due conferme (la prima suggerisce un backup): l'app si chiude e alla riapertura cancella database e preferenze, ripartendo come appena installata (conti e categorie iniziali). Come il ripristino, si applica all'avvio, prima di aprire il database.
 - Dopo la prima versione: cifratura con SQLCipher e blocco con biometria.
@@ -397,7 +397,7 @@ Una tappa è finita quando compila senza errori e il comportamento previsto si p
 | M6 | Statistiche e grafici (torta, barre, ultimi 6 mesi) | i totali coincidono con il riepilogo mensile |
 | M7 | Ricorrenti | giorno 31, arretrati e riapertura dell'app senza doppioni |
 | M8 | Investimenti, valutazioni, rendimenti, patrimonio | rendimento e patrimonio corretti con strumenti esterni inclusi ed esclusi |
-| M9 | Rifiniture, tema, promemoria di backup | uso quotidiano senza intoppi |
+| M9 | Rifiniture, tema, promemoria di backup | uso quotidiano senza intoppi (conclusa il 2/12/2026, versione 0.2.1) |
 
 **Ordine di lavoro deciso in M1:** prima si costruisce tutta la logica e l'interfaccia usando **dati fittizi**; il foglio reale si importa solo quando l'app è funzionante. Le tappe mantengono il loro codice, ma si svolgono in quest'ordine: M0, M1, M4, M5, M6, M7, M8, poi M3 (backup e ripristino) e M2 (importer), quindi il passaggio definitivo e M9. Fino a M2 le prove si fanno con dati inventati generati dall'app (mai con dati del foglio).
 
@@ -420,7 +420,7 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 
 **Aperte (con default)**
 
-1. **Rimborsi e rata auto:** i rimborsi collegabili alla spesa originale e il flag di esclusione dalle statistiche sono realizzati (M5, regole nella sezione 6); resta da decidere se la rata rimborsata conti come spesa effettiva.
+1. ~~**Rimborsi e rata auto:** resta da decidere se la rata rimborsata conti come spesa effettiva.~~ Chiusa il 2/12/2026: il finanziamento dell'auto è saldato e la rata non c'è più. Rimborsi collegabili e flag di esclusione restano disponibili (M5, sezione 6).
 2. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
 3. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata e configurata in M0: Qt 6.12.0, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36. Su questo PC il desktop usa Qt Creator 21 e Visual Studio 2026 Community con MSVC 14.52.37025; l'app è stata avviata sul Galaxy A52s 5G.
 4. **Nome del progetto** e convenzioni del repository.

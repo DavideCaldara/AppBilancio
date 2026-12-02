@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -76,6 +78,17 @@ Page {
             Label { text: qsTr("Saldo nell'app della banca"); color: Stile.testoSecondario; font.pixelSize: 13 }
             RowLayout {
                 Layout.fillWidth: true
+                // Il saldo della banca può essere negativo: il tastierino non ha il meno.
+                ToolButton {
+                    visible: !pagina.tastieraDiSistema
+                    text: "±"
+                    font.pixelSize: 22
+                    focusPolicy: Qt.NoFocus
+                    onClicked: pagina.riconciliazione.cambiaSegno()
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Saldo negativo")
+                    Accessible.name: qsTr("Cambia segno")
+                }
                 CampoTesto {
                     Layout.fillWidth: true
                     text: pagina.riconciliazione.saldoRealeTesto

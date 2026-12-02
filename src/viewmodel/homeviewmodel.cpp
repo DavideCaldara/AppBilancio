@@ -71,10 +71,13 @@ void HomeViewModel::ricarica()
                               : m_servizioMovimenti.delMese(m_mese, filtro),
                           principale, ovunque);
         const int trovati = m_modello.rowCount();
-        m_riepilogoFiltro = filtro.attivo()
-            ? (trovati == 1 ? tr("1 movimento trovato%1 · totale %2") : tr("%3 movimenti trovati%1 · totale %2").arg(trovati))
-                  .arg(ovunque ? tr(" in tutti i mesi") : QString(), formato::importoConSegno(m_modello.totale()))
-            : QString();
+        m_riepilogoFiltro.clear();
+        if (filtro.attivo()) {
+            const QString dove = ovunque ? tr(" in tutti i mesi") : QString();
+            const QString totale = formato::importoConSegno(m_modello.totale());
+            m_riepilogoFiltro = trovati == 1 ? tr("1 movimento trovato%1 · totale %2").arg(dove, totale)
+                                             : tr("%1 movimenti trovati%2 · totale %3").arg(trovati).arg(dove, totale);
+        }
     } catch (const std::exception &errore) {
         m_errore = tr("Impossibile leggere i movimenti: %1").arg(QString::fromUtf8(errore.what()));
         m_modello.imposta({}, 0);

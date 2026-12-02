@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -18,6 +20,15 @@ Page {
     required property NovitaViewModel novita
 
     onVisibleChanged: if (visible) stato.aggiorna()
+
+    // Porta in vista la sezione del backup (dal promemoria in home).
+    function mostraBackup() {
+        Qt.callLater(() => {
+            const flick = scorrimento.contentItem
+            const y = gruppoBackup.mapToItem(flick.contentItem, 0, 0).y - 16
+            flick.contentY = Math.max(0, Math.min(y, flick.contentHeight - flick.height))
+        })
+    }
 
     ScrollView {
         id: scorrimento
@@ -191,6 +202,7 @@ Page {
             }
 
             Gruppo {
+                id: gruppoBackup
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -204,6 +216,13 @@ Page {
                         text: qsTr("Crea una copia coerente del database. Su Android puoi condividerla con le app disponibili.")
                         wrapMode: Text.WordWrap
                         color: Stile.testoSecondario
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: pagina.stato.ultimoBackup
+                        wrapMode: Text.WordWrap
+                        font.bold: pagina.stato.promemoriaBackup
+                        color: pagina.stato.promemoriaBackup ? Stile.avviso : Stile.testoSecondario
                     }
                     Button {
                         visible: Qt.platform.os !== "android"

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -171,8 +173,8 @@ Page {
 
                 Rectangle {
                     visible: riga.livello === 1
-                    width: 10
-                    height: 10
+                    implicitWidth: 10
+                    implicitHeight: 10
                     radius: 5
                     color: riga.colore.length > 0 ? riga.colore : Stile.testoSecondario
                 }
@@ -213,7 +215,7 @@ Page {
 
                 Rectangle {
                     // Cresce da zero quando la barra compare.
-                    property real crescita: 0
+                    property real crescita // parte da 0
                     NumberAnimation on crescita { from: 0; to: 1; duration: 500; easing.type: Easing.OutCubic }
                     width: parent.width * riga.frazione * crescita
                     height: parent.height

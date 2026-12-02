@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -188,7 +190,7 @@ Page {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                Rectangle { width: 10; height: 10; radius: 5; color: barra.modelData.colore }
+                                Rectangle { implicitWidth: 10; implicitHeight: 10; radius: 5; color: barra.modelData.colore }
                                 Label {
                                     Layout.fillWidth: true
                                     text: barra.modelData.nome
@@ -271,8 +273,8 @@ Page {
                     spacing: 12
                     Icona {
                         nome: "carburante"
-                        width: 20
-                        height: 20
+                        implicitWidth: 20
+                        implicitHeight: 20
                     }
                     Label {
                         Layout.fillWidth: true

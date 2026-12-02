@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -9,12 +11,14 @@ Page {
 
     required property HomeViewModel home
     required property RicorrentiViewModel ricorrenti
+    required property StatoViewModel stato
     property bool largo: false
 
     signal apriMovimento(var idMovimento)
     signal nuovoMovimento()
     signal apriRiepilogo()
     signal apriRicorrenti()
+    signal apriBackup()
 
     // Sul telefono la barra di ricerca si apre a richiesta; sul desktop è sempre visibile.
     property bool ricercaAperta: false
@@ -154,6 +158,41 @@ Page {
                         visible: pagina.ricorrenti.avviso.length > 0
                         text: "\u2715"
                         onClicked: pagina.ricorrenti.chiudiAvviso()
+                    }
+                }
+            }
+
+            // Promemoria di backup.
+            Pane {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 12
+                visible: pagina.stato.promemoriaBackup
+                padding: 10
+                Material.elevation: 0
+                Material.roundedScale: Material.LargeScale
+                Material.background: Stile.superficie
+
+                RowLayout {
+                    anchors.fill: parent
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        text: pagina.stato.testoPromemoriaBackup
+                        wrapMode: Text.WordWrap
+                    }
+                    Button {
+                        flat: true
+                        text: qsTr("Backup")
+                        font.capitalization: Font.MixedCase
+                        onClicked: pagina.apriBackup()
+                    }
+                    ToolButton {
+                        text: "\u2715"
+                        onClicked: pagina.stato.rimandaPromemoriaBackup()
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Ricordamelo più tardi")
                     }
                 }
             }

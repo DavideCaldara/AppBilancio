@@ -12,6 +12,11 @@ inline constexpr int cifreInteriMassime = 9;
 
 inline QString aggiungi(const QString &testo, const QString &carattere)
 {
+    // Il segno resta davanti e non conta tra le cifre.
+    if (testo.startsWith(u'-')) {
+        const QString resto = aggiungi(testo.mid(1), carattere);
+        return QStringLiteral("-") + resto;
+    }
     QString risultato = testo;
     const qsizetype virgola = risultato.indexOf(u',');
 
@@ -34,7 +39,15 @@ inline QString aggiungi(const QString &testo, const QString &carattere)
 
 inline QString cancella(const QString &testo)
 {
+    if (testo == QStringLiteral("-"))
+        return QString();
     return testo.isEmpty() ? testo : testo.chopped(1);
+}
+
+// Cambia il segno dell'importo (per un saldo negativo): il meno sta davanti.
+inline QString cambiaSegno(const QString &testo)
+{
+    return testo.startsWith(u'-') ? testo.mid(1) : QStringLiteral("-") + testo;
 }
 
 } // namespace bilancio::tastierino

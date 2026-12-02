@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
@@ -276,8 +278,13 @@ ApplicationWindow {
                         anchors.fill: parent
                         home: finestra.home
                         ricorrenti: finestra.ricorrenti
+                        stato: finestra.stato
                         largo: finestra.largo
                         onApriRicorrenti: finestra.sezione = 2
+                        onApriBackup: {
+                            finestra.sezione = 4
+                            impostazioni.mostraBackup()
+                        }
                         onNuovoMovimento: {
                             finestra.modulo.nuovo()
                             pila.push(paginaModulo)
@@ -336,6 +343,7 @@ ApplicationWindow {
                 SezioneAnimata {
                     indice: 4
                     PaginaImpostazioni {
+                        id: impostazioni
                         anchors.fill: parent
                         stato: finestra.stato
                         preferenze: finestra.preferenze

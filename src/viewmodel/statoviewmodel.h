@@ -35,6 +35,10 @@ class StatoViewModel : public QObject
     Q_PROPERTY(QString esitoEsportazioneCsv READ esitoEsportazioneCsv NOTIFY statoCambiato)
     Q_PROPERTY(QString esitoAzzeramento READ esitoAzzeramento NOTIFY statoCambiato)
     Q_PROPERTY(QString resocontoProva READ resocontoProva NOTIFY resocontoProvaCambiato)
+    // Promemoria di backup: avviso in home se l'ultimo backup è troppo vecchio.
+    Q_PROPERTY(bool promemoriaBackup READ promemoriaBackup NOTIFY backupCambiato)
+    Q_PROPERTY(QString testoPromemoriaBackup READ testoPromemoriaBackup NOTIFY backupCambiato)
+    Q_PROPERTY(QString ultimoBackup READ ultimoBackup NOTIFY backupCambiato)
 
 public:
     // I servizi dell'archivio possono mancare se il database non si è aperto:
@@ -58,6 +62,14 @@ public:
     QString esitoEsportazioneCsv() const { return m_esitoEsportazioneCsv; }
     QString esitoAzzeramento() const { return m_esitoAzzeramento; }
     QString resocontoProva() const { return m_resocontoProva; }
+    bool promemoriaBackup() const { return m_promemoriaBackup; }
+    QString testoPromemoriaBackup() const { return m_testoPromemoriaBackup; }
+    QString ultimoBackup() const { return m_ultimoBackup; }
+
+    // Giorni dall'ultimo backup oltre i quali compare il promemoria, e giorni
+    // di pausa quando lo si chiude.
+    static constexpr int giorniPromemoriaBackup = 30;
+    static constexpr int giorniRinvioBackup = 7;
 
     Q_INVOKABLE void aggiorna();
     Q_INVOKABLE void generaDatiEsempio();
@@ -70,14 +82,21 @@ public:
     // Prepara l'azzeramento di dati e preferenze, applicato alla riapertura.
     // Vero se è pronto (l'app va chiusa); altrimenti l'errore è in esitoAzzeramento.
     Q_INVOKABLE bool azzeraTutto();
+    // Nasconde il promemoria per qualche giorno.
+    Q_INVOKABLE void rimandaPromemoriaBackup();
 
 signals:
     void statoCambiato();
     void resocontoProvaCambiato();
     // I movimenti del database sono cambiati: le altre schermate vanno riaggiornate.
     void movimentiCambiati();
+    void backupCambiato();
 
 private:
+    // Annota nelle preferenze la data di un backup riuscito.
+    void registraBackup();
+    void aggiornaPromemoriaBackup();
+
     ServizioStato *m_servizioStato;
     ServizioDatiEsempio *m_servizioDatiEsempio;
     ServizioProvaCalcoli *m_servizioProva;
@@ -98,6 +117,9 @@ private:
     QString m_esitoEsportazioneCsv;
     QString m_esitoAzzeramento;
     QString m_resocontoProva;
+    bool m_promemoriaBackup = false;
+    QString m_testoPromemoriaBackup;
+    QString m_ultimoBackup;
 };
 
 } // namespace bilancio

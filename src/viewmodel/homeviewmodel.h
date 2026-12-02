@@ -37,7 +37,7 @@ class HomeViewModel : public QObject
     Q_PROPERTY(QString usciteEffettive READ usciteEffettive NOTIFY datiCambiati)
     Q_PROPERTY(QString versato READ versato NOTIFY datiCambiati)
     Q_PROPERTY(int numeroMovimenti READ numeroMovimenti NOTIFY datiCambiati)
-    Q_PROPERTY(ModelloMovimenti *movimenti READ movimenti CONSTANT)
+    Q_PROPERTY(bilancio::ModelloMovimenti *movimenti READ movimenti CONSTANT)
     Q_PROPERTY(QString errore READ errore NOTIFY datiCambiati)
     Q_PROPERTY(bool annullabile READ annullabile NOTIFY annullabileCambiato)
     Q_PROPERTY(QString testoRicerca READ testoRicerca WRITE setTestoRicerca NOTIFY filtriCambiati)

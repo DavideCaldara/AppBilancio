@@ -60,7 +60,7 @@ class RiconciliazioneViewModel : public QObject
     Q_PROPERTY(int segnoDiscrepanza READ segnoDiscrepanza NOTIFY moduloCambiato)
     Q_PROPERTY(QString spiegazione READ spiegazione NOTIFY moduloCambiato)
     Q_PROPERTY(QString errori READ errori NOTIFY moduloCambiato)
-    Q_PROPERTY(ModelloRiconciliazioni *storico READ storico CONSTANT)
+    Q_PROPERTY(bilancio::ModelloRiconciliazioni *storico READ storico CONSTANT)
 
 public:
     explicit RiconciliazioneViewModel(ServizioRiconciliazione &servizio, QObject *parent = nullptr);
@@ -83,6 +83,7 @@ public:
     // Riparte da oggi con il modulo vuoto e rilegge lo storico.
     Q_INVOKABLE void nuova();
     Q_INVOKABLE void aggiungiCarattere(const QString &carattere);
+    Q_INVOKABLE void cambiaSegno();
     Q_INVOKABLE void cancellaCarattere();
     Q_INVOKABLE void spostaData(int giorni);
     Q_INVOKABLE bool salva();

@@ -1,4 +1,5 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 import QtQuick
 
 // Colori e forme di presentazione comuni, nelle varianti per tema chiaro e scuro.

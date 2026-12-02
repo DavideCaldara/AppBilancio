@@ -13,7 +13,6 @@ Page {
     signal chiudi()
 
     readonly property bool tastieraDiSistema: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
-    property bool tutteLeCategorie: false
     // Quale data sta scegliendo il calendario: "inizio" o "fine".
     property string dataInScelta: "inizio"
 
@@ -100,37 +99,12 @@ Page {
                 Layout.fillWidth: true
                 visible: pagina.regola.tipo !== "trasferimento"
                 spacing: 6
-                Label { text: qsTr("Categoria"); color: Stile.testoSecondario; font.pixelSize: 13 }
-                Flow {
+                Label { text: qsTr("Categoria"); font.pixelSize: 15; font.bold: true }
+                SceltaCategoria {
                     Layout.fillWidth: true
-                    spacing: 6
-                    Repeater {
-                        model: pagina.regola.categorie
-                        delegate: Button {
-                            required property var idCategoria
-                            required property string nome
-                            required property string gruppo
-                            required property bool inEvidenza
-                            readonly property bool scelta: idCategoria === pagina.regola.categoriaId
-                            visible: inEvidenza || pagina.tutteLeCategorie || scelta
-                            text: nome
-                            highlighted: scelta
-                            font.capitalization: Font.MixedCase
-                            Material.roundedScale: Material.FullScale
-                            Material.elevation: 0
-                            Material.background: scelta ? Stile.accento : Stile.tenue
-                            onClicked: pagina.regola.categoriaId = idCategoria
-                            ToolTip.visible: hovered
-                            ToolTip.text: gruppo
-                            ToolTip.delay: 600
-                        }
-                    }
-                }
-                Button {
-                    flat: true
-                    text: pagina.tutteLeCategorie ? qsTr("Mostra solo le più usate") : qsTr("Mostra tutte le categorie")
-                    font.capitalization: Font.MixedCase
-                    onClicked: pagina.tutteLeCategorie = !pagina.tutteLeCategorie
+                    modello: pagina.regola.categorie
+                    categoriaId: pagina.regola.categoriaId
+                    onScelta: (idCategoria) => pagina.regola.categoriaId = idCategoria
                 }
             }
             ColumnLayout {

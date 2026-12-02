@@ -228,6 +228,13 @@ Due livelli: gruppo › categoria. I gruppi hanno `padre_id` NULL. Colori dei gr
 
 L'utente deve poter aggiungere, rinominare, riordinare, archiviare ed eliminare categorie dalle impostazioni; una categoria con movimenti si archivia, non si elimina.
 
+Dettagli decisi in M9:
+
+- La gestione è una pagina «Categorie» che si apre dalle impostazioni, divisa tra uscite ed entrate. Per gruppi e categorie: aggiungi, rinomina, sposta su o giù, archivia o ripristina, elimina; il colore si sceglie solo per i gruppi (le categorie usano quello del gruppo).
+- Una categoria è **in uso** se la usa un movimento, anche eliminato (l'eliminazione si può annullare), o una regola ricorrente non eliminata: allora si archivia e non si elimina. Un gruppo si elimina, con le sue categorie, solo se nessuna è in uso. L'eliminazione è logica.
+- I nomi sono obbligatori, al massimo 40 caratteri e unici nello stesso livello (gruppi della stessa natura, categorie dello stesso gruppo), senza distinguere maiuscole e minuscole.
+- Nei moduli del movimento e della regola la scelta mostra prima le categorie più usate, poi i gruppi: toccandone uno si aprono solo le sue categorie. Le archiviate non compaiono.
+
 ## 8. Interfaccia
 
 Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore di circa 900 px) barra laterale e tabella più ricca. Un prototipo web interattivo, usato come riferimento di comportamento, è qui: https://claude.ai/artifact/MkewAuXGQ8E9vwRZgjBPwA

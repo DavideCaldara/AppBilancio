@@ -13,6 +13,7 @@ Page {
     property url backupSelezionato: ""
 
     signal apriRiconciliazione()
+    signal apriCategorie()
 
     onVisibleChanged: if (visible) stato.aggiorna()
 
@@ -51,6 +52,28 @@ Page {
                             checked: pagina.preferenze.tema === index
                             onClicked: pagina.preferenze.tema = index
                         }
+                    }
+                }
+            }
+
+            Gruppo {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Categorie")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Aggiungi, rinomina, riordina, archivia o elimina gruppi e categorie.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                    Button {
+                        text: qsTr("Gestisci le categorie")
+                        onClicked: pagina.apriCategorie()
                     }
                 }
             }
@@ -288,13 +311,7 @@ Page {
                 }
             }
 
-            Label {
-                Layout.margins: 16
-                Layout.fillWidth: true
-                text: qsTr("Gestione delle categorie e condivisione dei file su Android arriveranno nelle prossime sotto-tappe.")
-                color: Stile.testoSecondario
-                wrapMode: Text.WordWrap
-            }
+            Item { Layout.preferredHeight: 16 }
         }
     }
 

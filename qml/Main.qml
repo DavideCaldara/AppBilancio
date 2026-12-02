@@ -18,6 +18,7 @@ ApplicationWindow {
     required property InvestimentiViewModel investimenti
     required property StrumentoViewModel strumento
     required property PreferenzeViewModel preferenze
+    required property CategorieViewModel categorie
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -258,6 +259,7 @@ ApplicationWindow {
                             finestra.riconciliazione.nuova()
                             pila.push(paginaRiconciliazione)
                         }
+                        onApriCategorie: pila.push(paginaCategorie)
                     }
                 }
             }
@@ -311,6 +313,16 @@ ApplicationWindow {
 
         PaginaRiconciliazione {
             riconciliazione: finestra.riconciliazione
+            largo: finestra.largo
+            onChiudi: pila.pop()
+        }
+    }
+
+    Component {
+        id: paginaCategorie
+
+        PaginaCategorie {
+            categorie: finestra.categorie
             largo: finestra.largo
             onChiudi: pila.pop()
         }

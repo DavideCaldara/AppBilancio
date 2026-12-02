@@ -92,6 +92,8 @@ bilancio_imposta_avvisi(bilancio_servizi)
 
 qt_add_executable(bilancio
     src/main.cpp
+    src/viewmodel/categorieviewmodel.cpp
+    src/viewmodel/categorieviewmodel.h
     src/viewmodel/formato.h
     src/viewmodel/homeviewmodel.cpp
     src/viewmodel/homeviewmodel.h
@@ -147,6 +149,7 @@ qt_add_qml_module(bilancio
         qml/IconaCategoria.qml
         qml/Tendina.qml
         qml/Main.qml
+        qml/PaginaCategorie.qml
         qml/PaginaImpostazioni.qml
         qml/PaginaInvestimenti.qml
         qml/PaginaModulo.qml
@@ -160,6 +163,7 @@ qt_add_qml_module(bilancio
         qml/PaginaStrumento.qml
         qml/RiepilogoMese.qml
         qml/RigaMovimento.qml
+        qml/SceltaCategoria.qml
         qml/SceltaSegmentata.qml
         qml/SceltaStrumento.qml
         qml/Stile.qml

@@ -1,5 +1,7 @@
 #include "viewmodel/modellocategorie.h"
 
+#include <algorithm>
+
 namespace bilancio {
 
 ModelloCategorie::ModelloCategorie(QObject *parent)
@@ -12,6 +14,62 @@ void ModelloCategorie::imposta(std::vector<VoceCategoria> voci)
     beginResetModel();
     m_voci = std::move(voci);
     endResetModel();
+
+    const auto voceMappa = [](const VoceCategoria &voce) {
+        return QVariantMap{
+            {QStringLiteral("idCategoria"), QVariant::fromValue<qint64>(voce.categoria.id)},
+            {QStringLiteral("nome"), QString::fromStdString(voce.categoria.nome)},
+            {QStringLiteral("gruppo"), QString::fromStdString(voce.nomeGruppo)},
+            {QStringLiteral("colore"), QString::fromStdString(voce.colore)},
+        };
+    };
+
+    // L'elenco arriva ordinato per uso: le prime usate almeno una volta.
+    m_piuUsate.clear();
+    for (const VoceCategoria &voce : m_voci) {
+        if (voce.utilizzi <= 0 || m_piuUsate.size() >= inEvidenzaMassime)
+            break;
+        m_piuUsate.append(voceMappa(voce));
+    }
+
+    // Raggruppate nell'ordine di gruppi e categorie delle impostazioni.
+    std::vector<const VoceCategoria *> ordinate;
+    for (const VoceCategoria &voce : m_voci)
+        ordinate.push_back(&voce);
+    std::stable_sort(ordinate.begin(), ordinate.end(), [](const VoceCategoria *a, const VoceCategoria *b) {
+        if (a->ordineGruppo != b->ordineGruppo)
+            return a->ordineGruppo < b->ordineGruppo;
+        if (*a->categoria.padreId != *b->categoria.padreId)
+            return *a->categoria.padreId < *b->categoria.padreId;
+        if (a->categoria.ordine != b->categoria.ordine)
+            return a->categoria.ordine < b->categoria.ordine;
+        return a->categoria.id < b->categoria.id;
+    });
+    m_gruppi.clear();
+    Id gruppoCorrente = -1;
+    QVariantMap gruppo;
+    QVariantList categorie;
+    const auto chiudiGruppo = [&] {
+        if (gruppoCorrente < 0)
+            return;
+        gruppo.insert(QStringLiteral("categorie"), categorie);
+        m_gruppi.append(gruppo);
+    };
+    for (const VoceCategoria *voce : ordinate) {
+        if (*voce->categoria.padreId != gruppoCorrente) {
+            chiudiGruppo();
+            gruppoCorrente = *voce->categoria.padreId;
+            categorie.clear();
+            gruppo = QVariantMap{
+                {QStringLiteral("idGruppo"), QVariant::fromValue<qint64>(gruppoCorrente)},
+                {QStringLiteral("nome"), QString::fromStdString(voce->nomeGruppo)},
+                {QStringLiteral("colore"), QString::fromStdString(voce->colore)},
+            };
+        }
+        categorie.append(voceMappa(*voce));
+    }
+    chiudiGruppo();
+    emit elenchiCambiati();
 }
 
 int ModelloCategorie::rowCount(const QModelIndex &parent) const

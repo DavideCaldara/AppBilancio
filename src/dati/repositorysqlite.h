@@ -35,6 +35,8 @@ public:
     std::optional<Categoria> perId(Id id) override;
     void inserisci(Categoria &categoria) override;
     void aggiorna(Categoria &categoria) override;
+    void elimina(Id id) override;
+    bool inUso(Id id) override;
 
 private:
     QSqlDatabase m_db;

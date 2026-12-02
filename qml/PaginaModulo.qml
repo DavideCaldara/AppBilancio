@@ -16,7 +16,6 @@ Page {
 
     // Su telefono l'importo si compone solo con il tastierino, senza la tastiera di sistema.
     readonly property bool tastieraDiSistema: Qt.platform.os !== "android" && Qt.platform.os !== "ios"
-    property bool tutteLeCategorie: false
 
     header: ToolBar {
         Material.background: "transparent"
@@ -137,7 +136,7 @@ Page {
                 }
             }
 
-            // --- Categorie a chip -----------------------------------------------
+            // --- Categoria: più usate, poi per gruppo ------------------------------
             ColumnLayout {
                 Layout.fillWidth: true
                 visible: pagina.modulo.tipo !== "trasferimento"
@@ -145,61 +144,14 @@ Page {
 
                 Label {
                     text: qsTr("Categoria")
-                    color: Stile.testoSecondario
-                    font.pixelSize: 13
+                    font.pixelSize: 15
+                    font.bold: true
                 }
-
-                Flow {
+                SceltaCategoria {
                     Layout.fillWidth: true
-                    spacing: 6
-
-                    Repeater {
-                        model: pagina.modulo.categorie
-
-                        delegate: Button {
-                            id: chip
-                            required property var idCategoria
-                            required property string nome
-                            required property string gruppo
-                            required property string colore
-                            required property bool inEvidenza
-                            readonly property bool scelta: idCategoria === pagina.modulo.categoriaId
-
-                            visible: inEvidenza || pagina.tutteLeCategorie || scelta
-                            text: nome
-                            checkable: true
-                            checked: scelta
-                            highlighted: scelta
-                            font.bold: inEvidenza
-                            font.capitalization: Font.MixedCase
-                            Material.roundedScale: Material.FullScale
-                            Material.elevation: 0
-                            Material.background: scelta ? Stile.accento : Stile.tenue
-                            leftPadding: 24
-                            rightPadding: 14
-                            onClicked: pagina.modulo.categoriaId = idCategoria
-                            ToolTip.visible: hovered
-                            ToolTip.text: gruppo
-                            ToolTip.delay: 600
-
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.leftMargin: 12
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 7
-                                height: 7
-                                radius: 3.5
-                                color: chip.scelta ? Stile.superficie : chip.colore
-                            }
-                        }
-                    }
-                }
-
-                Button {
-                    flat: true
-                    text: pagina.tutteLeCategorie ? qsTr("Mostra solo le più usate") : qsTr("Mostra tutte le categorie")
-                    font.capitalization: Font.MixedCase
-                    onClicked: pagina.tutteLeCategorie = !pagina.tutteLeCategorie
+                    modello: pagina.modulo.categorie
+                    categoriaId: pagina.modulo.categoriaId
+                    onScelta: (idCategoria) => pagina.modulo.categoriaId = idCategoria
                 }
             }
 

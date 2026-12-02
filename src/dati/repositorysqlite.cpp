@@ -220,6 +220,30 @@ void RepositorioCategorieSqlite::aggiorna(Categoria &categoria)
     categoria.traccia.aggiornatoIl = adesso;
 }
 
+void RepositorioCategorieSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE categoria SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Categoria da eliminare non trovata: " + std::to_string(id));
+}
+
+bool RepositorioCategorieSqlite::inUso(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT EXISTS(SELECT 1 FROM movimento WHERE categoria_id = ?)"
+        " OR EXISTS(SELECT 1 FROM regola_ricorrente WHERE categoria_id = ? AND eliminato_il IS NULL)"));
+    q.addBindValue(static_cast<qint64>(id));
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    return q.next() && q.value(0).toBool();
+}
+
 // ============================================================================
 // Movimenti
 // ============================================================================

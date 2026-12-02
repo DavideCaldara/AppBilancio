@@ -2,6 +2,7 @@
 
 #include "dominio/repository.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -14,7 +15,23 @@ struct VoceCategoria
     std::string nomeGruppo;
     std::string colore;      // della categoria se impostato, altrimenti del gruppo
     bool gruppoArchiviato = false;
+    int ordineGruppo = 0;
     int utilizzi = 0;        // solo per perUso()
+};
+
+// Gestione delle categorie (sezione 7): un gruppo con le sue categorie,
+// archiviate comprese, e se ciascuna è in uso (allora si archivia, non si elimina).
+struct CategoriaGestita
+{
+    Categoria categoria;
+    bool inUso = false;
+};
+
+struct GruppoGestito
+{
+    Categoria gruppo;
+    std::vector<CategoriaGestita> categorie;
+    bool inUso = false;  // almeno una delle sue categorie è in uso
 };
 
 class ServizioCategorie
@@ -29,7 +46,33 @@ public:
     // data >= da; a parità di utilizzi nell'ordine dei gruppi.
     std::vector<VoceCategoria> perUso(Natura natura, Data da);
 
+    // --- Gestione (le funzioni restituiscono gli errori; vuoto = fatto) ------
+
+    // Gruppi della natura indicata, nell'ordine, con le categorie.
+    std::vector<GruppoGestito> gestione(Natura natura);
+
+    std::vector<std::string> aggiungiGruppo(const std::string &nome, Natura natura, const std::string &colore);
+    std::vector<std::string> aggiungiCategoria(Id gruppoId, const std::string &nome);
+    std::vector<std::string> rinomina(Id id, const std::string &nome);
+    // Solo per i gruppi: le categorie usano il colore del gruppo.
+    std::vector<std::string> impostaColore(Id gruppoId, const std::string &colore);
+    // Sposta di un posto (verso < 0 su, > 0 giù) tra le voci dello stesso livello.
+    std::vector<std::string> sposta(Id id, int verso);
+    std::vector<std::string> archivia(Id id, bool archiviata);
+    // Elimina (logicamente) una categoria non in uso, o un gruppo con tutte le
+    // sue categorie se nessuna è in uso.
+    std::vector<std::string> elimina(Id id);
+
+    // Colori proposti per i gruppi, «#rrggbb».
+    static const std::vector<std::string> &coloriProposti();
+
 private:
+    // Voci dello stesso livello (gruppi della stessa natura, o categorie dello
+    // stesso gruppo), non eliminate, nell'ordine.
+    std::vector<Categoria> fratelli(const Categoria &voce);
+    std::vector<std::string> verificaNome(const std::string &nome, std::optional<Id> padreId, Natura natura,
+                                          Id escluso);
+
     Archivio &m_archivio;
 };
 

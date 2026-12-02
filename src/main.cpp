@@ -11,6 +11,7 @@
 #include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
+#include "viewmodel/categorieviewmodel.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/modulomovimentoviewmodel.h"
 #include "viewmodel/investimentiviewmodel.h"
@@ -169,6 +170,7 @@ int main(int argc, char *argv[])
     RegolaViewModel regola(servizioRicorrenze, servizioCategorie, servizioMovimenti);
     InvestimentiViewModel investimenti(servizioInvestimenti);
     StrumentoViewModel strumento(servizioInvestimenti);
+    CategorieViewModel gestioneCategorie(servizioCategorie);
 
     // Una regola salvata può avere arretrati da registrare subito; i movimenti
     // generati aggiornano la home.
@@ -180,6 +182,11 @@ int main(int argc, char *argv[])
             ricorrenti.genera();
     });
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
+    // Categorie rinominate, archiviate o nuove: la home riprende nomi e filtro.
+    QObject::connect(&gestioneCategorie, &CategorieViewModel::categorieCambiate, &home, [&home] {
+        home.aggiornaOpzioniFiltro();
+        home.aggiorna();
+    });
 
     QQmlApplicationEngine motore;
     QObject::connect(
@@ -198,6 +205,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("investimenti"), QVariant::fromValue(&investimenti)},
         {QStringLiteral("strumento"), QVariant::fromValue(&strumento)},
         {QStringLiteral("preferenze"), QVariant::fromValue(&preferenzeInterfaccia)},
+        {QStringLiteral("categorie"), QVariant::fromValue(&gestioneCategorie)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

@@ -50,6 +50,11 @@ public:
     virtual std::optional<Categoria> perId(Id id) = 0;
     virtual void inserisci(Categoria &categoria) = 0;
     virtual void aggiorna(Categoria &categoria) = 0;
+    // Cancellazione logica.
+    virtual void elimina(Id id) = 0;
+    // Vero se la categoria è usata da un movimento (anche eliminato, che si può
+    // ripristinare) o da una regola ricorrente non eliminata.
+    virtual bool inUso(Id id) = 0;
 };
 
 // Descrizione già usata nei movimenti, per l'autocompletamento.

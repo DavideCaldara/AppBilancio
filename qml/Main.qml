@@ -73,7 +73,10 @@ ApplicationWindow {
     Material.background: Stile.sfondo
 
     // Contenitore di una sezione con dissolvenza (vedi il guscio).
+    // Con un tocco la sezione nuova sale in dissolvenza; con lo scorrimento
+    // orizzontale entra di lato, dalla parte da cui arriva.
     component SezioneAnimata: Item {
+        id: sezioneAnimata
         required property int indice
         readonly property bool attiva: finestra.sezione === indice
 
@@ -82,9 +85,53 @@ ApplicationWindow {
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         transform: Translate {
-            y: attiva ? 0 : 16
-            Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            x: sezioneAnimata.attiva ? finestra.trascinamento
+               : (finestra.versoCambio === 0 ? 0
+                  : (sezioneAnimata.indice > finestra.sezione ? 1 : -1) * sezioneAnimata.width * 0.3)
+            y: sezioneAnimata.attiva || finestra.versoCambio !== 0 ? 0 : 16
+            Behavior on x {
+                enabled: !finestra.trascinando && !finestra.posizionamentoIstantaneo
+                NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+            }
+            Behavior on y {
+                enabled: !finestra.posizionamentoIstantaneo
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            }
         }
+    }
+
+    // --- Scorrimento orizzontale tra le sezioni (solo telefono) ----------------
+    // Durante il trascinamento la sezione segue il dito con un po' di resistenza;
+    // al rilascio, oltre una certa distanza o con uno scatto, si passa alla
+    // sezione accanto, altrimenti si torna al posto.
+    property real trascinamento: 0
+    property bool trascinando: false
+    property int versoCambio: 0               // +1 avanti, -1 indietro, 0 = cambio con un tocco
+    property bool posizionamentoIstantaneo: false
+
+    function concludiScorrimento(spostamento, velocita, larghezza) {
+        const verso = (spostamento < -larghezza * 0.2 || (velocita < -600 && spostamento < -30)) ? 1
+                    : (spostamento > larghezza * 0.2 || (velocita > 600 && spostamento > 30)) ? -1 : 0
+        const nuova = sezione + verso
+        if (verso !== 0 && nuova >= 0 && nuova < sezioni.length) {
+            // La sezione che arriva si mette subito di lato, poi entra animata.
+            posizionamentoIstantaneo = true
+            versoCambio = verso
+            posizionamentoIstantaneo = false
+            trascinando = false
+            sezione = nuova
+            trascinamento = 0
+            fineCambio.restart()
+        } else {
+            trascinando = false
+            trascinamento = 0
+        }
+    }
+
+    Timer {
+        id: fineCambio
+        interval: 320
+        onTriggered: finestra.versoCambio = 0
     }
 
     StackView {
@@ -181,11 +228,42 @@ ApplicationWindow {
                 }
             }
 
-            // Sezioni: quella scelta entra con una dissolvenza salendo di poco,
-            // quella lasciata sfuma; a dissolvenza finita è invisibile.
+            // Sezioni: quella scelta entra con una dissolvenza (salendo di poco, o di
+            // lato se si è scorso), quella lasciata sfuma; a dissolvenza finita è invisibile.
             Item {
+                id: contenitoreSezioni
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+
+                // Solo orizzontale: lo scorrimento verticale resta alle liste.
+                DragHandler {
+                    id: gestoSezioni
+                    enabled: !finestra.largo
+                    target: null
+                    xAxis.enabled: true
+                    yAxis.enabled: false
+                    property real ultimoSpostamento: 0
+                    property real ultimaVelocita: 0
+                    onTranslationChanged: {
+                        if (!active)
+                            return
+                        ultimoSpostamento = translation.x
+                        // Più resistenza dove non c'è una sezione accanto.
+                        const bordo = (translation.x > 0 && finestra.sezione === 0)
+                                   || (translation.x < 0 && finestra.sezione === finestra.sezioni.length - 1)
+                        finestra.trascinamento = translation.x * (bordo ? 0.15 : 0.4)
+                    }
+                    onCentroidChanged: if (active) ultimaVelocita = centroid.velocity.x
+                    onActiveChanged: {
+                        if (active) {
+                            ultimoSpostamento = 0
+                            ultimaVelocita = 0
+                            finestra.trascinando = true
+                        } else {
+                            finestra.concludiScorrimento(ultimoSpostamento, ultimaVelocita, contenitoreSezioni.width)
+                        }
+                    }
+                }
 
                 SezioneAnimata {
                     indice: 0

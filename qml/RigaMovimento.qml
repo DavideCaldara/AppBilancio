@@ -3,8 +3,9 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
 
-// Una riga della lista: tocco per modificare, scorrimento a sinistra per eliminare.
-SwipeDelegate {
+// Una riga della lista: tocco per aprire il movimento (e da lì modificarlo o
+// eliminarlo). Lo scorrimento orizzontale è libero per cambiare sezione.
+ItemDelegate {
     id: riga
 
     required property var idMovimento
@@ -28,7 +29,6 @@ SwipeDelegate {
     property int rientro: 0
 
     signal apri(var idMovimento)
-    signal elimina(var idMovimento)
 
     readonly property color coloreImporto: Stile.coloreImporto(tipo, segno)
     readonly property string dettagli: {
@@ -50,10 +50,8 @@ SwipeDelegate {
     topPadding: primoDelGiorno ? 12 : 8
     bottomPadding: ultimoDelGiorno ? 12 : 8
     onClicked: apri(idMovimento)
-    swipe.onCompleted: elimina(idMovimento)
 
-    // Il rientro sta dentro lo sfondo: lo SwipeDelegate sposta lo sfondo
-    // durante lo scorrimento e ne ignorerebbe i margini.
+    // Il rientro sta dentro lo sfondo, che occupa tutta la larghezza della riga.
     background: Item {
         Rectangle {
             anchors.fill: parent
@@ -114,26 +112,6 @@ SwipeDelegate {
             font.bold: true
             color: riga.coloreImporto
             opacity: riga.esclusa ? 0.6 : 1.0
-        }
-    }
-
-    swipe.right: Rectangle {
-        x: riga.rientro
-        width: parent.width - 2 * riga.rientro
-        height: parent.height
-        color: Stile.pericolo
-        topLeftRadius: riga.raggioSopra
-        topRightRadius: riga.raggioSopra
-        bottomLeftRadius: riga.raggioSotto
-        bottomRightRadius: riga.raggioSotto
-
-        Label {
-            anchors.right: parent.right
-            anchors.rightMargin: 24
-            anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("Elimina")
-            color: "white"
-            font.bold: true
         }
     }
 }

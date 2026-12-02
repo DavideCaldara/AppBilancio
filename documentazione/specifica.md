@@ -247,7 +247,8 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 - Selettore del mese con frecce.
 - In evidenza la **liquidità disponibile a fine mese**; sotto variazione del mese, entrate, uscite effettive e versato in investimenti.
 - Ricerca testuale e filtro per categoria.
-- Lista raggruppata per giorno; tocco per modificare, scorrimento per eliminare. Importo con segno e colore (uscita, entrata, trasferimento).
+- Lista raggruppata per giorno; tocco per aprire il movimento, da cui si modifica o si elimina (con «Annulla» in home). Importo con segno e colore (uscita, entrata, trasferimento).
+- Su telefono lo scorrimento orizzontale passa alla sezione accanto (deciso in M9: sostituisce lo scorrimento per eliminare).
 - Pulsante flottante «+» per aggiungere.
 
 **Aggiungi movimento** (obiettivo: pochi tocchi)

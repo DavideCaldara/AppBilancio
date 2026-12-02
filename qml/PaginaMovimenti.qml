@@ -210,7 +210,6 @@ Page {
             primoDelGiorno: ListView.previousSection !== ListView.section
             ultimoDelGiorno: ListView.nextSection !== ListView.section
             onApri: (idMovimento) => pagina.apriMovimento(idMovimento)
-            onElimina: (idMovimento) => pagina.home.elimina(idMovimento)
         }
 
         ScrollIndicator.vertical: ScrollIndicator { }

@@ -31,6 +31,11 @@
                     "testo": "Nel nuovo movimento trovi prima le categorie più usate, poi i gruppi: toccandone uno compaiono solo le sue categorie."
                 },
                 {
+                    "icona": "carburante",
+                    "titolo": "Registro benzina",
+                    "testo": "In fondo alle statistiche trovi il registro dei rifornimenti, con km percorsi, costo ogni 100 km e spesa per mese. Quando registri il carburante puoi scrivere i km del contachilometri."
+                },
+                {
                     "icona": "trasferimento",
                     "titolo": "Scorri per cambiare sezione",
                     "testo": "Scorri a destra o a sinistra per passare da una sezione all'altra. Per eliminare un movimento aprilo e tocca «Elimina»."

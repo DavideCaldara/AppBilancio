@@ -384,7 +384,7 @@ Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: 
   - M7: spese ricorrenti (regole, arretrati, idempotenza, scadenze da confermare, «Rendi ricorrente»);
   - M8: investimenti (strumenti, valutazioni, versato, rendimento, patrimonio con interruttore per gli esterni, strumento nei trasferimenti e nelle regole).
 - **M3 è completata e confermata dall'utente**, inclusi backup, ripristino, export CSV, condivisione Android e prova sul Galaxy A52s 5G. Commit sul ramo `sviluppo/m3`: `bed98fa`.
-- **Prossima tappa M2:** importer del foglio. Ramo corrente `sviluppo/m2`; il workbook sorgente è stato fornito in una cartella esterna al repository. Il passaggio definitivo e M9 verranno dopo.
+- **M2 è completata** (ramo `sviluppo/m2`): il foglio è stato importato una sola volta, i saldi di fine mese coincidono e l'utente ha convalidato il database iniziale (`bilancio-iniziale.db`). Lo copia a mano tra i PC e lo carica sul Galaxy con «Ripristina da backup». Il programma di import è stato poi rimosso. Restano il passaggio definitivo e M9.
 - La prova funzionale Android di M0/M1/M4–M8 resta da fare; M3 è stata verificata sul telefono.
 - **Lavoro rimandato a M9 (rifiniture)**: icone nella barra di navigazione (ora solo testo); avvisi di stile di `qmllint` (`cmake --build --preset desktop --target bilancio_qmllint`): accessi non qualificati, dimensioni fissate dentro i layout, tipi dei modelli C++ non risolti; tasto «±» per un saldo bancario negativo nel tastierino; ricerca che non distingue le maiuscole accentate.
 - Il database di sviluppo del vecchio PC non aveva strumenti: sul nuovo PC, con `--dati-esempio` su un database vuoto, si parte direttamente con fondo e polizza di esempio.

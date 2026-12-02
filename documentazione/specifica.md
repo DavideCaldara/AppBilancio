@@ -45,7 +45,7 @@ Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo
 | Grafici | Componenti custom in QML (Canvas o Shape) per torta e barre |
 | Localizzazione | Interfaccia in italiano tramite `tr()`, formati `it_IT`, valuta EUR |
 | Tema | Chiaro e scuro, segue il sistema |
-| Verifica | Nessun test automatico: prove manuali a fine tappa; l'importer ha una verifica integrata dei saldi |
+| Verifica | Nessun test automatico: prove manuali a fine tappa; l'import del foglio (M2, concluso) ha avuto una verifica integrata dei saldi |
 | Repository | Git, repository privato su GitHub |
 
 Vincoli: nessuna dipendenza esterna oltre Qt; importi in **centesimi interi** (`int64_t`), mai `double`; date come testo ISO `AAAA-MM-GG` (data locale, senza fuso); ogni record ha `uuid`, `creato_il`, `aggiornato_il` e `eliminato_il` per rendere possibile la sync futura.
@@ -88,7 +88,6 @@ bilancio/
     dati/            # repository SQLite, migrazioni
     servizi/         # casi d'uso (aggiungi movimento, riepilogo, riconciliazione…)
     viewmodel/       # modelli esposti a QML
-    importazione/    # importer del foglio (riga di comando, solo PC)
   qml/               # schermate e componenti
   strumenti/         # script di sviluppo (ambiente MSVC per la riga di comando)
   dati_foglio/       # export del foglio, fuori dal controllo di versione
@@ -265,7 +264,7 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 
 ## 9. Import del foglio attuale
 
-Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: produce il file del database (e il report) che poi si copia sul telefono, quindi il ripristino da file (M3) serve già alla prima messa in uso. Usa dominio e repository e può essere rieseguito su un database vuoto.
+**Concluso il 2/12/2026.** L'import è stato eseguito una sola volta con un programma separato a riga di comando, solo PC, che usava dominio e repository. Ha prodotto il database iniziale, convalidato dall'utente e conservato fuori dal repository; si carica sul telefono con il ripristino da file (M3). Dopo la convalida il programma è stato rimosso: non ci sono altri fogli da convertire. Il codice resta recuperabile dalla storia Git (commit `cceacf1`, cartella `src/importazione`). Il resto della sezione documenta le regole applicate.
 
 **Struttura sorgente**
 
@@ -307,7 +306,7 @@ Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: pro
 - Dal foglio Investimenti si creano gli strumenti (nome, tipo, importo versato, valore di mercato, piano mensile) con una prima valutazione datata.
 - Le **polizze** sono strumenti con `custodia = 'esterno'` ed **escluse dal patrimonio** (decisione del 2/12/2026).
 - «Piano di accumulo 1…4» e «Piano Accumulo 1…2» sono due PAC scritti a pezzi: nel mese le righe si sommano e diventano un versamento di pari importo per ciascuno dei due strumenti, alla data dell'ultima riga. Il saldo di fine mese non cambia.
-- La corrispondenza tra descrizioni e strumenti sta in un file di mapping compilato dall'utente (`dati_foglio/mappatura-strumenti.csv`); le regole delle categorie in `dati_foglio/mappatura-categorie.csv`. Formato dei due file: `src/importazione/mappatura.h`.
+- La corrispondenza tra descrizioni e strumenti sta in un file di mapping compilato dall'utente (`dati_foglio/mappatura-strumenti.csv`); le regole delle categorie in `dati_foglio/mappatura-categorie.csv`. I due file sono stati eliminati dopo l'import.
 - Il versato attuale di ogni strumento è quello del foglio Investimenti; le valutazioni sono datate all'ultimo giorno dell'ultimo mese importato.
 - **Ricorrenze create dall'import**, automatiche, dal mese successivo: un versamento mensile per ogni PAC (il 15) e per il fondo pensione (il 20), con gli importi del mapping locale.
 - **Versato iniziale per strumento** = versato attuale del foglio meno i versamenti 2026 importati, per non contarli due volte.

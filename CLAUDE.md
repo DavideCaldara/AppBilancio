@@ -48,7 +48,7 @@ Scelte e scostamenti dalla specifica:
 L'utente ha deciso di **non scrivere test automatici** e di partire subito con l'implementazione.
 - Non creare test unitari, framework di test, `ctest` o cartelle `tests/`.
 - I criteri «fatto quando» della specifica (sezione 14) si verificano a mano.
-- Resta obbligatoria la **verifica integrata dell'importer** (sezione 9): ricalcolo dei saldi e confronto con i saldi del foglio, con report degli scostamenti. È una funzione dell'importer, non un test.
+- L'import del foglio (M2) è concluso: la sua verifica integrata dei saldi è stata eseguita e il programma rimosso (sezione 9).
 
 ## Come lavorare
 
@@ -77,7 +77,7 @@ QML → ViewModel → Servizi applicativi → Dominio → Repository (interfacce
 - Il **dominio è C++ puro**, senza `#include` di Qt: deve compilare da solo.
 - La UI parla solo con i ViewModel; i ViewModel solo con i servizi; l'accesso al database passa solo dai repository.
 - Le modifiche allo schema sono **migrazioni numerate** (`PRAGMA user_version`), eseguite in transazione.
-- Il codice di import del foglio sta separato dall'app (`src/importazione`), è un programma a riga di comando che gira sul PC, riusa dominio e repository e non va incluso nell'APK.
+- L'import del foglio è concluso e il suo programma è stato rimosso; il database iniziale convalidato sta fuori dal repository.
 
 ## Regole del dominio da non violare
 
@@ -124,10 +124,6 @@ Start-Process .\build\desktop\bilancio.exe -ArgumentList '--database','C:\percor
 
 # prova dei calcoli su dati inventati (database in memoria), resoconto su stdout
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
-
-# import una tantum del foglio (M2): legge le regole dati_foglio\mappatura-*.csv e crea
-# dati_foglio\bilancio-importato.db e dati_foglio\report-importazione.md (il database non deve esistere)
-.\build\desktop\bilancio_importatore.exe dati_foglio\Bilancio_personale.xlsx
 
 # android (non serve l'ambiente MSVC)
 cmake --preset android

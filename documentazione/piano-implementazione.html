@@ -68,7 +68,7 @@
     .metric { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
     .metric strong { display: block; font-size: 24px; }
     .meter { height: 8px; margin: 12px 0 5px; border-radius: 10px; background: var(--soft-todo); overflow: hidden; }
-    .meter span { display: block; width: 80%; height: 100%; background: var(--done); }
+    .meter span { display: block; width: 90%; height: 100%; background: var(--done); }
     .roadmap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .step {
       border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px;
@@ -104,19 +104,19 @@
       <div class="meta">
         <span class="chip">Aggiornato: 2 dicembre 2026</span>
         <span class="chip">Ramo: sviluppo/m2</span>
-        <span class="chip">Prossima tappa: M2</span>
+        <span class="chip">Prossima tappa: passaggio definitivo e M9</span>
       </div>
     </header>
 
     <section aria-labelledby="stato">
       <h2 id="stato">Stato generale</h2>
       <div class="summary">
-        <div class="metric"><strong>8</strong><span class="muted">tappe completate: M0, M1, M3, M4–M8</span></div>
-        <div class="metric"><strong>1</strong><span class="muted">tappa in corso: M2</span></div>
+        <div class="metric"><strong>9</strong><span class="muted">tappe completate: M0–M8</span></div>
+        <div class="metric"><strong>0</strong><span class="muted">tappe in corso</span></div>
         <div class="metric"><strong>1</strong><span class="muted">tappa successiva: M9</span></div>
       </div>
-      <div class="meter" role="img" aria-label="Otto tappe su dieci completate"><span></span></div>
-      <p class="muted">M3 è completata e provata sul Galaxy; inizia M2, l'importer del foglio con report e verifica dei saldi.</p>
+      <div class="meter" role="img" aria-label="Nove tappe su dieci completate"><span></span></div>
+      <p class="muted">M2 è completata: il database iniziale dal foglio è convalidato. Restano il passaggio definitivo e M9.</p>
     </section>
 
     <section aria-labelledby="sequenza">
@@ -130,11 +130,11 @@
         <span class="step done">M7 Ricorrenti</span><span class="arrow">→</span>
         <span class="step done">M8 Investimenti</span><span class="arrow">→</span>
         <span class="step done">M3 Backup</span><span class="arrow">→</span>
-        <span class="step active">M2 Importer</span><span class="arrow">→</span>
+        <span class="step done">M2 Import</span><span class="arrow">→</span>
         <span class="step">Passaggio definitivo</span><span class="arrow">→</span>
         <span class="step">M9 Rifiniture</span>
       </div>
-      <p class="muted">M3 è provata sul dispositivo. In M2 si useranno dati di prova; il foglio reale resterà fuori dal repository.</p>
+      <p class="muted">M3 è provata sul dispositivo; il database importato in M2 resta fuori dal repository.</p>
     </section>
 
     <section aria-labelledby="m3">
@@ -168,36 +168,23 @@
     </section>
 
     <section aria-labelledby="poi">
-      <h2 id="poi">M2 · Importer del foglio</h2>
-      <p class="muted">Ramo attivo: <code>sviluppo/m2</code>. Il workbook originale è stato fornito fuori dal repository e verrà letto in sola lettura: non sarà modificato né copiato nei file tracciati. L'output previsto è un database SQLite autonomo da usare come database iniziale dell'app.</p>
-      <ol>
-        <li><strong>Completato:</strong> lettore XLSX solo PC e comando di analisi struttura; eseguito sul file sorgente senza modifiche e senza stampare valori. Ha rilevato 17 fogli e intestazioni mensili alla riga 3.</li>
-        <li><strong>Completato:</strong> mapping deciso: macchinetta del lavoro in Cibo › Snack; Bonifico e Salute secondo le regole concordate; residui classificabili in Altro › Varie. Sette strumenti dal foglio, tre PAC e un fondo pensione aggiunto sono annotati nei file locali esclusi da Git.</li>
-        <li><strong>In prova manuale:</strong> migrazione schema v4: escludi uno strumento dal patrimonio senza nasconderlo; categorie Snack e Varie aggiunte senza modificare migrazioni già eseguite.</li>
-        <li>Importare strumenti, trasferimenti di investimento e rifornimenti; le valutazioni iniziali sono datate 30/11/2026.</li>
-        <li>Generare un database SQLite bozza e un report con anomalie e confronto saldo riga per riga/mese.</li>
-        <li><strong>Gate utente:</strong> mostrare schema, conteggi e mapping del database bozza. Eseguire i controlli d'integrità e saldo solo dopo la conferma.</li>
-      </ol>
-      <p>Decisioni definite: valutazioni iniziali al <code>30/11/2026</code>; macchinetta del lavoro → Cibo › Snack; bonifici con rimborso → Entrate › Rimborsi, altri bonifici → Entrate › Famiglia; salute secondo la descrizione; residui classificabili → Altro › Varie. Il fondo pensione registra i versamenti 2026 riconoscibili, resta senza valutazione e non entra mai nel patrimonio.</p>
-      <p><strong>Criterio M2:</strong> i saldi di fine mese coincidono con i riferimenti della specifica e il report non nasconde righe da classificare. Il workbook rimane intatto.</p>
-      <h3>Proposta del database iniziale — in attesa di conferma</h3>
-      <table>
-        <thead><tr><th>Tabella app</th><th>Origine</th><th>Importazione proposta</th></tr></thead>
-        <tbody>
-          <tr><td><code>conto</code></td><td>Schema iniziale dell'app</td><td>Conto corrente con saldo di apertura 11.614,62 € al 01/01/2026; conto investimenti già previsto dallo schema.</td></tr>
-          <tr><td><code>categoria</code></td><td>Categorie iniziali dell'app</td><td>Riutilizzare i gruppi e le categorie attuali dell'app; aggiungere Cibo › Snack e Altro › Varie; rimappare le etichette del foglio senza duplicarle.</td></tr>
-          <tr><td><code>movimento</code></td><td>Gennaio–novembre, colonne A:F</td><td>524 righe candidate. I saldi Excel servono solo per il confronto e non diventano movimenti. 16 date fuori dal mese saranno proposte con il mese del foglio e segnalate.</td></tr>
-          <tr><td><code>strumento</code> e <code>valutazione</code></td><td>Foglio Investimenti e precisazioni dell'utente</td><td>Sette strumenti dal foglio e un fondo pensione aggiunto. Il fondo pensione resta esterno e ha il flag di esclusione dal patrimonio; i versamenti 2026 riconosciuti sono importati, senza valutazione iniziale. Le valutazioni degli altri strumenti sono al 30/11/2026.</td></tr>
-          <tr><td><code>regola_ricorrente</code></td><td>Mapping locale e richiesta dell'utente</td><td>Quattro regole mensili dal 15/12/2026: tre PAC e il fondo pensione. Modalità “conferma” per non registrare un addebito prima che sia verificato.</td></tr>
-          <tr><td><code>rifornimento</code></td><td>Foglio Benzina</td><td>17 righe. Collegare il movimento con stessa data e importo più vicino: 13 importi coincidono, 4 differiscono di non più di 5 centesimi; nessuna riga è priva di movimento nella stessa data.</td></tr>
-        </tbody>
-      </table>
-      <p><strong>Prova manuale in corso:</strong> in Qt Creator usare il kit desktop e, in Progetti → Esegui → Argomenti della riga di comando, avviare con <code>--database "C:/Users/Davide/Documents/Davide/AppBilancio/dati_foglio/prova-schema-20261202.db"</code>. Nel database isolato verificare che il modulo movimento mostri Snack e Varie; creare uno strumento esterno di prova con valore, attivare «Escludi dal patrimonio» e poi «Includi strumenti esterni»: il totale non deve cambiare e la riga deve restare visibile come esclusa. La build deve applicare le migrazioni fino alla versione 4.</p>
-      <p>Riepiloghi mensili, dicembre senza date e archivio nascosto esclusi. Migrazioni dello schema alla versione 4: nuova esclusione patrimoniale per strumento e categorie Cibo › Snack / Altro › Varie. Il mapping locale distingue le due righe omonime «Polizza», collega i tre PAC e aggiunge il fondo pensione, escluso dal patrimonio su richiesta. Senza valutazione il rendimento compare come non disponibile. Le righe incomplete o con tipo di movimento incerto restano nel report e fuori dal database bozza. File locali: <code>dati_foglio/mappatura-importazione.csv</code> e <code>dati_foglio/mappatura-categorie.csv</code> (ignorati da Git).</p>
-      <p><strong>Convalida in pausa:</strong> prima di eseguire <code>PRAGMA integrity_check</code> e il confronto saldi per mese, l'utente conferma questa struttura e le regole d'importazione.</p>
+      <div class="card-head">
+        <h2 id="poi">M2 · Import del foglio</h2>
+        <span class="status done">Completata</span>
+      </div>
+      <p>Il foglio è stato importato una sola volta il 2/12/2026 con un programma a riga di comando solo PC, che ha letto il workbook in sola lettura e applicato le regole di mappatura da file locali esclusi da Git.</p>
+      <ul>
+        <li>Saldi di fine mese ricalcolati dall'app: 11 su 11 coincidono con il foglio; versato e valore degli strumenti coincidono con il foglio Investimenti.</li>
+        <li>Date fuori dal mese corrette sul mese del foglio, con la data originale nella nota del movimento.</li>
+        <li>Versamenti dei PAC uniti per mese; ricorrenze mensili automatiche per PAC e fondo pensione; polizze e fondo pensione esclusi dal patrimonio.</li>
+        <li>Registro benzina importato e abbinato ai movimenti di carburante.</li>
+      </ul>
+      <div class="callout">
+        <strong>Accettazione M2:</strong> l'utente ha convalidato il database iniziale (<code>bilancio-iniziale.db</code>, fuori dal repository), che si carica sul Galaxy con «Ripristina da backup». Il programma di import è stato poi rimosso: non ci sono altri fogli da convertire.
+      </div>
       <h3>Dopo M2</h3>
       <ol>
-        <li><strong>Passaggio definitivo:</strong> importare i dati aggiornati una volta completate le funzionalità richieste; poi l’app diventa la fonte dei dati.</li>
+        <li><strong>Passaggio definitivo:</strong> caricare il database iniziale sul Galaxy; da lì l’app diventa l’unica fonte dei dati.</li>
         <li><strong>M9 — Rifiniture:</strong> icone, avvisi QML, tastierino per saldo negativo, ricerca accentata e promemoria di backup.</li>
       </ol>
     </section>

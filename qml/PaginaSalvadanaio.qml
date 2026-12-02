@@ -325,7 +325,7 @@ Page {
                 text: pagina.salvadanaio.modifica ? qsTr("Salva le modifiche") : qsTr("Crea il salvadanaio")
                 highlighted: true
                 font.capitalization: Font.MixedCase
-                onClicked: pagina.salvadanaio.salva()
+                onClicked: if (pagina.salvadanaio.salva()) pagina.chiudi()
             }
 
             Button {

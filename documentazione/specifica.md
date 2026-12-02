@@ -271,7 +271,9 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 
 **Investimenti:** elenco strumenti con valore, versato, rendimento e rendimento %; aggiornamento del valore con valutazione datata; patrimonio totale con interruttore «includi strumenti esterni».
 
-**Impostazioni:** categorie, conti, riconciliazione, backup/export/import, tema (come il dispositivo, chiaro o scuro; ricordato in `impostazioni.ini`), azzeramento completo.
+**Novità:** dopo un aggiornamento, alla prima apertura compare la pagina «Novità» con le novità della versione; la cronologia delle versioni resta consultabile dalle impostazioni. Le novità stanno in `qml/novita.json`; la versione viene da `project(... VERSION ...)` in `CMakeLists.txt`, l'ultima vista si ricorda in `impostazioni.ini`.
+
+**Impostazioni:** novità e versioni, categorie, conti, riconciliazione, backup/export/import, tema (come il dispositivo, chiaro o scuro; ricordato in `impostazioni.ini`), azzeramento completo.
 
 ## 9. Import del foglio attuale
 

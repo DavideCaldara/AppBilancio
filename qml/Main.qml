@@ -19,6 +19,10 @@ ApplicationWindow {
     required property StrumentoViewModel strumento
     required property PreferenzeViewModel preferenze
     required property CategorieViewModel categorie
+    required property NovitaViewModel novita
+
+    // Dopo un aggiornamento si aprono le novità della versione.
+    Component.onCompleted: if (novita.daMostrare) pila.push(paginaNovita, { allAvvio: true })
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -333,11 +337,13 @@ ApplicationWindow {
                         anchors.fill: parent
                         stato: finestra.stato
                         preferenze: finestra.preferenze
+                        novita: finestra.novita
                         onApriRiconciliazione: {
                             finestra.riconciliazione.nuova()
                             pila.push(paginaRiconciliazione)
                         }
                         onApriCategorie: pila.push(paginaCategorie)
+                        onApriNovita: pila.push(paginaNovita)
                     }
                 }
             }
@@ -391,6 +397,16 @@ ApplicationWindow {
 
         PaginaRiconciliazione {
             riconciliazione: finestra.riconciliazione
+            largo: finestra.largo
+            onChiudi: pila.pop()
+        }
+    }
+
+    Component {
+        id: paginaNovita
+
+        PaginaNovita {
+            novita: finestra.novita
             largo: finestra.largo
             onChiudi: pila.pop()
         }

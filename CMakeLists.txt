@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bilancio
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "App personale per il bilancio"
     LANGUAGES CXX)
 
@@ -107,6 +107,8 @@ qt_add_executable(bilancio
     src/viewmodel/modellospese.h
     src/viewmodel/modulomovimentoviewmodel.cpp
     src/viewmodel/modulomovimentoviewmodel.h
+    src/viewmodel/novitaviewmodel.cpp
+    src/viewmodel/novitaviewmodel.h
     src/viewmodel/preferenze.cpp
     src/viewmodel/preferenze.h
     src/viewmodel/preferenzeviewmodel.cpp
@@ -153,6 +155,7 @@ qt_add_qml_module(bilancio
         qml/PaginaImpostazioni.qml
         qml/PaginaInvestimenti.qml
         qml/PaginaModulo.qml
+        qml/PaginaNovita.qml
         qml/PaginaRegola.qml
         qml/PaginaRiconciliazione.qml
         qml/PaginaRicorrenti.qml
@@ -168,6 +171,9 @@ qt_add_qml_module(bilancio
         qml/SceltaStrumento.qml
         qml/Stile.qml
         qml/Tastierino.qml
+    # Novità delle versioni, lette dal NovitaViewModel.
+    RESOURCES
+        qml/novita.json
 )
 
 set_target_properties(bilancio PROPERTIES
@@ -175,7 +181,8 @@ set_target_properties(bilancio PROPERTIES
     QT_ANDROID_APP_NAME "Bilancio"
     QT_ANDROID_PACKAGE_NAME "it.personale.bilancio"
     QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-    QT_ANDROID_VERSION_CODE 1
+    # Da aumentare a ogni rilascio, insieme a VERSION e a qml/novita.json.
+    QT_ANDROID_VERSION_CODE 2
     QT_ANDROID_MIN_SDK_VERSION 28
     QT_ANDROID_TARGET_SDK_VERSION 36
     QT_ANDROID_APP_ICON "@drawable/portafoglio"
@@ -183,6 +190,8 @@ set_target_properties(bilancio PROPERTIES
 )
 
 bilancio_imposta_avvisi(bilancio)
+# La versione dell'app viene solo da project(... VERSION ...).
+target_compile_definitions(bilancio PRIVATE BILANCIO_VERSIONE="${PROJECT_VERSION}")
 if(MSVC)
     # C4702 (codice non eseguibile) nasce negli header di Qt dentro il C++ generato
     # da qmlcachegen per i file QML: non riguarda il codice scritto a mano.

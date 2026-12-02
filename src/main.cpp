@@ -13,6 +13,7 @@
 #include "servizi/serviziostato.h"
 #include "viewmodel/categorieviewmodel.h"
 #include "viewmodel/homeviewmodel.h"
+#include "viewmodel/novitaviewmodel.h"
 #include "viewmodel/modulomovimentoviewmodel.h"
 #include "viewmodel/investimentiviewmodel.h"
 #include "viewmodel/regolaviewmodel.h"
@@ -74,7 +75,7 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Bilancio"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(BILANCIO_VERSIONE));
     QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
     // Material su tutte le piattaforme; il tema chiaro/scuro lo decidono le preferenze.
     QQuickStyle::setStyle(QStringLiteral("Material"));
@@ -171,6 +172,7 @@ int main(int argc, char *argv[])
     InvestimentiViewModel investimenti(servizioInvestimenti);
     StrumentoViewModel strumento(servizioInvestimenti);
     CategorieViewModel gestioneCategorie(servizioCategorie);
+    NovitaViewModel novita;
 
     // Una regola salvata può avere arretrati da registrare subito; i movimenti
     // generati aggiornano la home.
@@ -206,6 +208,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("strumento"), QVariant::fromValue(&strumento)},
         {QStringLiteral("preferenze"), QVariant::fromValue(&preferenzeInterfaccia)},
         {QStringLiteral("categorie"), QVariant::fromValue(&gestioneCategorie)},
+        {QStringLiteral("novita"), QVariant::fromValue(&novita)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

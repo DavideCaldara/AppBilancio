@@ -1,0 +1,88 @@
+{
+    "versioni": [
+        {
+            "versione": "0.2.0",
+            "data": "2026-12-02",
+            "titolo": "Nuovo aspetto e categorie su misura",
+            "novita": [
+                {
+                    "icona": "cura",
+                    "titolo": "Un aspetto nuovo",
+                    "testo": "Forme morbide e arrotondate, icone nella barra di navigazione e i movimenti di ogni giorno raccolti in un unico riquadro."
+                },
+                {
+                    "icona": "impostazioni",
+                    "titolo": "Tema chiaro o scuro",
+                    "testo": "Nelle impostazioni puoi scegliere il tema chiaro, quello scuro oppure lasciare che segua il telefono."
+                },
+                {
+                    "icona": "documento",
+                    "titolo": "Categorie da gestire",
+                    "testo": "Dalle impostazioni aggiungi, rinomini, riordini, archivi ed elimini gruppi e categorie. Una categoria già usata si archivia, così i movimenti restano."
+                },
+                {
+                    "icona": "zampa",
+                    "titolo": "Icone e colori a scelta",
+                    "testo": "Ogni categoria può avere la sua icona e ogni gruppo un colore, anche personalizzato."
+                },
+                {
+                    "icona": "carrello",
+                    "titolo": "Scelta della categoria più chiara",
+                    "testo": "Nel nuovo movimento trovi prima le categorie più usate, poi i gruppi: toccandone uno compaiono solo le sue categorie."
+                },
+                {
+                    "icona": "trasferimento",
+                    "titolo": "Scorri per cambiare sezione",
+                    "testo": "Scorri a destra o a sinistra per passare da una sezione all'altra. Per eliminare un movimento aprilo e tocca «Elimina»."
+                },
+                {
+                    "icona": "statistiche",
+                    "titolo": "Animazioni",
+                    "testo": "Passaggi morbidi tra le sezioni e le pagine; la torta e le barre dei grafici si disegnano quando le apri."
+                },
+                {
+                    "icona": "movimenti",
+                    "titolo": "Più veloce nelle piccole cose",
+                    "testo": "Tocca il mese in alto per sceglierne un altro al volo. Il tasto indietro del telefono torna alla sezione precedente invece di chiudere l'app."
+                },
+                {
+                    "icona": "domanda",
+                    "titolo": "Azzera tutto",
+                    "testo": "Nelle impostazioni puoi cancellare tutti i dati e ripartire da zero, con una doppia conferma."
+                }
+            ]
+        },
+        {
+            "versione": "0.1.0",
+            "data": "2026-12-01",
+            "titolo": "Prima versione",
+            "novita": [
+                {
+                    "icona": "movimenti",
+                    "titolo": "Movimenti e liquidità",
+                    "testo": "Entrate, uscite e investimenti, la liquidità disponibile a fine mese, ricerca e filtri."
+                },
+                {
+                    "icona": "statistiche",
+                    "titolo": "Riepilogo e statistiche",
+                    "testo": "Le uscite per gruppo e categoria, il confronto degli ultimi sei mesi e la riconciliazione con la banca."
+                },
+                {
+                    "icona": "ricorrenti",
+                    "titolo": "Spese ricorrenti",
+                    "testo": "Regole che registrano da sole i movimenti periodici, anche quelli arretrati."
+                },
+                {
+                    "icona": "investimenti",
+                    "titolo": "Investimenti",
+                    "testo": "Strumenti, valutazioni, rendimento e patrimonio."
+                },
+                {
+                    "icona": "documento",
+                    "titolo": "Backup ed esportazione",
+                    "testo": "Backup e ripristino del database ed esportazione dei movimenti in CSV."
+                }
+            ]
+        }
+    ]
+}

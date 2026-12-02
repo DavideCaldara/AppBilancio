@@ -59,6 +59,7 @@ L'utente ha deciso di **non scrivere test automatici** e di partire subito con l
 - Alla fine di ogni task riporta: cosa hai fatto, **come provarlo a mano** (passi concreti sull'app desktop), eventuali dubbi o decisioni prese.
 - Se un requisito è ambiguo o manca una decisione, **non inventare**: usa il default indicato nella sezione 15 della specifica, oppure fermati e chiedi.
 - **Non modificare** lo schema del database o le regole di calcolo senza chiedere conferma e senza aggiornare `documentazione/specifica.md` nello stesso commit.
+- **A ogni rilascio** (versione da provare sul telefono): aumenta `VERSION` in `project()` e `QT_ANDROID_VERSION_CODE` in `CMakeLists.txt`, e aggiungi in testa a `qml/novita.json` la nuova versione con le novità scritte per chi usa l'app. Alla prima apertura l'app mostra la pagina «Novità».
 - Per Android l'utente usa Qt Creator con il telefono collegato: tu garantisci che il progetto compili per desktop e che la configurazione Android sia corretta; la prova sul telefono la fa l'utente.
 
 ## Lingua

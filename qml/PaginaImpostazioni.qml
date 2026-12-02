@@ -14,6 +14,8 @@ Page {
 
     signal apriRiconciliazione()
     signal apriCategorie()
+    signal apriNovita()
+    required property NovitaViewModel novita
 
     onVisibleChanged: if (visible) stato.aggiorna()
 
@@ -276,6 +278,27 @@ Page {
                             font.pixelSize: 12
                             text: pagina.stato.resocontoProva
                         }
+                    }
+                }
+            }
+
+            Gruppo {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Novità e versioni")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Versione installata: %1").arg(pagina.novita.versione)
+                        color: Stile.testoSecondario
+                    }
+                    Button {
+                        text: qsTr("Vedi le novità")
+                        onClicked: pagina.apriNovita()
                     }
                 }
             }

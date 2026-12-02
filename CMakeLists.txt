@@ -185,6 +185,11 @@ if(MSVC)
     target_compile_options(bilancio PRIVATE /wd4702)
 endif()
 
+# Icona del portafoglio su Windows; su Android la imposta QT_ANDROID_APP_ICON.
+if(WIN32)
+    target_sources(bilancio PRIVATE src/bilancio.rc)
+endif()
+
 target_link_libraries(bilancio PRIVATE
     bilancio_dominio
     bilancio_dati

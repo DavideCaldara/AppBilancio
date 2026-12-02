@@ -1,0 +1,4 @@
+// Icona dell'app su Windows (eseguibile, barra delle applicazioni, finestre):
+// Qt usa la risorsa IDI_ICON1 anche come icona predefinita delle finestre.
+// Ricavata da Icons/portafoglio_2_scuro.svg, come l'icona Android.
+IDI_ICON1 ICON "../Icons/bilancio.ico"

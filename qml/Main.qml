@@ -20,6 +20,36 @@ ApplicationWindow {
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
+
+    // Sezioni visitate prima di quella attuale, dalla più vecchia: il tasto
+    // «indietro» di Android le ripercorre fino ai Movimenti, che sono la radice
+    // (tornarci azzera la cronologia). Ogni sezione compare una volta sola.
+    property var cronologia: []
+    property int sezioneMostrata: 0
+    property bool tornandoIndietro: false
+
+    onSezioneChanged: {
+        if (!tornandoIndietro) {
+            if (sezione === 0)
+                cronologia = []
+            else if (sezione !== sezioneMostrata)
+                cronologia = cronologia.filter(s => s !== sezione && s !== sezioneMostrata).concat([sezioneMostrata])
+        }
+        sezioneMostrata = sezione
+    }
+
+    // Vero se il tasto «indietro» ha una sezione a cui tornare.
+    function tornaAllaSezionePrecedente() {
+        if (sezione === 0)
+            return false
+        const precedenti = cronologia.slice()
+        const precedente = precedenti.length > 0 ? precedenti.pop() : 0
+        cronologia = precedenti
+        tornandoIndietro = true
+        sezione = precedente
+        tornandoIndietro = false
+        return true
+    }
     readonly property var sezioni: [
         qsTr("Movimenti"), qsTr("Statistiche"), qsTr("Ricorrenti"), qsTr("Investimenti"), qsTr("Impostazioni")
     ]
@@ -212,11 +242,17 @@ ApplicationWindow {
         function onSalvato(dataIso) { finestra.home.mostraMeseDi(dataIso) }
     }
 
-    // Tasto «indietro» di Android: chiude il modulo invece dell'app.
+    // Tasto «indietro» di Android: chiude la schermata aperta sopra le sezioni,
+    // poi torna alle sezioni visitate prima; l'app si chiude solo quando non
+    // resta niente a cui tornare. Sul desktop la X della finestra chiude e basta.
     onClosing: (evento) => {
+        if (Qt.platform.os !== "android")
+            return
         if (pila.depth > 1) {
             evento.accepted = false
             pila.pop()
+        } else if (tornaAllaSezionePrecedente()) {
+            evento.accepted = false
         }
     }
 

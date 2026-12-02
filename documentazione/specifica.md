@@ -305,8 +305,11 @@ Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: pro
 
 - Righe «Piano di accumulo N», «Piano Accumulo N», «Fondo pensione», «Japan JPM», «Anima …» → trasferimento dal conto corrente al conto investimenti, attribuito a uno strumento.
 - Dal foglio Investimenti si creano gli strumenti (nome, tipo, importo versato, valore di mercato, piano mensile) con una prima valutazione datata.
-- Le **polizze** sono strumenti con `custodia = 'esterno'`.
-- La corrispondenza tra «Piano di accumulo 1…4» e gli strumenti non è ricostruibile dal solo foglio: l'importer chiede un file di mapping compilato dall'utente.
+- Le **polizze** sono strumenti con `custodia = 'esterno'` ed **escluse dal patrimonio** (decisione del 2/12/2026).
+- «Piano di accumulo 1…4» e «Piano Accumulo 1…2» sono due PAC scritti a pezzi: nel mese le righe si sommano e diventano un versamento di pari importo per ciascuno dei due strumenti, alla data dell'ultima riga. Il saldo di fine mese non cambia.
+- La corrispondenza tra descrizioni e strumenti sta in un file di mapping compilato dall'utente (`dati_foglio/mappatura-strumenti.csv`); le regole delle categorie in `dati_foglio/mappatura-categorie.csv`. Formato dei due file: `src/importazione/mappatura.h`.
+- Il versato attuale di ogni strumento è quello del foglio Investimenti; le valutazioni sono datate all'ultimo giorno dell'ultimo mese importato.
+- **Ricorrenze create dall'import**, automatiche, dal mese successivo: un versamento mensile per ogni PAC (il 15) e per il fondo pensione (il 20), con gli importi del mapping locale.
 - **Versato iniziale per strumento** = versato attuale del foglio meno i versamenti 2026 importati, per non contarli due volte.
 
 **Benzina:** ogni rifornimento diventa una riga di `rifornimento`, collegata al movimento con stessa data e importo più vicino; i non abbinati finiscono nel report.
@@ -315,7 +318,8 @@ Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: pro
 
 - Saldo di apertura del conto corrente al 1 gennaio 2026: **11.614,62 €**.
 - Al termine, l'importer ricalcola il saldo riga per riga e lo confronta con la colonna Saldo del foglio; ogni scostamento va nel report.
-- Criterio di accettazione: i saldi di fine mese devono coincidere con questi valori del foglio.
+- Criterio di accettazione: i saldi di fine mese devono coincidere con questi valori del foglio (Novembre aggiornato al foglio del 2/12/2026). Il saldo di apertura si ricava dalla prima riga del foglio.
+- Righe senza descrizione o con categoria non riconosciuta si importano comunque (servono a far tornare i saldi) e finiscono nella coda «Da rivedere» del report.
 
 | Mese | Saldo a fine mese |
 | --- | --- |
@@ -329,7 +333,7 @@ Strumento separato (`src/importazione`), a riga di comando, eseguito sul PC: pro
 | Agosto | 19.557,46 € |
 | Settembre | 20.760,63 € |
 | Ottobre | 21.793,00 € |
-| Novembre | 22.254,65 € |
+| Novembre | 22.225,97 € |
 
 Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un importo fisso che sembra includere investimenti e rata dell'auto. Non va replicata: l'app calcola le uscite effettive con la definizione della sezione 6 (la gestione della rata rimborsata è una decisione aperta).
 
@@ -397,8 +401,8 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 - Due conti (corrente principale e investimenti); polizze come strumenti esterni.
 - Grafici custom in QML.
 - Cibo › Snack per le spese della macchinetta del lavoro.
-- Altro › Varie per le spese residue mappabili ma prive di una classificazione più precisa; righe incomplete o con tipo incerto restano escluse e segnalate.
-- Le due polizze sono ferme e restano strumenti esterni; due altri strumenti non hanno versamenti periodici. Tre strumenti sono PAC e c'è un fondo pensione assente dal foglio Investimenti. Il fondo pensione viene tracciato come strumento esterno escluso dal patrimonio, con i soli versamenti 2026 identificabili e senza valutazione iniziale; le ricorrenze mensili partono il 15/12/2026 e richiedono conferma. Nomi e importi puntuali restano nel mapping locale escluso da Git. Senza valutazione il rendimento non è mostrato.
+- Altro › Varie per le spese residue mappabili ma prive di una classificazione più precisa; righe senza descrizione o con categoria incerta si importano in Altro › Non classificato (o Entrate › Altre entrate) e sono segnalate nel report.
+- Le due polizze sono ferme, restano strumenti esterni e sono escluse dal patrimonio; due altri strumenti non hanno versamenti. Tre strumenti sono PAC (versamento il 15) e c'è un fondo pensione assente dal foglio Investimenti (versamento il 20). Il fondo pensione è uno strumento esterno escluso dal patrimonio, con i soli versamenti 2026 e senza valutazione. Le ricorrenze sono automatiche (decisione del 2/12/2026, sostituisce «richiedono conferma»). Nomi e importi puntuali restano nel mapping locale escluso da Git. Nomi e importi puntuali restano nel mapping locale escluso da Git. Senza valutazione il rendimento non è mostrato.
 
 **Aperte (con default)**
 

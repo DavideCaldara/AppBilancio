@@ -153,6 +153,7 @@ ArchivioSqlite::ArchivioSqlite(Chiave, QString nomeConnessione, QString percorso
     , m_occorrenze(std::make_unique<RepositorioOccorrenzeSqlite>(connessione(m_nomeConnessione), m_orologio))
     , m_strumenti(std::make_unique<RepositorioStrumentiSqlite>(connessione(m_nomeConnessione), m_orologio))
     , m_valutazioni(std::make_unique<RepositorioValutazioniSqlite>(connessione(m_nomeConnessione), m_orologio))
+    , m_rifornimenti(std::make_unique<RepositorioRifornimentiSqlite>(connessione(m_nomeConnessione), m_orologio))
 {
 }
 
@@ -167,6 +168,7 @@ ArchivioSqlite::~ArchivioSqlite()
     m_occorrenze.reset();
     m_strumenti.reset();
     m_valutazioni.reset();
+    m_rifornimenti.reset();
     {
         QSqlDatabase db = connessione(m_nomeConnessione);
         db.close();
@@ -212,6 +214,11 @@ RepositorioStrumenti &ArchivioSqlite::strumenti()
 RepositorioValutazioni &ArchivioSqlite::valutazioni()
 {
     return *m_valutazioni;
+}
+
+RepositorioRifornimenti &ArchivioSqlite::rifornimenti()
+{
+    return *m_rifornimenti;
 }
 
 InformazioniArchivio ArchivioSqlite::informazioni()

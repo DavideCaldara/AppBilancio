@@ -139,4 +139,17 @@ private:
     const Orologio &m_orologio;
 };
 
+class RepositorioRifornimentiSqlite final : public RepositorioRifornimenti
+{
+public:
+    RepositorioRifornimentiSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Rifornimento> tutti() override;
+    void inserisci(Rifornimento &rifornimento) override;
+
+private:
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
 } // namespace bilancio

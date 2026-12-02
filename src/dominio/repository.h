@@ -165,6 +165,16 @@ public:
     virtual void elimina(Id id) = 0;
 };
 
+class RepositorioRifornimenti
+{
+public:
+    virtual ~RepositorioRifornimenti() = default;
+
+    // Rifornimenti non eliminati, dal più vecchio (data e id crescenti).
+    virtual std::vector<Rifornimento> tutti() = 0;
+    virtual void inserisci(Rifornimento &rifornimento) = 0;
+};
+
 struct InformazioniArchivio
 {
     std::string percorso;
@@ -186,6 +196,7 @@ public:
     virtual RepositorioOccorrenze &occorrenze() = 0;
     virtual RepositorioStrumenti &strumenti() = 0;
     virtual RepositorioValutazioni &valutazioni() = 0;
+    virtual RepositorioRifornimenti &rifornimenti() = 0;
 
     virtual InformazioniArchivio informazioni() = 0;
 

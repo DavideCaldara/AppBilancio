@@ -125,6 +125,10 @@ Start-Process .\build\desktop\bilancio.exe -ArgumentList '--database','C:\percor
 # prova dei calcoli su dati inventati (database in memoria), resoconto su stdout
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
 
+# import una tantum del foglio (M2): legge le regole dati_foglio\mappatura-*.csv e crea
+# dati_foglio\bilancio-importato.db e dati_foglio\report-importazione.md (il database non deve esistere)
+.\build\desktop\bilancio_importatore.exe dati_foglio\Bilancio_personale.xlsx
+
 # android (non serve l'ambiente MSVC)
 cmake --preset android
 cmake --build --preset android-apk

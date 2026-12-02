@@ -901,4 +901,52 @@ void RepositorioRiconciliazioniSqlite::elimina(Id id)
         throw ErroreDati("Riconciliazione da eliminare non trovata: " + std::to_string(id));
 }
 
+// ============================================================================
+// Rifornimenti
+// ============================================================================
+
+std::vector<Rifornimento> RepositorioRifornimentiSqlite::tutti()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT id, data, km_totali, importo_centesimi, litri, movimento_id, nota,"
+        " uuid, creato_il, aggiornato_il, eliminato_il"
+        " FROM rifornimento WHERE eliminato_il IS NULL ORDER BY data, id"));
+    esegui(q);
+    std::vector<Rifornimento> risultato;
+    while (q.next()) {
+        Rifornimento r;
+        r.id = q.value(0).toLongLong();
+        r.data = data(q.value(1));
+        r.kmTotali = q.value(2).toLongLong();
+        r.importo = Denaro::daCentesimi(q.value(3).toLongLong());
+        if (!q.value(4).isNull())
+            r.litri = q.value(4).toDouble();
+        r.movimentoId = idOpzionale(q.value(5));
+        r.nota = testoOpzionale(q.value(6));
+        r.traccia = leggiTraccia(q, 7);
+        risultato.push_back(std::move(r));
+    }
+    return risultato;
+}
+
+void RepositorioRifornimentiSqlite::inserisci(Rifornimento &rifornimento)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO rifornimento(data, km_totali, importo_centesimi, litri, movimento_id, nota,"
+        " uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    q.addBindValue(testo(rifornimento.data.iso()));
+    q.addBindValue(static_cast<qint64>(rifornimento.kmTotali));
+    q.addBindValue(static_cast<qint64>(rifornimento.importo.centesimi()));
+    q.addBindValue(rifornimento.litri ? QVariant(*rifornimento.litri) : QVariant());
+    q.addBindValue(valore(rifornimento.movimentoId));
+    q.addBindValue(valore(rifornimento.nota));
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    rifornimento.id = q.lastInsertId().toLongLong();
+    rifornimento.traccia = std::move(traccia);
+}
+
 } // namespace bilancio

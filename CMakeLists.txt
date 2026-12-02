@@ -188,8 +188,12 @@ if(WIN32)
     find_package(Qt6 6.12 REQUIRED COMPONENTS CorePrivate)
     qt_add_executable(bilancio_importatore
         src/importazione/main.cpp
+        src/importazione/importatore.cpp
+        src/importazione/importatore.h
         src/importazione/lettorexlsx.cpp
         src/importazione/lettorexlsx.h
+        src/importazione/mappatura.cpp
+        src/importazione/mappatura.h
     )
     target_link_libraries(bilancio_importatore PRIVATE
         bilancio_dati

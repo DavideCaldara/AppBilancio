@@ -255,7 +255,7 @@ Dopo un aggiornamento, alla prima apertura compare la pagina **Novità** con le 
 
 ### Azzera tutto
 
-«Cancella tutti i dati» elimina movimenti, categorie, regole ricorrenti, strumenti e valutazioni, riconciliazioni, rifornimenti e preferenze. Chiede **due conferme** (la prima suggerisce di fare prima un backup). Poi l'app si chiude e alla riapertura riparte come appena installata, con i conti e le categorie iniziali.
+«Cancella tutti i dati» elimina movimenti, categorie, regole ricorrenti, strumenti e valutazioni, riconciliazioni, rifornimenti, salvadanai con le loro quote e preferenze. Chiede **due conferme** (la prima suggerisce di fare prima un backup). Poi l'app si chiude e alla riapertura riparte come appena installata, con i conti e le categorie iniziali.
 
 I dati cancellati non si possono recuperare, se non da un backup.
 

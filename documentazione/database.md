@@ -2,7 +2,7 @@
 
 Bilancio salva tutto in un unico file SQLite, aperto tramite QtSql da `ArchivioSqlite` (`src/dati/archiviosqlite.cpp`). Lo schema nasce e cambia solo con le **migrazioni** di `src/dati/migrazioni.cpp`; la versione raggiunta è in `PRAGMA user_version`.
 
-**Versione attuale dello schema: 5.**
+**Versione attuale dello schema: 6.**
 
 La descrizione di riferimento del modello dati è nella sezione 5 della [specifica](specifica.md#5-modello-dati); questo documento riporta lo schema come risulta dalle migrazioni.
 
@@ -14,7 +14,7 @@ La descrizione di riferimento del modello dati è nella sezione 5 della [specifi
 | Android | `bilancio.db` nella cartella privata dell'app (non accessibile alle altre app) |
 | Sviluppo | qualsiasi file indicato con `--database <file>` (vedi [sviluppo.md](sviluppo.md)) |
 
-Accanto al database possono comparire per breve tempo i file di segnale `bilancio.db.ripristino-pendente` (backup verificato, da applicare al prossimo avvio) e `bilancio.db.azzeramento-pendente` (azzeramento richiesto). Le preferenze (tema, ultima versione vista, ultimo backup, interruttore degli strumenti esterni…) **non** sono nel database ma in `impostazioni.ini`, nella stessa cartella.
+Accanto al database possono comparire per breve tempo i file di segnale `bilancio.db.ripristino-pendente` (backup verificato, da applicare al prossimo avvio) e `bilancio.db.azzeramento-pendente` (azzeramento richiesto). Le preferenze (tema, ultima versione vista, ultimo backup, interruttore degli strumenti esterni, nomi tolti dai suggerimenti dei salvadanai…) **non** sono nel database ma in `impostazioni.ini`, nella stessa cartella.
 
 ## Convenzioni
 

@@ -69,7 +69,7 @@ Servono per lo sviluppo e le prove; sono gestite in `src/main.cpp`. Su Windows l
 | Opzione | Effetto |
 | --- | --- |
 | `--database <file>` | Usa il file indicato invece di `%APPDATA%\Bilancio\bilancio.db`. Utile per provare senza toccare il database dell'app. Si combina con le altre opzioni. |
-| `--dati-esempio` | Riempie il database (solo se non contiene movimenti) con sei mesi di movimenti **inventati** fino a oggi, più un fondo con versamenti mensili e una polizza esterna; stampa quanti movimenti ha creato e termina. Lo stesso comando è in Impostazioni › Dati di esempio. |
+| `--dati-esempio` | Riempie il database (solo se non contiene movimenti) con sei mesi di movimenti **inventati** fino a oggi, più un fondo con versamenti mensili, una polizza esterna e un salvadanaio con obiettivo e tre quote mensili; stampa quanti movimenti ha creato e termina. Lo stesso comando è in Impostazioni › Dati di esempio. |
 | `--tema chiaro\|scuro` | Forza il tema per questa esecuzione, senza salvarlo nelle preferenze (qualsiasi valore diverso da `scuro` vale chiaro). |
 | `--prova-calcoli` | Applica le migrazioni a un database nuovo **in memoria**, registra dati inventati fissi, calcola saldi, riepiloghi, rimborsi, riconciliazione, ricorrenze e investimenti e stampa un resoconto su stdout; il database dell'app non viene toccato. Lo stesso comando è in Impostazioni › Prova dei calcoli. |
 

@@ -1,6 +1,6 @@
 # Guida utente
 
-Questa guida spiega come si usa **Bilancio** (versione 0.2.1). L'app tiene il bilancio personale: quanto entra, quanto esce, quanto metti da parte negli investimenti. Tutti i dati restano sul telefono: l'app non usa internet e non ha account.
+Questa guida spiega come si usa **Bilancio** (versione 0.3.0). L'app tiene il bilancio personale: quanto entra, quanto esce, quanto metti da parte negli investimenti. Tutti i dati restano sul telefono: l'app non usa internet e non ha account.
 
 Gli esempi di questa guida sono inventati.
 
@@ -14,6 +14,7 @@ Gli esempi di questa guida sono inventati.
 - [Registro benzina](#registro-benzina)
 - [Ricorrenti](#ricorrenti)
 - [Investimenti](#investimenti)
+- [Salvadanai](#salvadanai)
 - [Impostazioni](#impostazioni)
 - [Domande frequenti](#domande-frequenti)
 
@@ -172,6 +173,22 @@ Come si calcola:
 - **rendimento** = ultimo valore − versato; **rendimento %** = rendimento ÷ versato.
 
 Se registri un versamento verso il conto investimenti **senza scegliere uno strumento**, non entra nel versato di nessuno strumento: la sezione lo segnala.
+
+## Salvadanai
+
+Un salvadanaio ricorda che una parte dei soldi del conto è **messa da parte per uno scopo**: un regalo, una vacanza, un acquisto da fare insieme ad altri. **I soldi non si spostano**: saldi, liquidità e statistiche restano uguali. Il salvadanaio dice solo «questi soldi sono impegnati».
+
+Li trovi nella sezione **Investimenti**, sotto il patrimonio: in cima il totale messo da parte, poi una riga per salvadanaio con quanto hai messo da parte, l'obiettivo, una barra e quanto manca. L'interruttore **«Mostra i conclusi»** fa vedere anche quelli chiusi.
+
+**Nuovo salvadanaio** («+ Nuovo salvadanaio»): un nome e, se vuoi, un **obiettivo** (la somma da raggiungere) e un **mese** entro cui arrivarci. Icona (di partenza il porcellino) e colore si scelgono come per le categorie.
+
+**Quote.** Quando metti da parte dei soldi tocca **«+ Aggiungi quota»**: importo, data e **chi l'ha messa**. Il nome è libero; sotto il campo trovi «Io» e i nomi già usati, e se lo lasci vuoto vale «Io». **Tieni premuto un nome** per toglierlo dai suggerimenti: le quote già salvate non cambiano e, se lo riscrivi, torna. Tocca una quota per correggerla o eliminarla.
+
+Se un'altra persona ti passa la sua quota (per esempio via PayPal e poi sul conto), registra l'arrivo sul conto come **entrata** normale e aggiungi la quota nel salvadanaio: sono due cose separate.
+
+**Quanto mettere ogni mese.** Con obiettivo e mese, la pagina mostra quanto manca e la quota da mettere ogni mese per arrivarci. Il mese in corso conta finché non ha ancora una quota; se la data è passata, te lo dice.
+
+**Concludi.** Quando compri quello per cui risparmiavi, registra l'acquisto come uscita, poi nel salvadanaio tocca **«Concludi»** e scegli quell'uscita (oppure concludi senza collegarla). Il salvadanaio passa tra i conclusi e i suoi soldi non risultano più messi da parte. **«Riapri»** lo riporta tra gli aperti.
 
 ## Impostazioni
 

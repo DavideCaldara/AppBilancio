@@ -169,6 +169,34 @@ Il saldo calcolato e la discrepanza non sono memorizzati: si ricalcolano ogni vo
 | `movimento_id` | INTEGER → `movimento(id)` | uscita di carburante collegata, se c'è |
 | `nota` | TEXT | |
 
+### `salvadanaio`
+
+| Colonna | Tipo | Note |
+| --- | --- | --- |
+| `id` | INTEGER PK | |
+| `uuid` | TEXT NOT NULL UNIQUE | |
+| `nome` | TEXT NOT NULL | |
+| `obiettivo_centesimi` | INTEGER | facoltativo, > 0 |
+| `data_obiettivo` | TEXT | facoltativa; ultimo giorno del mese obiettivo |
+| `icona` | TEXT | come le categorie |
+| `colore` | TEXT | `#rrggbb` |
+| `concluso_il` | TEXT | data della conclusione; vuota se aperto |
+| `movimento_id` | INTEGER → `movimento(id)` | uscita dell'acquisto collegata alla conclusione |
+
+### `quota_salvadanaio`
+
+| Colonna | Tipo | Note |
+| --- | --- | --- |
+| `id` | INTEGER PK | |
+| `uuid` | TEXT NOT NULL UNIQUE | |
+| `salvadanaio_id` | INTEGER NOT NULL → `salvadanaio(id)` | indice `idx_quota_salvadanaio` |
+| `data` | TEXT NOT NULL | non futura |
+| `importo_centesimi` | INTEGER NOT NULL | > 0 |
+| `chi` | TEXT | chi l'ha messa, testo libero («Io» se non indicato) |
+| `nota` | TEXT | |
+
+Le quote non sono movimenti: non entrano in saldi né statistiche. Eliminare un salvadanaio elimina logicamente anche le sue quote. I nomi tolti dai suggerimenti non stanno nel database ma in `impostazioni.ini` (`salvadanai/nomiNascosti`).
+
 ### `meta_app`
 
 | Colonna | Tipo | Note |
@@ -187,6 +215,7 @@ Contiene `id_dispositivo` (un `uuid` creato dalla migrazione 2, per la sincroniz
 | 3 | `aggiungiEsclusioneDalPatrimonio` | Aggiunge `strumento.escluso_dal_patrimonio`. |
 | 4 | `aggiungiCategorieImportazione` | Aggiunge le categorie Cibo › Snack e Altro › Varie, se non esistono già. |
 | 5 | `aggiungiIconeCategorie` | Aggiunge `categoria.icona` e assegna un'icona alle categorie con i nomi iniziali e dell'import; le altre restano con l'iniziale del nome. |
+| 6 | `aggiungiSalvadanai` | Crea le tabelle `salvadanaio` e `quota_salvadanaio` (M10). |
 
 ### Come vengono applicate
 

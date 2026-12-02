@@ -1,6 +1,6 @@
 # Architettura
 
-Come è organizzato il codice di Bilancio. La fonte di verità per requisiti e regole resta la [specifica](specifica.md) (sezioni 4, 5 e 6); qui si descrive come quelle regole sono realizzate nel codice di `main` (versione 0.2.1).
+Come è organizzato il codice di Bilancio. La fonte di verità per requisiti e regole resta la [specifica](specifica.md) (sezioni 4, 5 e 6); qui si descrive come quelle regole sono realizzate nel codice di `main` (versione 0.3.0).
 
 ## Livelli
 
@@ -44,7 +44,7 @@ Poiché `bilancio_dominio` e `bilancio_servizi` non sono collegati a Qt, un `#in
 5. gestisce le opzioni `--dati-esempio` e `--prova-calcoli`, che stampano un resoconto e terminano;
 6. crea i servizi, poi i ViewModel, e collega i segnali tra ViewModel (per esempio una regola salvata fa generare le ricorrenze, che aggiornano la home);
 7. genera le spese ricorrenti scadute **prima** di mostrare la home, e di nuovo a ogni ritorno in primo piano;
-8. passa i ViewModel a `Main.qml` come proprietà iniziali (`stato`, `home`, `modulo`, `riepilogo`, `riconciliazione`, `statistiche`, `ricorrenti`, `regola`, `investimenti`, `strumento`, `preferenze`, `categorie`, `novita`, `benzina`).
+8. passa i ViewModel a `Main.qml` come proprietà iniziali (`stato`, `home`, `modulo`, `riepilogo`, `riconciliazione`, `statistiche`, `ricorrenti`, `regola`, `investimenti`, `strumento`, `preferenze`, `categorie`, `novita`, `benzina`, `salvadanai`, `salvadanaio`).
 
 Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messaggio.
 
@@ -56,12 +56,13 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 | --- | --- |
 | `denaro.h/.cpp` | `Denaro`: importo in centesimi `int64_t`; parsing di `12,50` e `12.50`, formattazione `it_IT` con €. |
 | `data.h/.cpp` | `Data` (giorno locale, testo ISO `AAAA-MM-GG`) e `Mese`. |
-| `entita.h/.cpp` | Entità (`Conto`, `Categoria`, `Movimento`, `Strumento`, `Valutazione`, `RegolaRicorrente`, `OccorrenzaRicorrente`, `Riconciliazione`, `Rifornimento`), enumerazioni con il testo usato nel database, `Tracciamento` (`uuid`, `creato_il`, `aggiornato_il`, `eliminato_il`). |
+| `entita.h/.cpp` | Entità (`Conto`, `Categoria`, `Movimento`, `Strumento`, `Valutazione`, `RegolaRicorrente`, `OccorrenzaRicorrente`, `Riconciliazione`, `Rifornimento`, `Salvadanaio`, `QuotaSalvadanaio`), enumerazioni con il testo usato nel database, `Tracciamento` (`uuid`, `creato_il`, `aggiornato_il`, `eliminato_il`). |
 | `regolemovimento.h/.cpp` | Vincoli su un movimento non esprimibili in SQL (sezione 5 della specifica). |
 | `calcolosaldi.h/.cpp` | Saldi, entrate, uscite effettive con i rimborsi, variazione del mese, totali per categoria (sezione 6). |
 | `investimenti.h/.cpp` | Direzione dei trasferimenti con uno strumento, versato, rendimento, patrimonio. |
 | `ricorrenze.h/.cpp` | Calcolo delle scadenze delle regole (giorno 31, 29 febbraio, intervalli). |
 | `benzina.h/.cpp` | Calcoli del registro benzina «da pieno a pieno». |
+| `salvadanai.h/.cpp` | Situazione di un salvadanaio: accantonato, mancante, avanzamento, mesi rimanenti e quota suggerita; verifiche di salvadanaio e quota. |
 | `orologio.h` | Interfaccia `Orologio` e `OrologioFisso` per dati di prova. |
 | `repository.h` | Interfacce dei repository, `Archivio` (accesso unitario, snapshot, ripristino, azzeramento, transazioni) ed `ErroreDati`. |
 
@@ -86,6 +87,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 | `ServizioRicorrenze` | Regole, generazione idempotente delle occorrenze, conferma o salto. |
 | `ServizioInvestimenti` | Strumenti, valutazioni, versato, rendimento, patrimonio. |
 | `ServizioBenzina` | Rifornimenti e registro, collegamento al movimento di carburante. |
+| `ServizioSalvadanai` | Salvadanai e quote, nomi già usati, conclusione con l'acquisto collegato e riapertura. |
 | `ServizioBackup` | Snapshot e preparazione di ripristino e azzeramento, senza dipendere da SQLite. |
 | `ServizioEsportazioneCsv` | Export CSV dei movimenti attivi. |
 | `ServizioStato` | Informazioni sul database (percorso, versione dello schema, conti, categorie). |
@@ -103,6 +105,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 | `BenzinaViewModel` | `PaginaBenzina` |
 | `RicorrentiViewModel`, `RegolaViewModel` (con `ModelloCategorie`) | `PaginaRicorrenti`, `PaginaRegola` |
 | `InvestimentiViewModel`, `StrumentoViewModel` | `PaginaInvestimenti`, `PaginaStrumento` |
+| `SalvadanaiViewModel`, `SalvadanaioViewModel` (con `ModelloSpese` per l'acquisto) | riquadro in `PaginaInvestimenti`, `PaginaSalvadanaio`, `DialogoSpese`, `SceltaIcona`, `TavolozzaColori` |
 | `RiconciliazioneViewModel` | `PaginaRiconciliazione` |
 | `CategorieViewModel` | `PaginaCategorie`, `IconaCategoria` |
 | `StatoViewModel` | `PaginaImpostazioni` (database, backup, export, dati di esempio, prova dei calcoli, azzeramento, promemoria di backup) |
@@ -115,7 +118,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 
 - `Main.qml`: finestra, navigazione (barra inferiore sotto i 900 px di larghezza, barra laterale sopra), scorrimento orizzontale tra le sezioni, pila delle pagine secondarie, tasto indietro.
 - `Pagina*.qml`: le schermate.
-- Componenti riutilizzabili: `Gruppo`, `CampoTesto`, `Tendina`, `SceltaSegmentata`, `DialogoData`, `DialogoMese`, `Icona` (icone disegnate nell'app), `IconaCategoria`, `GraficoTorta`, `GraficoAndamento` (grafici custom).
+- Componenti riutilizzabili: `Gruppo`, `CampoTesto`, `Tendina`, `SceltaSegmentata`, `DialogoData`, `DialogoMese`, `Icona` (icone disegnate nell'app), `IconaCategoria`, `SceltaIcona`, `TavolozzaColori`, `DialogoSpese`, `GraficoTorta`, `GraficoAndamento` (grafici custom).
 - `Stile.qml`: singleton con colori, misure e tema chiaro/scuro.
 - `novita.json`: novità delle versioni, incluso come risorsa del modulo.
 

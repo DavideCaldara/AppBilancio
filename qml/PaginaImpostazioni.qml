@@ -4,11 +4,12 @@ import QtQuick.Controls.Material
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// Impostazioni: stato del database, riconciliazione, backup e strumenti di sviluppo.
+// Impostazioni: aspetto, riconciliazione, database, backup, strumenti di sviluppo e azzeramento.
 Page {
     id: pagina
 
     required property StatoViewModel stato
+    required property PreferenzeViewModel preferenze
     property url backupSelezionato: ""
 
     signal apriRiconciliazione()
@@ -30,6 +31,28 @@ Page {
                 text: qsTr("Impostazioni")
                 font.pixelSize: 22
                 font.bold: true
+            }
+
+            Gruppo {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Aspetto")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 0
+                    Repeater {
+                        model: [qsTr("Come il dispositivo"), qsTr("Chiaro"), qsTr("Scuro")]
+                        delegate: RadioButton {
+                            required property int index
+                            required property string modelData
+                            text: modelData
+                            checked: pagina.preferenze.tema === index
+                            onClicked: pagina.preferenze.tema = index
+                        }
+                    }
+                }
             }
 
             Gruppo {
@@ -234,6 +257,37 @@ Page {
                 }
             }
 
+            Gruppo {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Azzera tutto")
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Cancella tutti i dati e le preferenze: l'app riparte come appena installata. Prima conviene creare un backup.")
+                        wrapMode: Text.WordWrap
+                        color: Stile.testoSecondario
+                    }
+                    Button {
+                        text: qsTr("Cancella tutti i dati")
+                        highlighted: true
+                        Material.accent: Stile.pericolo
+                        onClicked: primaConfermaAzzeramento.open()
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: pagina.stato.esitoAzzeramento
+                        color: Stile.pericolo
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
             Label {
                 Layout.margins: 16
                 Layout.fillWidth: true
@@ -285,5 +339,68 @@ Page {
             text: qsTr("Il database attuale verrà sostituito dal backup selezionato. Dopo la verifica l'app si chiuderà e applicherà il ripristino al successivo avvio.")
         }
         onAccepted: pagina.stato.ripristinaBackup(pagina.backupSelezionato)
+    }
+
+    // Azzeramento: due conferme, la seconda con il pulsante rosso.
+    Dialog {
+        id: primaConfermaAzzeramento
+        title: qsTr("Cancellare tutti i dati?")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
+        // Larghezza del testo dalla finestra, non dal dialogo: evita un ciclo di binding.
+        Label {
+            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            wrapMode: Text.WordWrap
+            text: qsTr("Verranno cancellati movimenti, categorie, regole ricorrenti, strumenti e valutazioni, riconciliazioni, rifornimenti e preferenze. Se vuoi poter tornare indietro, annulla e crea prima un backup.")
+        }
+        standardButtons: Dialog.Cancel | Dialog.Ok
+        Component.onCompleted: {
+            standardButton(Dialog.Ok).text = qsTr("Continua")
+        }
+        onAccepted: secondaConfermaAzzeramento.open()
+    }
+
+    Dialog {
+        id: secondaConfermaAzzeramento
+        title: qsTr("Ultima conferma")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
+        // Larghezza del testo dalla finestra, non dal dialogo: evita un ciclo di binding.
+        Label {
+            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            wrapMode: Text.WordWrap
+            text: qsTr("I dati cancellati non si possono recuperare, salvo da un backup. L'app si chiuderà e alla prossima apertura partirà vuota.")
+        }
+        // Solo «Cancella tutto» è rosso e pieno; «Annulla» resta neutro.
+        footer: DialogButtonBox {
+            Button {
+                text: qsTr("Annulla")
+                flat: true
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+            }
+            Button {
+                id: pulsanteCancella
+                text: qsTr("Cancella tutto")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                // Disegnato a mano: la pulsantiera Material imporrebbe lo stile piatto.
+                background: Rectangle {
+                    implicitHeight: 40
+                    radius: height / 2
+                    color: pulsanteCancella.pressed ? Qt.darker(Stile.pericolo, 1.15) : Stile.pericolo
+                }
+                contentItem: Label {
+                    text: pulsanteCancella.text
+                    font.bold: true
+                    color: Stile.scuro ? "#1b0b0b" : "#ffffff"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                leftPadding: 20
+                rightPadding: 20
+            }
+        }
+        onAccepted: if (pagina.stato.azzeraTutto()) Qt.quit()
     }
 }

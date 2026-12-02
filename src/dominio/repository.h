@@ -206,6 +206,10 @@ public:
     // Verifica un backup e lo prepara per il ripristino al successivo avvio.
     virtual void preparaRipristino(const std::string &percorsoBackup) = 0;
 
+    // Prepara l'azzeramento completo: al successivo avvio il database viene
+    // cancellato e ricreato vuoto, come in una nuova installazione.
+    virtual void preparaAzzeramento() = 0;
+
     // Esegue operazione in una transazione: commit se termina, rollback se solleva.
     virtual void inTransazione(const std::function<void()> &operazione) = 0;
 };

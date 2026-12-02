@@ -271,4 +271,20 @@ void StatoViewModel::condividiCsv()
 #endif
 }
 
+bool StatoViewModel::azzeraTutto()
+{
+    if (!m_servizioBackup)
+        return false;
+    try {
+        m_servizioBackup->preparaAzzeramento();
+        m_esitoAzzeramento.clear();
+        emit statoCambiato();
+        return true;
+    } catch (const std::exception &errore) {
+        m_esitoAzzeramento = tr("Azzeramento non riuscito: %1").arg(QString::fromUtf8(errore.what()));
+        emit statoCambiato();
+        return false;
+    }
+}
+
 } // namespace bilancio

@@ -34,6 +34,9 @@ public:
     // Solleva ErroreDati in caso di errore.
     static std::unique_ptr<ArchivioSqlite> apri(const QString &percorso, const Orologio &orologio);
     static bool applicaRipristinoPendente(const QString &percorsoDatabase, QString *errore = nullptr);
+    // Se è stato preparato un azzeramento, cancella il database (e un eventuale
+    // ripristino in attesa) prima che venga aperto. Vero se l'ha applicato.
+    static bool applicaAzzeramentoPendente(const QString &percorsoDatabase, QString *errore = nullptr);
 
     ~ArchivioSqlite() override;
 
@@ -52,6 +55,7 @@ public:
     InformazioniArchivio informazioni() override;
     void creaSnapshot(const std::string &percorsoDestinazione) override;
     void preparaRipristino(const std::string &percorsoBackup) override;
+    void preparaAzzeramento() override;
     void inTransazione(const std::function<void()> &operazione) override;
 
     ArchivioSqlite(Chiave, QString nomeConnessione, QString percorso, const Orologio &orologio);

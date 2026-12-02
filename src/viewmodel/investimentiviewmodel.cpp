@@ -2,24 +2,15 @@
 
 #include "servizi/serviziinvestimenti.h"
 #include "viewmodel/formato.h"
+#include "viewmodel/preferenze.h"
 
-#include <QDir>
 #include <QLocale>
-#include <QSettings>
-#include <QStandardPaths>
 
 namespace bilancio {
 
 namespace {
 
 const QString chiaveIncludiEsterni = QStringLiteral("investimenti/includiEsterni");
-
-// Preferenze dell'interfaccia in un file accanto al database (cartella privata dell'app).
-QSettings preferenze()
-{
-    const QString cartella = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    return QSettings(QDir(cartella).filePath(QStringLiteral("impostazioni.ini")), QSettings::IniFormat);
-}
 
 } // namespace
 
@@ -28,7 +19,7 @@ InvestimentiViewModel::InvestimentiViewModel(ServizioInvestimenti &servizio, QOb
     , m_servizio(servizio)
 {
     // Preferenza dell'interruttore, ricordata tra un avvio e l'altro.
-    m_includiEsterni = preferenze().value(chiaveIncludiEsterni, false).toBool();
+    m_includiEsterni = preferenze::apri().value(chiaveIncludiEsterni, false).toBool();
     aggiorna();
 }
 
@@ -37,7 +28,7 @@ void InvestimentiViewModel::setIncludiEsterni(bool includi)
     if (includi == m_includiEsterni)
         return;
     m_includiEsterni = includi;
-    preferenze().setValue(chiaveIncludiEsterni, includi);
+    preferenze::apri().setValue(chiaveIncludiEsterni, includi);
     aggiorna();
 }
 

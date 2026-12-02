@@ -12,4 +12,9 @@ void ServizioBackup::ripristinaBackup(const std::string &percorsoBackup)
     m_archivio.preparaRipristino(percorsoBackup);
 }
 
+void ServizioBackup::preparaAzzeramento()
+{
+    m_archivio.preparaAzzeramento();
+}
+
 } // namespace bilancio

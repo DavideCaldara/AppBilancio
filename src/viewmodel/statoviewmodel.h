@@ -33,6 +33,7 @@ class StatoViewModel : public QObject
     Q_PROPERTY(QString esitoRipristino READ esitoRipristino NOTIFY statoCambiato)
     Q_PROPERTY(bool ripristinoPronto READ ripristinoPronto NOTIFY statoCambiato)
     Q_PROPERTY(QString esitoEsportazioneCsv READ esitoEsportazioneCsv NOTIFY statoCambiato)
+    Q_PROPERTY(QString esitoAzzeramento READ esitoAzzeramento NOTIFY statoCambiato)
     Q_PROPERTY(QString resocontoProva READ resocontoProva NOTIFY resocontoProvaCambiato)
 
 public:
@@ -55,6 +56,7 @@ public:
     QString esitoRipristino() const { return m_esitoRipristino; }
     bool ripristinoPronto() const { return m_ripristinoPronto; }
     QString esitoEsportazioneCsv() const { return m_esitoEsportazioneCsv; }
+    QString esitoAzzeramento() const { return m_esitoAzzeramento; }
     QString resocontoProva() const { return m_resocontoProva; }
 
     Q_INVOKABLE void aggiorna();
@@ -65,6 +67,9 @@ public:
     Q_INVOKABLE void esportaCsv(const QUrl &urlDestinazione);
     Q_INVOKABLE void condividiBackup();
     Q_INVOKABLE void condividiCsv();
+    // Prepara l'azzeramento di dati e preferenze, applicato alla riapertura.
+    // Vero se è pronto (l'app va chiusa); altrimenti l'errore è in esitoAzzeramento.
+    Q_INVOKABLE bool azzeraTutto();
 
 signals:
     void statoCambiato();
@@ -91,6 +96,7 @@ private:
     QString m_esitoRipristino;
     bool m_ripristinoPronto = false;
     QString m_esitoEsportazioneCsv;
+    QString m_esitoAzzeramento;
     QString m_resocontoProva;
 };
 

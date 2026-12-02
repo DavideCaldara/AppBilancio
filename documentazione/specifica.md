@@ -260,7 +260,7 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 
 **Investimenti:** elenco strumenti con valore, versato, rendimento e rendimento %; aggiornamento del valore con valutazione datata; patrimonio totale con interruttore «includi strumenti esterni».
 
-**Impostazioni:** categorie, conti, riconciliazione, backup/export/import, tema.
+**Impostazioni:** categorie, conti, riconciliazione, backup/export/import, tema (come il dispositivo, chiaro o scuro; ricordato in `impostazioni.ini`), azzeramento completo.
 
 ## 9. Import del foglio attuale
 
@@ -361,6 +361,7 @@ Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale
 - Esportazione e ripristino del **file del database** (con snapshot coerente tramite `VACUUM INTO`) ed export CSV, condivisibili con il menu di condivisione di Android.
 - Promemoria periodico di backup.
 - Database nella cartella privata dell'app.
+- **Azzeramento completo** dalle impostazioni, con due conferme (la prima suggerisce un backup): l'app si chiude e alla riapertura cancella database e preferenze, ripartendo come appena installata (conti e categorie iniziali). Come il ripristino, si applica all'avvio, prima di aprire il database.
 - Dopo la prima versione: cifratura con SQLCipher e blocco con biometria.
 
 ## 13. Predisposizione alla sincronizzazione

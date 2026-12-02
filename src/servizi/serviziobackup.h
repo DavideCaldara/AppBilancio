@@ -14,6 +14,8 @@ public:
 
     void creaBackup(const std::string &percorsoDestinazione);
     void ripristinaBackup(const std::string &percorsoBackup);
+    // Azzeramento completo, applicato al successivo avvio dell'app.
+    void preparaAzzeramento();
 
 private:
     Archivio &m_archivio;

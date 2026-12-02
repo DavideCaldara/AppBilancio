@@ -119,6 +119,36 @@ bool ArchivioSqlite::applicaRipristinoPendente(const QString &percorsoDatabase, 
     }
 }
 
+bool ArchivioSqlite::applicaAzzeramentoPendente(const QString &percorsoDatabase, QString *errore)
+{
+    const QString percorsoSegnale = percorsoDatabase + QStringLiteral(".azzeramento-pendente");
+    if (!QFileInfo::exists(percorsoSegnale))
+        return false;
+
+    // Il database e i suoi file di appoggio di SQLite, poi un ripristino in attesa:
+    // l'azzeramento vince su tutto.
+    const QStringList daCancellare = {
+        percorsoDatabase,
+        percorsoDatabase + QStringLiteral("-journal"),
+        percorsoDatabase + QStringLiteral("-wal"),
+        percorsoDatabase + QStringLiteral("-shm"),
+        percorsoDatabase + QStringLiteral(".ripristino-pendente"),
+    };
+    for (const QString &percorso : daCancellare) {
+        if (QFileInfo::exists(percorso) && !QFile::remove(percorso)) {
+            if (errore)
+                *errore = QStringLiteral("Impossibile cancellare %1").arg(QDir::toNativeSeparators(percorso));
+            return false;
+        }
+    }
+    if (!QFile::remove(percorsoSegnale)) {
+        if (errore)
+            *errore = QStringLiteral("Database azzerato, ma non è stato possibile rimuovere il file di segnale.");
+        return false;
+    }
+    return true;
+}
+
 std::unique_ptr<ArchivioSqlite> ArchivioSqlite::apri(const QString &percorso, const Orologio &orologio)
 {
     const QString nome = QStringLiteral("bilancio-") + sql::nuovoUuid();
@@ -315,6 +345,15 @@ void ArchivioSqlite::preparaRipristino(const std::string &percorsoBackup)
     const QString percorsoPendente = m_percorso + QStringLiteral(".ripristino-pendente");
     copiaFileAtomica(percorsoBackupAssoluto, percorsoPendente,
                      QStringLiteral("Impossibile preparare il ripristino: "));
+}
+
+void ArchivioSqlite::preparaAzzeramento()
+{
+    if (m_percorso == inMemoria)
+        throw ErroreDati("Non è possibile azzerare un database in memoria.");
+    QSaveFile segnale(m_percorso + QStringLiteral(".azzeramento-pendente"));
+    if (!segnale.open(QIODevice::WriteOnly) || segnale.write("azzeramento richiesto\n") < 0 || !segnale.commit())
+        throw ErroreDati("Impossibile preparare l'azzeramento: " + segnale.errorString().toStdString());
 }
 
 void ArchivioSqlite::inTransazione(const std::function<void()> &operazione)

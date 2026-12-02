@@ -17,6 +17,7 @@ ApplicationWindow {
     required property RegolaViewModel regola
     required property InvestimentiViewModel investimenti
     required property StrumentoViewModel strumento
+    required property PreferenzeViewModel preferenze
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
     property int sezione: 0
@@ -64,7 +65,8 @@ ApplicationWindow {
     title: qsTr("Bilancio")
 
     color: Stile.sfondo
-    Material.theme: Material.System
+    // Chiaro o scuro secondo la preferenza (o il dispositivo): Stile.scuro lo segue.
+    Material.theme: Stile.scuro ? Material.Dark : Material.Light
     Material.primary: Stile.accento
     Material.accent: Stile.accento
     Material.background: Stile.sfondo
@@ -194,6 +196,7 @@ ApplicationWindow {
                 }
                 PaginaImpostazioni {
                     stato: finestra.stato
+                    preferenze: finestra.preferenze
                     onApriRiconciliazione: {
                         finestra.riconciliazione.nuova()
                         pila.push(paginaRiconciliazione)

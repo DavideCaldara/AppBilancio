@@ -19,17 +19,19 @@
 #include "viewmodel/ricorrentiviewmodel.h"
 #include "viewmodel/riepilogoviewmodel.h"
 #include "viewmodel/statisticheviewmodel.h"
+#include "viewmodel/preferenze.h"
+#include "viewmodel/preferenzeviewmodel.h"
 #include "viewmodel/statoviewmodel.h"
 #include "viewmodel/strumentoviewmodel.h"
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QStandardPaths>
-#include <QStyleHints>
 #include <QtDebug>
 
 #include <cstdio>
@@ -73,15 +75,8 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("Bilancio"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
     QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
-    // Material su tutte le piattaforme: segue il tema chiaro/scuro del sistema.
+    // Material su tutte le piattaforme; il tema chiaro/scuro lo decidono le preferenze.
     QQuickStyle::setStyle(QStringLiteral("Material"));
-    // «--tema chiaro|scuro» (sviluppo): forza il tema invece di seguire il sistema.
-    if (const QStringList argomenti = QCoreApplication::arguments(); argomenti.contains(QStringLiteral("--tema"))) {
-        const qsizetype indice = argomenti.indexOf(QStringLiteral("--tema"));
-        if (indice + 1 < argomenti.size())
-            QGuiApplication::styleHints()->setColorScheme(argomenti.at(indice + 1) == QStringLiteral("scuro")
-                                                              ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
-    }
 
     // Composizione: orologio, archivio, servizi, viewmodel. L'ordine delle
     // dichiarazioni garantisce che il motore QML sia distrutto per primo.
@@ -96,6 +91,23 @@ int main(int argc, char *argv[])
     if (const qsizetype indice = argomentiAvvio.indexOf(QStringLiteral("--database"));
         indice >= 0 && indice + 1 < argomentiAvvio.size())
         percorsoDatabase = argomentiAvvio.at(indice + 1);
+
+    // Azzeramento richiesto dalle impostazioni: database e preferenze ripartono da zero.
+    QString erroreAzzeramento;
+    if (ArchivioSqlite::applicaAzzeramentoPendente(percorsoDatabase, &erroreAzzeramento)) {
+        QFile::remove(preferenze::percorso());
+        qInfo() << "Dati e preferenze azzerati all'avvio.";
+    } else if (!erroreAzzeramento.isEmpty()) {
+        qWarning().noquote() << "Azzeramento non riuscito:" << erroreAzzeramento;
+    }
+
+    // Tema dalle preferenze, prima di creare l'interfaccia.
+    // «--tema chiaro|scuro» (sviluppo): forza un tema per questa esecuzione, senza salvarlo.
+    PreferenzeViewModel preferenzeInterfaccia;
+    if (const qsizetype indice = argomentiAvvio.indexOf(QStringLiteral("--tema"));
+        indice >= 0 && indice + 1 < argomentiAvvio.size())
+        preferenzeInterfaccia.applicaTemporaneamente(argomentiAvvio.at(indice + 1) == QStringLiteral("scuro")
+                                                         ? PreferenzeViewModel::Scuro : PreferenzeViewModel::Chiaro);
 
     QString erroreRipristino;
     if (ArchivioSqlite::applicaRipristinoPendente(percorsoDatabase, &erroreRipristino))
@@ -185,6 +197,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("regola"), QVariant::fromValue(&regola)},
         {QStringLiteral("investimenti"), QVariant::fromValue(&investimenti)},
         {QStringLiteral("strumento"), QVariant::fromValue(&strumento)},
+        {QStringLiteral("preferenze"), QVariant::fromValue(&preferenzeInterfaccia)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

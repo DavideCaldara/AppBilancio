@@ -105,6 +105,10 @@ qt_add_executable(bilancio
     src/viewmodel/modellospese.h
     src/viewmodel/modulomovimentoviewmodel.cpp
     src/viewmodel/modulomovimentoviewmodel.h
+    src/viewmodel/preferenze.cpp
+    src/viewmodel/preferenze.h
+    src/viewmodel/preferenzeviewmodel.cpp
+    src/viewmodel/preferenzeviewmodel.h
     src/viewmodel/regolaviewmodel.cpp
     src/viewmodel/regolaviewmodel.h
     src/viewmodel/riconciliazioneviewmodel.cpp

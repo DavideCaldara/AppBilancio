@@ -482,17 +482,33 @@ ApplicationWindow {
         function onSalvato(dataIso) { finestra.home.mostraMeseDi(dataIso) }
     }
 
-    // Tasto «indietro» di Android: chiude la schermata aperta sopra le sezioni,
-    // poi torna alle sezioni visitate prima; l'app si chiude solo quando non
-    // resta niente a cui tornare. Sul desktop la X della finestra chiude e basta.
-    onClosing: (evento) => {
-        if (Qt.platform.os !== "android")
-            return
-        if (pila.depth > 1) {
-            evento.accepted = false
-            pila.pop()
-        } else if (tornaAllaSezionePrecedente()) {
-            evento.accepted = false
+    // Vero se il focus attivo è dentro un popup o dialogo aperto nell'overlay,
+    // così il tasto «indietro» chiude prima quello invece di cambiare pagina.
+    readonly property bool popupConFocusAperto: {
+        let item = activeFocusItem
+        const overlay = Overlay.overlay
+        while (item && overlay) {
+            if (item === overlay)
+                return true
+            item = item.parent
+        }
+        return false
+    }
+
+    // Tasto «indietro» di Android (in Qt 6.12 usa Shortcut "Back", non onClosing):
+    // chiude la schermata aperta sopra le sezioni, poi torna alle sezioni
+    // visitate prima; quando non resta niente a cui tornare lascia che Android
+    // mandi l'app in background. Sul desktop la X della finestra chiude e basta.
+    Shortcut {
+        sequences: ["Back"]
+        enabled: Qt.platform.os === "android"
+              && !finestra.popupConFocusAperto
+              && (pila.depth > 1 || finestra.sezione !== 0)
+        onActivated: {
+            if (pila.depth > 1)
+                pila.pop()
+            else
+                finestra.tornaAllaSezionePrecedente()
         }
     }
 

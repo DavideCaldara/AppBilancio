@@ -15,6 +15,7 @@
 
 namespace bilancio {
 
+class ServizioBenzina;
 class ServizioCategorie;
 class ServizioMovimenti;
 
@@ -51,9 +52,15 @@ class ModuloMovimentoViewModel : public QObject
     Q_PROPERTY(qint64 rimborsaId READ rimborsaId NOTIFY moduloCambiato)
     Q_PROPERTY(QString rimborsaTesto READ rimborsaTesto NOTIFY moduloCambiato)
     Q_PROPERTY(ModelloSpese *spese READ spese CONSTANT)
+    // Registro benzina: per un'uscita di carburante, km del contachilometri e
+    // litri (facoltativi); al salvataggio diventano un rifornimento collegato.
+    Q_PROPERTY(bool carburante READ carburante NOTIFY moduloCambiato)
+    Q_PROPERTY(QString kmTesto READ kmTesto WRITE setKmTesto NOTIFY moduloCambiato)
+    Q_PROPERTY(QString litriTesto READ litriTesto WRITE setLitriTesto NOTIFY moduloCambiato)
 
 public:
-    ModuloMovimentoViewModel(ServizioMovimenti &movimenti, ServizioCategorie &categorie, QObject *parent = nullptr);
+    ModuloMovimentoViewModel(ServizioMovimenti &movimenti, ServizioCategorie &categorie, ServizioBenzina &benzina,
+                             QObject *parent = nullptr);
 
     bool modifica() const { return m_movimento.id != 0; }
     qint64 idMovimento() const { return m_movimento.id; }
@@ -87,6 +94,11 @@ public:
     qint64 rimborsaId() const { return m_rimborsaId; }
     QString rimborsaTesto() const { return m_rimborsaTesto; }
     ModelloSpese *spese() { return &m_spese; }
+    bool carburante() const;
+    QString kmTesto() const { return m_kmTesto; }
+    void setKmTesto(const QString &testo);
+    QString litriTesto() const { return m_litriTesto; }
+    void setLitriTesto(const QString &testo);
 
     // Prepara il modulo per un movimento nuovo (uscita, data di oggi).
     Q_INVOKABLE void nuovo();
@@ -128,6 +140,7 @@ private:
 
     ServizioMovimenti &m_servizioMovimenti;
     ServizioCategorie &m_servizioCategorie;
+    ServizioBenzina &m_servizioBenzina;
 
     Movimento m_movimento; // quello caricato, per i campi che il modulo non tocca
     TipoMovimento m_tipo = TipoMovimento::Uscita;
@@ -142,6 +155,13 @@ private:
     QString m_avvisi;
     Id m_rimborsaId = 0;
     QString m_rimborsaTesto;
+    QString m_kmTesto;
+    QString m_litriTesto;
+    std::optional<Rifornimento> m_rifornimento; // quello collegato al movimento caricato
+
+    // Il rifornimento da salvare con il movimento, o vuoto se non ci sono km.
+    // In errori i problemi di km e litri.
+    std::optional<Rifornimento> rifornimentoDalModulo(const Movimento &movimento, QStringList &errori) const;
 
     Id m_contoCorrente = 0;
     Id m_contoInvestimenti = 0;

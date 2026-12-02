@@ -24,6 +24,8 @@ endfunction()
 
 # Dominio: C++ puro, nessuna dipendenza da Qt (non vede nemmeno gli header di Qt).
 add_library(bilancio_dominio STATIC
+    src/dominio/benzina.cpp
+    src/dominio/benzina.h
     src/dominio/calcolosaldi.cpp
     src/dominio/calcolosaldi.h
     src/dominio/data.cpp
@@ -63,6 +65,8 @@ bilancio_imposta_avvisi(bilancio_dati)
 
 # Servizi applicativi (casi d'uso): C++ puro, parlano col dominio e con le interfacce dei repository.
 add_library(bilancio_servizi STATIC
+    src/servizi/serviziobenzina.cpp
+    src/servizi/serviziobenzina.h
     src/servizi/serviziobackup.cpp
     src/servizi/serviziobackup.h
     src/servizi/servizioesportazionecsv.cpp
@@ -92,6 +96,8 @@ bilancio_imposta_avvisi(bilancio_servizi)
 
 qt_add_executable(bilancio
     src/main.cpp
+    src/viewmodel/benzinaviewmodel.cpp
+    src/viewmodel/benzinaviewmodel.h
     src/viewmodel/categorieviewmodel.cpp
     src/viewmodel/categorieviewmodel.h
     src/viewmodel/formato.h
@@ -151,6 +157,7 @@ qt_add_qml_module(bilancio
         qml/IconaCategoria.qml
         qml/Tendina.qml
         qml/Main.qml
+        qml/PaginaBenzina.qml
         qml/PaginaCategorie.qml
         qml/PaginaImpostazioni.qml
         qml/PaginaInvestimenti.qml

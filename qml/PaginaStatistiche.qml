@@ -10,6 +10,8 @@ Page {
 
     required property StatisticheViewModel statistiche
 
+    signal apriBenzina()
+
     DialogoMese {
         id: sceltaMese
         meseIso: pagina.statistiche.meseIso
@@ -250,6 +252,38 @@ Page {
                 mesi: pagina.statistiche.andamento
                 crescita: pagina.crescitaBarre
                 onSceltoMese: (meseIso) => pagina.statistiche.mostraMese(meseIso)
+            }
+
+            // Registro benzina: un collegamento discreto in fondo.
+            ItemDelegate {
+                id: collegamentoBenzina
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                leftPadding: 16
+                rightPadding: 16
+                onClicked: pagina.apriBenzina()
+                background: Rectangle {
+                    radius: Stile.raggioCampo
+                    color: collegamentoBenzina.pressed ? Stile.tenue : "transparent"
+                    border.color: Stile.separatore
+                }
+                contentItem: RowLayout {
+                    spacing: 12
+                    Icona {
+                        nome: "carburante"
+                        width: 20
+                        height: 20
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Registro benzina")
+                        color: Stile.testoSecondario
+                    }
+                    Label {
+                        text: "›"
+                        color: Stile.testoSecondario
+                    }
+                }
             }
 
             Item { Layout.preferredHeight: 24 }

@@ -20,6 +20,7 @@ ApplicationWindow {
     required property PreferenzeViewModel preferenze
     required property CategorieViewModel categorie
     required property NovitaViewModel novita
+    required property BenzinaViewModel benzina
 
     // Dopo un aggiornamento si aprono le novità della versione.
     Component.onCompleted: if (novita.daMostrare) pila.push(paginaNovita, { allAvvio: true })
@@ -297,6 +298,7 @@ ApplicationWindow {
                         anchors.fill: parent
                         statistiche: finestra.statistiche
                         largo: finestra.largo
+                        onApriBenzina: pila.push(paginaBenzina)
                     }
                 }
                 SezioneAnimata {
@@ -397,6 +399,16 @@ ApplicationWindow {
 
         PaginaRiconciliazione {
             riconciliazione: finestra.riconciliazione
+            largo: finestra.largo
+            onChiudi: pila.pop()
+        }
+    }
+
+    Component {
+        id: paginaBenzina
+
+        PaginaBenzina {
+            benzina: finestra.benzina
             largo: finestra.largo
             onChiudi: pila.pop()
         }

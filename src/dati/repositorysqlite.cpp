@@ -975,4 +975,37 @@ void RepositorioRifornimentiSqlite::inserisci(Rifornimento &rifornimento)
     rifornimento.traccia = std::move(traccia);
 }
 
+void RepositorioRifornimentiSqlite::aggiorna(Rifornimento &rifornimento)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE rifornimento SET data = ?, km_totali = ?, importo_centesimi = ?, litri = ?, movimento_id = ?,"
+        " nota = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(testo(rifornimento.data.iso()));
+    q.addBindValue(static_cast<qint64>(rifornimento.kmTotali));
+    q.addBindValue(static_cast<qint64>(rifornimento.importo.centesimi()));
+    q.addBindValue(rifornimento.litri ? QVariant(*rifornimento.litri) : QVariant());
+    q.addBindValue(valore(rifornimento.movimentoId));
+    q.addBindValue(valore(rifornimento.nota));
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(rifornimento.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Rifornimento da aggiornare non trovato: " + std::to_string(rifornimento.id));
+    rifornimento.traccia.aggiornatoIl = adesso;
+}
+
+void RepositorioRifornimentiSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE rifornimento SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Rifornimento da eliminare non trovato: " + std::to_string(id));
+}
+
 } // namespace bilancio

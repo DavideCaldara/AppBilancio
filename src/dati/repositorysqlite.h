@@ -148,6 +148,8 @@ public:
 
     std::vector<Rifornimento> tutti() override;
     void inserisci(Rifornimento &rifornimento) override;
+    void aggiorna(Rifornimento &rifornimento) override;
+    void elimina(Id id) override;
 
 private:
     QSqlDatabase m_db;

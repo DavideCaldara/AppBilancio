@@ -1,6 +1,7 @@
 #include "viewmodel/modulomovimentoviewmodel.h"
 
 #include "dominio/investimenti.h"
+#include "servizi/serviziobenzina.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
 #include "viewmodel/formato.h"
@@ -29,10 +30,11 @@ QString testoTipo(TipoMovimento tipo)
 } // namespace
 
 ModuloMovimentoViewModel::ModuloMovimentoViewModel(ServizioMovimenti &movimenti, ServizioCategorie &categorie,
-                                                   QObject *parent)
+                                                   ServizioBenzina &benzina, QObject *parent)
     : QObject(parent)
     , m_servizioMovimenti(movimenti)
     , m_servizioCategorie(categorie)
+    , m_servizioBenzina(benzina)
     , m_data(movimenti.oggi())
     , m_categorie(this)
     , m_spese(this)
@@ -255,6 +257,9 @@ void ModuloMovimentoViewModel::azzera(bool conservaTipoEData)
     m_avvisi.clear();
     m_rimborsaId = 0;
     m_rimborsaTesto.clear();
+    m_kmTesto.clear();
+    m_litriTesto.clear();
+    m_rifornimento.reset();
     caricaConti();
     caricaCategorie();
     m_suggerimenti.clear();
@@ -298,6 +303,15 @@ bool ModuloMovimentoViewModel::carica(qint64 id)
         collegaSpesa(*movimento->rimborsaMovimentoId);
     caricaCategorie();
     m_categoriaId = movimento->categoriaId.value_or(0); // anche se archiviata, resta quella del movimento
+    try {
+        m_rifornimento = m_servizioBenzina.perMovimento(movimento->id);
+    } catch (const std::exception &) {
+        m_rifornimento.reset(); // il registro è un di più: il movimento si modifica lo stesso
+    }
+    if (m_rifornimento) {
+        m_kmTesto = QString::number(m_rifornimento->kmTotali);
+        m_litriTesto = m_rifornimento->litri ? QLocale().toString(*m_rifornimento->litri, 'f', 2) : QString();
+    }
     emit moduloCambiato();
     return true;
 }
@@ -388,9 +402,23 @@ bool ModuloMovimentoViewModel::salvaInterno()
     }
     Movimento m = movimentoDalModulo();
 
+    // Km e litri si controllano prima: un errore lì non deve lasciare il
+    // movimento salvato senza il suo rifornimento.
+    QStringList erroriRifornimento;
+    std::optional<Rifornimento> rifornimento = rifornimentoDalModulo(m, erroriRifornimento);
+    if (!erroriRifornimento.isEmpty()) {
+        m_errori = erroriRifornimento.join(u'\n');
+        emit moduloCambiato();
+        return false;
+    }
+
     std::vector<std::string> errori;
     try {
         errori = m.id == 0 ? m_servizioMovimenti.registra(m) : m_servizioMovimenti.aggiorna(m);
+        if (errori.empty() && rifornimento) {
+            rifornimento->movimentoId = m.id;
+            errori = m_servizioBenzina.salva(*rifornimento);
+        }
     } catch (const std::exception &errore) {
         errori.emplace_back(errore.what());
     }
@@ -408,6 +436,70 @@ bool ModuloMovimentoViewModel::salvaInterno()
     m_errori.clear();
     emit salvato(QString::fromStdString(m.data.iso()));
     return true;
+}
+
+bool ModuloMovimentoViewModel::carburante() const
+{
+    if (m_tipo != TipoMovimento::Uscita || m_categoriaId == 0)
+        return false;
+    try {
+        return m_servizioBenzina.categoriaCarburante(m_categoriaId);
+    } catch (const std::exception &) {
+        return false;
+    }
+}
+
+void ModuloMovimentoViewModel::setKmTesto(const QString &testo)
+{
+    if (testo == m_kmTesto)
+        return;
+    m_kmTesto = testo;
+    emit moduloCambiato();
+}
+
+void ModuloMovimentoViewModel::setLitriTesto(const QString &testo)
+{
+    if (testo == m_litriTesto)
+        return;
+    m_litriTesto = testo;
+    emit moduloCambiato();
+}
+
+std::optional<Rifornimento> ModuloMovimentoViewModel::rifornimentoDalModulo(const Movimento &movimento,
+                                                                            QStringList &errori) const
+{
+    QString km = m_kmTesto;
+    km.remove(QLatin1Char('.')).remove(QLatin1Char(' '));
+    if (!carburante() || km.trimmed().isEmpty())
+        return std::nullopt; // senza km il registro resta com'è
+
+    Rifornimento rifornimento = m_rifornimento.value_or(Rifornimento{});
+    bool ok = false;
+    rifornimento.kmTotali = km.trimmed().toLongLong(&ok);
+    if (!ok) {
+        errori << tr("I km del contachilometri vanno scritti solo con le cifre.");
+        return std::nullopt;
+    }
+    QString litri = m_litriTesto.trimmed().replace(QLatin1Char(','), QLatin1Char('.'));
+    if (litri.isEmpty()) {
+        rifornimento.litri.reset();
+    } else {
+        const double valore = litri.toDouble(&ok);
+        if (!ok) {
+            errori << tr("I litri non sono un numero valido.");
+            return std::nullopt;
+        }
+        rifornimento.litri = valore;
+    }
+    rifornimento.data = movimento.data;
+    rifornimento.importo = movimento.importo;
+    try {
+        for (const std::string &errore : m_servizioBenzina.verifica(rifornimento))
+            errori << QString::fromStdString(errore);
+    } catch (const std::exception &errore) {
+        errori << QString::fromUtf8(errore.what());
+    }
+    return rifornimento;
 }
 
 bool ModuloMovimentoViewModel::salva()

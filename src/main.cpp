@@ -1,5 +1,6 @@
 #include "dati/archiviosqlite.h"
 #include "dati/orologiosistema.h"
+#include "servizi/serviziobenzina.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziobackup.h"
 #include "servizi/servizioesportazionecsv.h"
@@ -11,6 +12,7 @@
 #include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
+#include "viewmodel/benzinaviewmodel.h"
 #include "viewmodel/categorieviewmodel.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/novitaviewmodel.h"
@@ -155,6 +157,7 @@ int main(int argc, char *argv[])
     ServizioRiconciliazione servizioRiconciliazione(*archivio, orologio);
     ServizioRicorrenze servizioRicorrenze(*archivio, orologio);
     ServizioInvestimenti servizioInvestimenti(*archivio, orologio);
+    ServizioBenzina servizioBenzina(*archivio, orologio);
 
     // Le spese ricorrenti scadute si registrano prima di costruire la home,
     // così la prima schermata mostra già i movimenti generati (sezione 10).
@@ -164,7 +167,7 @@ int main(int argc, char *argv[])
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, &servizioBackup,
                          &servizioEsportazioneCsv, erroreAvvio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
-    ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie);
+    ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie, servizioBenzina);
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);
     RiconciliazioneViewModel riconciliazione(servizioRiconciliazione);
     StatisticheViewModel statistiche(servizioSaldi, servizioMovimenti);
@@ -173,6 +176,7 @@ int main(int argc, char *argv[])
     StrumentoViewModel strumento(servizioInvestimenti);
     CategorieViewModel gestioneCategorie(servizioCategorie);
     NovitaViewModel novita;
+    BenzinaViewModel benzina(servizioBenzina);
 
     // Una regola salvata può avere arretrati da registrare subito; i movimenti
     // generati aggiornano la home.
@@ -209,6 +213,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("preferenze"), QVariant::fromValue(&preferenzeInterfaccia)},
         {QStringLiteral("categorie"), QVariant::fromValue(&gestioneCategorie)},
         {QStringLiteral("novita"), QVariant::fromValue(&novita)},
+        {QStringLiteral("benzina"), QVariant::fromValue(&benzina)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

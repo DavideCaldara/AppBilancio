@@ -153,6 +153,39 @@ Page {
                     categoriaId: pagina.modulo.categoriaId
                     onScelta: (idCategoria) => pagina.modulo.categoriaId = idCategoria
                 }
+
+                // Carburante: km e litri per il registro benzina (facoltativi).
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    visible: pagina.modulo.carburante
+                    spacing: 6
+                    Label {
+                        text: qsTr("Registro benzina")
+                        color: Stile.testoSecondario
+                        font.pixelSize: 13
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        CampoTesto {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 3
+                            placeholderText: qsTr("Km sul contachilometri")
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            text: pagina.modulo.kmTesto
+                            onTextEdited: pagina.modulo.kmTesto = text
+                        }
+                        CampoTesto {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 2
+                            placeholderText: qsTr("Litri")
+                            inputMethodHints: Qt.ImhFormattedNumbersOnly
+                            text: pagina.modulo.litriTesto
+                            onTextEdited: pagina.modulo.litriTesto = text
+                        }
+                    }
+                }
             }
 
             // --- Rimborso di una spesa (solo entrate) --------------------------------

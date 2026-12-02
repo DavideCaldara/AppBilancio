@@ -23,6 +23,8 @@ ApplicationWindow {
     required property CategorieViewModel categorie
     required property NovitaViewModel novita
     required property BenzinaViewModel benzina
+    required property SalvadanaiViewModel salvadanai
+    required property SalvadanaioViewModel salvadanaio
 
     // Dopo un aggiornamento si aprono le novità della versione.
     Component.onCompleted: if (novita.daMostrare) pila.push(paginaNovita, { allAvvio: true })
@@ -329,7 +331,16 @@ ApplicationWindow {
                     PaginaInvestimenti {
                         anchors.fill: parent
                         investimenti: finestra.investimenti
+                        salvadanai: finestra.salvadanai
                         largo: finestra.largo
+                        onNuovoSalvadanaio: {
+                            finestra.salvadanaio.nuovo()
+                            pila.push(paginaSalvadanaio)
+                        }
+                        onApriSalvadanaio: (idSalvadanaio) => {
+                            if (finestra.salvadanaio.carica(idSalvadanaio))
+                                pila.push(paginaSalvadanaio)
+                        }
                         onNuovoStrumento: {
                             finestra.strumento.nuovo()
                             pila.push(paginaStrumento)
@@ -409,6 +420,19 @@ ApplicationWindow {
             riconciliazione: finestra.riconciliazione
             largo: finestra.largo
             onChiudi: pila.pop()
+        }
+    }
+
+    Component {
+        id: paginaSalvadanaio
+
+        PaginaSalvadanaio {
+            salvadanaio: finestra.salvadanaio
+            largo: finestra.largo
+            onChiudi: {
+                pila.pop()
+                finestra.salvadanai.aggiorna()
+            }
         }
     }
 

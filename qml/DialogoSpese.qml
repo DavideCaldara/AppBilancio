@@ -4,13 +4,16 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Scelta della spesa che un'entrata rimborsa: uscite degli ultimi sei mesi, con ricerca.
+// Scelta di un'uscita degli ultimi sei mesi, con ricerca: la spesa che un'entrata
+// rimborsa o l'acquisto che conclude un salvadanaio. La sorgente è il viewmodel
+// che offre spese, cercaSpese(testo) e collegaSpesa(id).
 Dialog {
     id: dialogo
 
-    required property ModuloMovimentoViewModel modulo
+    required property var sorgente
+    property string titolo: qsTr("Quale spesa rimborsa?")
 
-    title: qsTr("Quale spesa rimborsa?")
+    title: titolo
     modal: true
     standardButtons: Dialog.Cancel
     anchors.centerIn: Overlay.overlay
@@ -19,7 +22,7 @@ Dialog {
 
     onAboutToShow: {
         ricerca.text = ""
-        modulo.cercaSpese("")
+        sorgente.cercaSpese("")
     }
 
     ColumnLayout {
@@ -30,7 +33,7 @@ Dialog {
             id: ricerca
             Layout.fillWidth: true
             placeholderText: qsTr("Cerca per descrizione")
-            onTextEdited: dialogo.modulo.cercaSpese(text)
+            onTextEdited: dialogo.sorgente.cercaSpese(text)
         }
 
         ListView {
@@ -38,7 +41,7 @@ Dialog {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: dialogo.modulo.spese
+            model: dialogo.sorgente.spese
 
             delegate: ItemDelegate {
                 id: voce
@@ -50,7 +53,7 @@ Dialog {
 
                 width: elenco.width
                 onClicked: {
-                    dialogo.modulo.collegaSpesa(idSpesa)
+                    dialogo.sorgente.collegaSpesa(idSpesa)
                     dialogo.close()
                 }
 

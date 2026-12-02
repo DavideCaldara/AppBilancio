@@ -18,6 +18,7 @@ class RepositorioOccorrenzeSqlite;
 class RepositorioStrumentiSqlite;
 class RepositorioValutazioniSqlite;
 class RepositorioRifornimentiSqlite;
+class RepositorioSalvadanaiSqlite;
 
 // Archivio su un file SQLite: apre la connessione, attiva le chiavi esterne,
 // applica le migrazioni e possiede i repository.
@@ -52,6 +53,7 @@ public:
     RepositorioStrumenti &strumenti() override;
     RepositorioValutazioni &valutazioni() override;
     RepositorioRifornimenti &rifornimenti() override;
+    RepositorioSalvadanai &salvadanai() override;
     InformazioniArchivio informazioni() override;
     void creaSnapshot(const std::string &percorsoDestinazione) override;
     void preparaRipristino(const std::string &percorsoBackup) override;
@@ -73,6 +75,7 @@ private:
     std::unique_ptr<RepositorioStrumentiSqlite> m_strumenti;
     std::unique_ptr<RepositorioValutazioniSqlite> m_valutazioni;
     std::unique_ptr<RepositorioRifornimentiSqlite> m_rifornimenti;
+    std::unique_ptr<RepositorioSalvadanaiSqlite> m_salvadanai;
 };
 
 } // namespace bilancio

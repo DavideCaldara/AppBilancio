@@ -928,6 +928,193 @@ void RepositorioRiconciliazioniSqlite::elimina(Id id)
 }
 
 // ============================================================================
+// Salvadanai
+// ============================================================================
+
+namespace {
+
+QVariant importoOpzionale(const std::optional<Denaro> &importo)
+{
+    return importo ? QVariant(static_cast<qint64>(importo->centesimi())) : QVariant();
+}
+
+void legaCampiSalvadanaio(QSqlQuery &q, const Salvadanaio &s)
+{
+    q.addBindValue(testo(s.nome));
+    q.addBindValue(importoOpzionale(s.obiettivo));
+    q.addBindValue(valore(s.dataObiettivo));
+    q.addBindValue(valore(s.icona));
+    q.addBindValue(valore(s.colore));
+    q.addBindValue(valore(s.conclusoIl));
+    q.addBindValue(valore(s.movimentoId));
+}
+
+} // namespace
+
+std::vector<Salvadanaio> RepositorioSalvadanaiSqlite::leggi(const QString &condizione, std::optional<Id> id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT id, nome, obiettivo_centesimi, data_obiettivo, icona, colore, concluso_il, movimento_id,"
+        " uuid, creato_il, aggiornato_il, eliminato_il"
+        " FROM salvadanaio WHERE eliminato_il IS NULL%1 ORDER BY nome COLLATE NOCASE, id").arg(condizione));
+    if (id)
+        q.addBindValue(static_cast<qint64>(*id));
+    esegui(q);
+    std::vector<Salvadanaio> risultato;
+    while (q.next()) {
+        Salvadanaio s;
+        s.id = q.value(0).toLongLong();
+        s.nome = stringa(q.value(1));
+        if (!q.value(2).isNull())
+            s.obiettivo = Denaro::daCentesimi(q.value(2).toLongLong());
+        s.dataObiettivo = dataOpzionale(q.value(3));
+        s.icona = testoOpzionale(q.value(4));
+        s.colore = testoOpzionale(q.value(5));
+        s.conclusoIl = dataOpzionale(q.value(6));
+        s.movimentoId = idOpzionale(q.value(7));
+        s.traccia = leggiTraccia(q, 8);
+        risultato.push_back(std::move(s));
+    }
+    return risultato;
+}
+
+std::vector<Salvadanaio> RepositorioSalvadanaiSqlite::tutti()
+{
+    return leggi(QString(), std::nullopt);
+}
+
+std::optional<Salvadanaio> RepositorioSalvadanaiSqlite::perId(Id id)
+{
+    std::vector<Salvadanaio> trovati = leggi(QStringLiteral(" AND id = ?"), id);
+    if (trovati.empty())
+        return std::nullopt;
+    return std::move(trovati.front());
+}
+
+void RepositorioSalvadanaiSqlite::inserisci(Salvadanaio &salvadanaio)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO salvadanaio(nome, obiettivo_centesimi, data_obiettivo, icona, colore, concluso_il,"
+        " movimento_id, uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+    legaCampiSalvadanaio(q, salvadanaio);
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    salvadanaio.id = q.lastInsertId().toLongLong();
+    salvadanaio.traccia = std::move(traccia);
+}
+
+void RepositorioSalvadanaiSqlite::aggiorna(Salvadanaio &salvadanaio)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE salvadanaio SET nome = ?, obiettivo_centesimi = ?, data_obiettivo = ?, icona = ?, colore = ?,"
+        " concluso_il = ?, movimento_id = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    legaCampiSalvadanaio(q, salvadanaio);
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(salvadanaio.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Salvadanaio da aggiornare non trovato: " + std::to_string(salvadanaio.id));
+    salvadanaio.traccia.aggiornatoIl = adesso;
+}
+
+void RepositorioSalvadanaiSqlite::elimina(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE salvadanaio SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Salvadanaio da eliminare non trovato: " + std::to_string(id));
+
+    QSqlQuery quote = prepara(m_db, QStringLiteral(
+        "UPDATE quota_salvadanaio SET eliminato_il = ?, aggiornato_il = ?"
+        " WHERE salvadanaio_id = ? AND eliminato_il IS NULL"));
+    quote.addBindValue(adesso);
+    quote.addBindValue(adesso);
+    quote.addBindValue(static_cast<qint64>(id));
+    esegui(quote);
+}
+
+std::vector<QuotaSalvadanaio> RepositorioSalvadanaiSqlite::quote()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT id, salvadanaio_id, data, importo_centesimi, chi, nota,"
+        " uuid, creato_il, aggiornato_il, eliminato_il"
+        " FROM quota_salvadanaio WHERE eliminato_il IS NULL ORDER BY data DESC, id DESC"));
+    esegui(q);
+    std::vector<QuotaSalvadanaio> risultato;
+    while (q.next()) {
+        QuotaSalvadanaio quota;
+        quota.id = q.value(0).toLongLong();
+        quota.salvadanaioId = q.value(1).toLongLong();
+        quota.data = data(q.value(2));
+        quota.importo = Denaro::daCentesimi(q.value(3).toLongLong());
+        quota.chi = testoOpzionale(q.value(4));
+        quota.nota = testoOpzionale(q.value(5));
+        quota.traccia = leggiTraccia(q, 6);
+        risultato.push_back(std::move(quota));
+    }
+    return risultato;
+}
+
+void RepositorioSalvadanaiSqlite::inserisciQuota(QuotaSalvadanaio &quota)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO quota_salvadanaio(salvadanaio_id, data, importo_centesimi, chi, nota,"
+        " uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?, ?, ?, ?)"));
+    q.addBindValue(static_cast<qint64>(quota.salvadanaioId));
+    q.addBindValue(testo(quota.data.iso()));
+    q.addBindValue(static_cast<qint64>(quota.importo.centesimi()));
+    q.addBindValue(valore(quota.chi));
+    q.addBindValue(valore(quota.nota));
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    quota.id = q.lastInsertId().toLongLong();
+    quota.traccia = std::move(traccia);
+}
+
+void RepositorioSalvadanaiSqlite::aggiornaQuota(QuotaSalvadanaio &quota)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE quota_salvadanaio SET data = ?, importo_centesimi = ?, chi = ?, nota = ?, aggiornato_il = ?"
+        " WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(testo(quota.data.iso()));
+    q.addBindValue(static_cast<qint64>(quota.importo.centesimi()));
+    q.addBindValue(valore(quota.chi));
+    q.addBindValue(valore(quota.nota));
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(quota.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Quota da aggiornare non trovata: " + std::to_string(quota.id));
+    quota.traccia.aggiornatoIl = adesso;
+}
+
+void RepositorioSalvadanaiSqlite::eliminaQuota(Id id)
+{
+    const QString adesso = testo(m_orologio.istanteUtc());
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE quota_salvadanaio SET eliminato_il = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(adesso);
+    q.addBindValue(adesso);
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Quota da eliminare non trovata: " + std::to_string(id));
+}
+
+// ============================================================================
 // Rifornimenti
 // ============================================================================
 

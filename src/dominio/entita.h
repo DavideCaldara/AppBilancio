@@ -159,6 +159,34 @@ struct Riconciliazione
     std::optional<std::string> nota;
 };
 
+// Salvadanaio (sezione 8): soldi del conto messi da parte per uno scopo. Le
+// quote non sono movimenti: non cambiano saldi né statistiche.
+struct Salvadanaio
+{
+    Id id = 0;
+    Tracciamento traccia;
+    std::string nome;
+    std::optional<Denaro> obiettivo;           // somma da raggiungere, facoltativa
+    std::optional<Data> dataObiettivo;         // entro quando, facoltativa
+    std::optional<std::string> icona;          // come le categorie
+    std::optional<std::string> colore;         // «#rrggbb»
+    std::optional<Data> conclusoIl;            // valorizzata quando lo scopo è raggiunto
+    std::optional<Id> movimentoId;             // l'acquisto collegato alla conclusione
+
+    bool concluso() const { return conclusoIl.has_value(); }
+};
+
+struct QuotaSalvadanaio
+{
+    Id id = 0;
+    Tracciamento traccia;
+    Id salvadanaioId = 0;
+    Data data;
+    Denaro importo;                            // sempre positivo
+    std::optional<std::string> chi;            // chi l'ha messa (testo libero)
+    std::optional<std::string> nota;
+};
+
 struct Rifornimento
 {
     Id id = 0;

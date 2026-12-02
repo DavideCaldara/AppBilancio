@@ -1,6 +1,7 @@
 #include "dati/archiviosqlite.h"
 #include "dati/orologiosistema.h"
 #include "servizi/serviziobenzina.h"
+#include "servizi/serviziosalvadanai.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziobackup.h"
 #include "servizi/servizioesportazionecsv.h"
@@ -13,6 +14,8 @@
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
 #include "viewmodel/benzinaviewmodel.h"
+#include "viewmodel/salvadanaioviewmodel.h"
+#include "viewmodel/salvadanaiviewmodel.h"
 #include "viewmodel/categorieviewmodel.h"
 #include "viewmodel/homeviewmodel.h"
 #include "viewmodel/novitaviewmodel.h"
@@ -158,6 +161,7 @@ int main(int argc, char *argv[])
     ServizioRicorrenze servizioRicorrenze(*archivio, orologio);
     ServizioInvestimenti servizioInvestimenti(*archivio, orologio);
     ServizioBenzina servizioBenzina(*archivio, orologio);
+    ServizioSalvadanai servizioSalvadanai(*archivio, orologio);
 
     // Le spese ricorrenti scadute si registrano prima di costruire la home,
     // così la prima schermata mostra già i movimenti generati (sezione 10).
@@ -177,6 +181,9 @@ int main(int argc, char *argv[])
     CategorieViewModel gestioneCategorie(servizioCategorie);
     NovitaViewModel novita;
     BenzinaViewModel benzina(servizioBenzina);
+    SalvadanaiViewModel salvadanai(servizioSalvadanai);
+    SalvadanaioViewModel salvadanaio(servizioSalvadanai, servizioMovimenti);
+    QObject::connect(&salvadanaio, &SalvadanaioViewModel::salvadanaiCambiati, &salvadanai, &SalvadanaiViewModel::aggiorna);
 
     // Una regola salvata può avere arretrati da registrare subito; i movimenti
     // generati aggiornano la home.
@@ -214,6 +221,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("categorie"), QVariant::fromValue(&gestioneCategorie)},
         {QStringLiteral("novita"), QVariant::fromValue(&novita)},
         {QStringLiteral("benzina"), QVariant::fromValue(&benzina)},
+        {QStringLiteral("salvadanai"), QVariant::fromValue(&salvadanai)},
+        {QStringLiteral("salvadanaio"), QVariant::fromValue(&salvadanaio)},
     });
     motore.loadFromModule("Bilancio", "Main");
 

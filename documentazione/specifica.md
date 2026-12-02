@@ -29,7 +29,7 @@ Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo
 - Budget per categoria
 - Crediti e debiti verso persone
 - Cifratura del database (SQLCipher), blocco biometrico
-- **Salvadanaio (idea da valutare):** accantonare un importo periodico (per esempio 10 € al mese) per un obiettivo, senza che il denaro esca dal conto corrente. Sarebbe un accantonamento virtuale: il saldo reale resta invariato e la quota accantonata si sottrae solo dalla liquidità libera. Richiederà tabelle dedicate (obiettivi e accantonamenti), da progettare più avanti.
+- **Salvadanai (realizzati in M10):** soldi del conto corrente messi da parte per uno scopo, anche da più persone, senza che escano dal conto. È un accantonamento virtuale: saldi, liquidità e statistiche non cambiano. Dettagli nelle sezioni 5, 6 e 8.
 
 ## 3. Stack, strumenti e vincoli
 
@@ -172,6 +172,20 @@ CREATE TABLE rifornimento(
   km_totali INTEGER NOT NULL, importo_centesimi INTEGER NOT NULL, litri REAL,
   movimento_id INTEGER REFERENCES movimento(id), nota TEXT);
 
+CREATE TABLE salvadanaio(                     -- migrazione 6 (M10)
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
+  obiettivo_centesimi INTEGER CHECK(obiettivo_centesimi IS NULL OR obiettivo_centesimi > 0),
+  data_obiettivo TEXT,                          -- ultimo giorno del mese obiettivo
+  icona TEXT, colore TEXT,
+  concluso_il TEXT,                             -- data della conclusione
+  movimento_id INTEGER REFERENCES movimento(id));  -- l'acquisto collegato
+
+CREATE TABLE quota_salvadanaio(               -- migrazione 6 (M10)
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,
+  salvadanaio_id INTEGER NOT NULL REFERENCES salvadanaio(id), data TEXT NOT NULL,
+  importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0),
+  chi TEXT, nota TEXT);                         -- chi: testo libero, «Io» se non indicato
+
 CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo, versione schema…
 ```
 
@@ -204,6 +218,11 @@ CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo,
 - **Ordinamento** movimenti: data decrescente, poi `id` decrescente.
 - **Cancellazione:** sempre logica (`eliminato_il`).
 - **Importi:** parsing di `12,50` e `12.50`, formattazione `it_IT` con simbolo €.
+- **Salvadanai (M10):** le quote sono un'annotazione, non movimenti: non toccano saldi, liquidità, entrate, uscite o statistiche. Quando un'altra persona passa la sua quota (per esempio via PayPal e poi sul conto), l'arrivo sul conto si registra come entrata normale e la quota a parte.
+  - Accantonato = somma delle quote; totale messo da parte = somma dei salvadanai non conclusi.
+  - Con un obiettivo: mancante = obiettivo − accantonato (non sotto zero) e avanzamento in millesimi, al massimo 1000.
+  - Con obiettivo e data (un mese): mesi rimanenti = mesi dal mese in corso a quello della data, contando il mese in corso solo se non ha ancora una quota, e almeno 1 fino al mese della data (0 se la data è passata). Quota suggerita = mancante / mesi rimanenti, arrotondata per eccesso al centesimo.
+  - La data di una quota non può essere futura; un salvadanaio concluso non accetta quote finché non si riapre. Eliminare un salvadanaio elimina (logicamente) anche le sue quote.
 
 ## 7. Categorie
 
@@ -271,6 +290,8 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 **Ricorrenti:** elenco regole, prossime scadenze, occorrenze da confermare.
 
 **Investimenti:** elenco strumenti con valore, versato, rendimento e rendimento %; aggiornamento del valore con valutazione datata; patrimonio totale con interruttore «includi strumenti esterni».
+
+**Salvadanai (M10):** riquadro nella sezione Investimenti, sotto il patrimonio, con il totale messo da parte (sempre sul conto corrente) e una riga per salvadanaio aperto: icona, nome, «accantonato di obiettivo», barra di avanzamento, quanto manca ed entro quando; i conclusi si mostrano con un interruttore. La home non cambia. La pagina del salvadanaio mostra avanzamento e quota suggerita al mese, le quote (si aggiungono a mano con il tastierino, si toccano per modificarle o eliminarle) e i dati: nome, obiettivo e mese facoltativi, icona (predefinita il porcellino) e colore (predefinito rosa) scelti come per le categorie. «Chi l'ha messa» è un testo libero con i nomi già usati come scorciatoie; vuoto vale «Io». Tenendo premuto un nome lo si toglie dai suggerimenti (le quote non cambiano; l'elenco dei nomi nascosti sta in `impostazioni.ini` e un nome riscritto in una quota torna). «Concludi» chiude il salvadanaio a oggi, collegando facoltativamente l'uscita dell'acquisto scelta tra quelle degli ultimi sei mesi; «Riapri» lo riporta tra gli aperti.
 
 **Novità:** dopo un aggiornamento, alla prima apertura compare la pagina «Novità» con le novità della versione; la cronologia delle versioni resta consultabile dalle impostazioni. Le novità stanno in `qml/novita.json`; la versione viene da `project(... VERSION ...)` in `CMakeLists.txt`, l'ultima vista si ricorda in `impostazioni.ini`.
 
@@ -398,10 +419,11 @@ Una tappa è finita quando compila senza errori e il comportamento previsto si p
 | M7 | Ricorrenti | giorno 31, arretrati e riapertura dell'app senza doppioni |
 | M8 | Investimenti, valutazioni, rendimenti, patrimonio | rendimento e patrimonio corretti con strumenti esterni inclusi ed esclusi |
 | M9 | Rifiniture, tema, promemoria di backup | uso quotidiano senza intoppi (conclusa il 2/12/2026, versione 0.2.1) |
+| M10 | Salvadanai (dopo la prima versione) | quote, avanzamento e quota suggerita corretti; conclusione con l'acquisto collegato; saldi invariati (versione 0.3.0) |
 
 **Ordine di lavoro deciso in M1:** prima si costruisce tutta la logica e l'interfaccia usando **dati fittizi**; il foglio reale si importa solo quando l'app è funzionante. Le tappe mantengono il loro codice, ma si svolgono in quest'ordine: M0, M1, M4, M5, M6, M7, M8, poi M3 (backup e ripristino) e M2 (importer), quindi il passaggio definitivo e M9. Fino a M2 le prove si fanno con dati inventati generati dall'app (mai con dati del foglio).
 
-Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync con il PC, import da banca, budget, crediti e debiti, salvadanaio.
+Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync con il PC, import da banca, budget, crediti e debiti, salvadanaio (realizzato in M10).
 
 **Verifiche manuali di riferimento:** inserimento di importi con virgola e punto; trasferimento verso uno strumento che non cambia le spese effettive; ricorrenza al 31 e riapertura dell'app dopo giorni; riconciliazione con saldo diverso; ripristino del database su un telefono pulito.
 
@@ -424,7 +446,7 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 2. **Categorie facoltative:** «Manutenzione e assicurazione» in Auto e «Boba, gelati e snack» in Cibo; default, non incluse.
 3. ~~**Versione di Qt e toolchain Android (NDK/SDK):** da fissare in M0.~~ Fissata e configurata in M0: Qt 6.12.0, CMake 3.30.5, JDK 21, NDK r27c, SDK API 36. Su questo PC il desktop usa Qt Creator 21 e Visual Studio 2026 Community con MSVC 14.52.37025; l'app è stata avviata sul Galaxy A52s 5G.
 4. **Nome del progetto** e convenzioni del repository.
-5. **Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.
+5. ~~**Tabellina a lato del foglio Investimenti:** ricollocarla nell'app o lasciarla solo nell'archivio.~~ Chiusa il 2/12/2026: era un accantonamento a quote per un acquisto e diventa un salvadanaio (M10), da inserire a mano nell'app.
 
 ## 16. Modalità di lavoro con Claude Code
 

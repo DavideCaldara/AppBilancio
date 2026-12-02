@@ -141,6 +141,28 @@ private:
     const Orologio &m_orologio;
 };
 
+class RepositorioSalvadanaiSqlite final : public RepositorioSalvadanai
+{
+public:
+    RepositorioSalvadanaiSqlite(QSqlDatabase db, const Orologio &orologio) : m_db(std::move(db)), m_orologio(orologio) {}
+
+    std::vector<Salvadanaio> tutti() override;
+    std::optional<Salvadanaio> perId(Id id) override;
+    void inserisci(Salvadanaio &salvadanaio) override;
+    void aggiorna(Salvadanaio &salvadanaio) override;
+    void elimina(Id id) override;
+    std::vector<QuotaSalvadanaio> quote() override;
+    void inserisciQuota(QuotaSalvadanaio &quota) override;
+    void aggiornaQuota(QuotaSalvadanaio &quota) override;
+    void eliminaQuota(Id id) override;
+
+private:
+    std::vector<Salvadanaio> leggi(const QString &condizione, std::optional<Id> id);
+
+    QSqlDatabase m_db;
+    const Orologio &m_orologio;
+};
+
 class RepositorioRifornimentiSqlite final : public RepositorioRifornimenti
 {
 public:

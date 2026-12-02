@@ -1,6 +1,33 @@
 {
     "versioni": [
         {
+            "versione": "0.3.0",
+            "data": "2026-12-02",
+            "titolo": "Salvadanai",
+            "novita": [
+                {
+                    "icona": "salvadanaio",
+                    "titolo": "Metti da parte per qualcosa",
+                    "testo": "In Investimenti trovi i salvadanai: soldi del conto messi da parte per uno scopo, anche insieme ad altre persone. I soldi restano sul conto e i saldi non cambiano: il salvadanaio ricorda solo che sono impegnati."
+                },
+                {
+                    "icona": "percentuale",
+                    "titolo": "Obiettivo e quota al mese",
+                    "testo": "Dai un obiettivo e un mese: vedi quanto hai messo da parte, quanto manca e quanto mettere ogni mese per arrivarci."
+                },
+                {
+                    "icona": "persone",
+                    "titolo": "Chi ha messo la quota",
+                    "testo": "Per ogni quota scrivi chi l'ha messa; i nomi già usati diventano scorciatoie. Tieni premuto un nome per toglierlo dai suggerimenti."
+                },
+                {
+                    "icona": "regalo",
+                    "titolo": "Concludi con l'acquisto",
+                    "testo": "Quando compri quello per cui risparmiavi, concludi il salvadanaio e collega l'uscita dell'acquisto. I conclusi restano consultabili."
+                }
+            ]
+        },
+        {
             "versione": "0.2.1",
             "data": "2026-12-02",
             "titolo": "Promemoria di backup e piccole rifiniture",

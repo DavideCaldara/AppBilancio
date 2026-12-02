@@ -291,6 +291,30 @@ void aggiungiIconeCategorie(const QSqlDatabase &db, const Orologio &orologio)
     }
 }
 
+// --- Migrazione 6: salvadanai (M10) --------------------------------------------
+
+void aggiungiSalvadanai(const QSqlDatabase &db, const Orologio &)
+{
+    const QString comuni = QStringLiteral(
+        ", creato_il TEXT NOT NULL, aggiornato_il TEXT NOT NULL, eliminato_il TEXT");
+    const QStringList istruzioni = {
+        QStringLiteral(
+            "CREATE TABLE salvadanaio("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,"
+            " obiettivo_centesimi INTEGER CHECK(obiettivo_centesimi IS NULL OR obiettivo_centesimi > 0),"
+            " data_obiettivo TEXT, icona TEXT, colore TEXT, concluso_il TEXT,"
+            " movimento_id INTEGER REFERENCES movimento(id)%1)").arg(comuni),
+        QStringLiteral(
+            "CREATE TABLE quota_salvadanaio("
+            " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE,"
+            " salvadanaio_id INTEGER NOT NULL REFERENCES salvadanaio(id), data TEXT NOT NULL,"
+            " importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0), chi TEXT, nota TEXT%1)").arg(comuni),
+        QStringLiteral("CREATE INDEX idx_quota_salvadanaio ON quota_salvadanaio(salvadanaio_id)"),
+    };
+    for (const QString &istruzione : istruzioni)
+        sql::eseguiDiretto(db, istruzione);
+}
+
 // --- Elenco delle migrazioni ---------------------------------------------------
 
 struct Migrazione
@@ -301,12 +325,13 @@ struct Migrazione
 
 // Aggiungere qui le nuove migrazioni, con versione crescente. Mai modificare
 // una migrazione già rilasciata: si aggiunge una migrazione nuova.
-constexpr std::array<Migrazione, 5> migrazioni{{
+constexpr std::array<Migrazione, 6> migrazioni{{
     {1, &schemaIniziale},
     {2, &datiIniziali},
     {3, &aggiungiEsclusioneDalPatrimonio},
     {4, &aggiungiCategorieImportazione},
     {5, &aggiungiIconeCategorie},
+    {6, &aggiungiSalvadanai},
 }};
 
 } // namespace

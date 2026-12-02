@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bilancio
-    VERSION 0.2.1
+    VERSION 0.3.0
     DESCRIPTION "App personale per il bilancio"
     LANGUAGES CXX)
 
@@ -27,6 +27,8 @@ add_library(bilancio_dominio STATIC
     src/dominio/benzina.cpp
     src/dominio/benzina.h
     src/dominio/calcolosaldi.cpp
+    src/dominio/salvadanai.cpp
+    src/dominio/salvadanai.h
     src/dominio/calcolosaldi.h
     src/dominio/data.cpp
     src/dominio/data.h
@@ -65,6 +67,8 @@ bilancio_imposta_avvisi(bilancio_dati)
 
 # Servizi applicativi (casi d'uso): C++ puro, parlano col dominio e con le interfacce dei repository.
 add_library(bilancio_servizi STATIC
+    src/servizi/serviziosalvadanai.cpp
+    src/servizi/serviziosalvadanai.h
     src/servizi/serviziobenzina.cpp
     src/servizi/serviziobenzina.h
     src/servizi/serviziobackup.cpp
@@ -96,6 +100,10 @@ bilancio_imposta_avvisi(bilancio_servizi)
 
 qt_add_executable(bilancio
     src/main.cpp
+    src/viewmodel/salvadanaioviewmodel.cpp
+    src/viewmodel/salvadanaioviewmodel.h
+    src/viewmodel/salvadanaiviewmodel.cpp
+    src/viewmodel/salvadanaiviewmodel.h
     src/viewmodel/benzinaviewmodel.cpp
     src/viewmodel/benzinaviewmodel.h
     src/viewmodel/categorieviewmodel.cpp
@@ -158,6 +166,9 @@ qt_add_qml_module(bilancio
         qml/Tendina.qml
         qml/Main.qml
         qml/PaginaBenzina.qml
+        qml/PaginaSalvadanaio.qml
+        qml/SceltaIcona.qml
+        qml/TavolozzaColori.qml
         qml/PaginaCategorie.qml
         qml/PaginaImpostazioni.qml
         qml/PaginaInvestimenti.qml
@@ -189,7 +200,7 @@ set_target_properties(bilancio PROPERTIES
     QT_ANDROID_PACKAGE_NAME "it.personale.bilancio"
     QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
     # Da aumentare a ogni rilascio, insieme a VERSION e a qml/novita.json.
-    QT_ANDROID_VERSION_CODE 3
+    QT_ANDROID_VERSION_CODE 4
     QT_ANDROID_MIN_SDK_VERSION 28
     QT_ANDROID_TARGET_SDK_VERSION 36
     QT_ANDROID_APP_ICON "@drawable/portafoglio"

@@ -247,6 +247,25 @@ ServizioDatiEsempio::Esito ServizioDatiEsempio::genera()
                 valuta(fondo, mese, valoreFondo);
             }
 
+            // Un salvadanaio inventato con obiettivo e data, e una quota al mese
+            // dagli ultimi tre mesi, alternando chi la mette.
+            Salvadanaio vacanza;
+            vacanza.nome = "Vacanza al mare";
+            vacanza.obiettivo = Denaro::daCentesimi(60000);
+            vacanza.dataObiettivo = Mese::di(oggi).successivo().successivo().successivo().successivo().ultimoGiorno();
+            vacanza.icona = "valigia";
+            vacanza.colore = "#0e7c86";
+            m_archivio.salvadanai().inserisci(vacanza);
+            Mese meseQuota = Mese::di(oggi).precedente().precedente();
+            for (int i = 0; i < 3; ++i, meseQuota = meseQuota.successivo()) {
+                QuotaSalvadanaio quota;
+                quota.salvadanaioId = vacanza.id;
+                quota.data = std::min(meseQuota.primoGiorno().piuGiorni(4), oggi);
+                quota.importo = Denaro::daCentesimi(5000);
+                quota.chi = i % 2 == 0 ? "Io" : "Amica";
+                m_archivio.salvadanai().inserisciQuota(quota);
+            }
+
             if (!g.errore().empty())
                 throw ErroreDati(g.errore());
             esito.movimenti = g.creati();

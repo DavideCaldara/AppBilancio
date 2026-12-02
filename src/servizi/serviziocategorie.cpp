@@ -125,7 +125,7 @@ const std::vector<std::string> &ServizioCategorie::iconeDisponibili()
         "regalo", "persone", "cuore", "zampa",
         "maglietta", "pacco", "salute", "pillola", "cura",
         "banca", "percentuale", "documento", "scudo",
-        "stipendio", "rimborso", "investimenti", "etichetta", "monete", "ricorrenti",
+        "stipendio", "rimborso", "investimenti", "etichetta", "monete", "salvadanaio", "ricorrenti",
         "domanda", "puntini",
     };
     return icone;

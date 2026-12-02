@@ -183,6 +183,27 @@ public:
     virtual void elimina(Id id) = 0;
 };
 
+class RepositorioSalvadanai
+{
+public:
+    virtual ~RepositorioSalvadanai() = default;
+
+    // Salvadanai non eliminati, in ordine di nome.
+    virtual std::vector<Salvadanaio> tutti() = 0;
+    virtual std::optional<Salvadanaio> perId(Id id) = 0;
+    virtual void inserisci(Salvadanaio &salvadanaio) = 0;
+    virtual void aggiorna(Salvadanaio &salvadanaio) = 0;
+    // Cancellazione logica del salvadanaio e delle sue quote.
+    virtual void elimina(Id id) = 0;
+
+    // Quote non eliminate di tutti i salvadanai, dalla più recente (data e id decrescenti).
+    virtual std::vector<QuotaSalvadanaio> quote() = 0;
+    virtual void inserisciQuota(QuotaSalvadanaio &quota) = 0;
+    virtual void aggiornaQuota(QuotaSalvadanaio &quota) = 0;
+    // Cancellazione logica.
+    virtual void eliminaQuota(Id id) = 0;
+};
+
 struct InformazioniArchivio
 {
     std::string percorso;
@@ -205,6 +226,7 @@ public:
     virtual RepositorioStrumenti &strumenti() = 0;
     virtual RepositorioValutazioni &valutazioni() = 0;
     virtual RepositorioRifornimenti &rifornimenti() = 0;
+    virtual RepositorioSalvadanai &salvadanai() = 0;
 
     virtual InformazioniArchivio informazioni() = 0;
 

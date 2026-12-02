@@ -5,20 +5,26 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
 
-// Sezione «Investimenti»: patrimonio e strumenti con valore, versato e rendimento.
+// Sezione «Investimenti»: patrimonio, salvadanai e strumenti con valore, versato e rendimento.
 Page {
     id: pagina
 
     required property InvestimentiViewModel investimenti
+    required property SalvadanaiViewModel salvadanai
     property bool largo: false
 
     signal nuovoStrumento()
     signal apriStrumento(var idStrumento)
+    signal nuovoSalvadanaio()
+    signal apriSalvadanaio(var idSalvadanaio)
 
     implicitWidth: 360
     implicitHeight: 640
 
-    onVisibleChanged: if (visible) investimenti.aggiorna()
+    onVisibleChanged: if (visible) {
+        investimenti.aggiorna()
+        salvadanai.aggiorna()
+    }
 
     header: ToolBar {
         Material.background: "transparent"
@@ -94,6 +100,117 @@ Page {
                         onToggled: pagina.investimenti.includiEsterni = checked
                     }
                 }
+            }
+
+            // --- Salvadanai ----------------------------------------------------------------
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Salvadanai")
+                    font.bold: true
+                    font.pixelSize: 16
+                }
+                Button {
+                    text: qsTr("+ Nuovo salvadanaio")
+                    flat: true
+                    font.capitalization: Font.MixedCase
+                    onClicked: pagina.nuovoSalvadanaio()
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: pagina.salvadanai.aperti.length === 0
+                      ? qsTr("Metti da parte soldi per qualcosa: i soldi restano sul conto, il salvadanaio ricorda che sono impegnati.")
+                      : qsTr("Messi da parte in tutto: %1, sempre sul conto corrente.").arg(pagina.salvadanai.accantonato)
+                color: Stile.testoSecondario
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: pagina.salvadanai.errori.length > 0
+                text: pagina.salvadanai.errori
+                color: Stile.pericolo
+                wrapMode: Text.WordWrap
+            }
+
+            Repeater {
+                model: pagina.salvadanai.mostraConclusi ? pagina.salvadanai.aperti.concat(pagina.salvadanai.conclusi)
+                                                        : pagina.salvadanai.aperti
+
+                delegate: ItemDelegate {
+                    id: salvadanaio
+                    required property var modelData
+                    Layout.fillWidth: true
+                    opacity: modelData.concluso ? 0.6 : 1.0
+                    onClicked: pagina.apriSalvadanaio(modelData.idSalvadanaio)
+                    padding: 14
+
+                    background: Rectangle {
+                        radius: Stile.raggioRiquadro
+                        color: salvadanaio.pressed ? Stile.tenue : Stile.superficie
+                    }
+
+                    contentItem: RowLayout {
+                        spacing: 12
+                        IconaCategoria {
+                            Layout.alignment: Qt.AlignTop
+                            categoria: salvadanaio.modelData.nome
+                            colore: salvadanaio.modelData.colore
+                            icona: salvadanaio.modelData.icona
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: salvadanaio.modelData.nome
+                                    font.pixelSize: 15
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                }
+                                Label {
+                                    text: salvadanaio.modelData.obiettivo.length > 0
+                                          ? qsTr("%1 di %2").arg(salvadanaio.modelData.accantonato).arg(salvadanaio.modelData.obiettivo)
+                                          : salvadanaio.modelData.accantonato
+                                    font.bold: true
+                                }
+                            }
+                            Rectangle {
+                                Layout.fillWidth: true
+                                visible: salvadanaio.modelData.frazione >= 0
+                                implicitHeight: 6
+                                radius: 3
+                                color: Stile.separatore
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, salvadanaio.modelData.frazione))
+                                    height: parent.height
+                                    radius: 3
+                                    color: salvadanaio.modelData.colore.length > 0 ? salvadanaio.modelData.colore : Stile.accento
+                                }
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: salvadanaio.modelData.dettaglio
+                                color: Stile.testoSecondario
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
+            }
+
+            Switch {
+                visible: pagina.salvadanai.conclusi.length > 0
+                text: qsTr("Mostra i conclusi (%1)").arg(pagina.salvadanai.conclusi.length)
+                checked: pagina.salvadanai.mostraConclusi
+                onToggled: pagina.salvadanai.mostraConclusi = checked
             }
 
             // --- Strumenti -----------------------------------------------------------------

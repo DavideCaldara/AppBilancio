@@ -393,7 +393,7 @@ Page {
 
     DialogoSpese {
         id: dialogoSpese
-        modulo: pagina.modulo
+        sorgente: pagina.modulo
     }
 
     DialogoData {

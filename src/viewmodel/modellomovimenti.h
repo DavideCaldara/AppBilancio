@@ -25,6 +25,7 @@ public:
         RuoloCategoria,       // «Spesa» oppure «Conto corrente → Conto investimenti»
         RuoloGruppo,
         RuoloColore,
+        RuoloIcona,
         RuoloTipo,            // entrata, uscita, trasferimento
         RuoloImporto,         // con segno rispetto al conto principale
         RuoloSegno,           // -1, 0, +1 rispetto al conto principale

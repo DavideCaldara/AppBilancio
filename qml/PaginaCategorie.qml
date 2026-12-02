@@ -132,7 +132,7 @@ Page {
                             ToolButton {
                                 text: "⋮"
                                 font.pixelSize: 20
-                                onClicked: pagina.apriMenu(this, riquadroGruppo.gruppo, true)
+                                onClicked: pagina.apriMenu(this, riquadroGruppo.gruppo, true, riquadroGruppo.gruppo)
                             }
                         }
 
@@ -143,8 +143,16 @@ Page {
                                 id: rigaCategoria
                                 required property var modelData
                                 Layout.fillWidth: true
-                                Layout.leftMargin: 24
-                                spacing: 8
+                                Layout.leftMargin: 20
+                                spacing: 10
+                                IconaCategoria {
+                                    Layout.preferredWidth: 30
+                                    Layout.preferredHeight: 30
+                                    categoria: rigaCategoria.modelData.nome
+                                    colore: riquadroGruppo.gruppo.colore
+                                    icona: rigaCategoria.modelData.icona
+                                    opacity: rigaCategoria.modelData.archiviata ? 0.5 : 1
+                                }
                                 Label {
                                     Layout.fillWidth: true
                                     text: rigaCategoria.modelData.nome
@@ -155,7 +163,7 @@ Page {
                                 ToolButton {
                                     text: "⋮"
                                     font.pixelSize: 18
-                                    onClicked: pagina.apriMenu(this, rigaCategoria.modelData, false)
+                                    onClicked: pagina.apriMenu(this, rigaCategoria.modelData, false, riquadroGruppo.gruppo)
                                 }
                             }
                         }
@@ -186,10 +194,12 @@ Page {
 
     property var voceMenu: null
     property bool menuDiGruppo: false
+    property var gruppoDelMenu: null   // il gruppo della categoria (per il colore delle icone)
 
-    function apriMenu(pulsante, voce, diGruppo) {
+    function apriMenu(pulsante, voce, diGruppo, gruppo) {
         voceMenu = voce
         menuDiGruppo = diGruppo
+        gruppoDelMenu = gruppo
         menuAzioni.popup(pulsante, 0, pulsante.height)
     }
 
@@ -204,6 +214,12 @@ Page {
             visible: pagina.menuDiGruppo
             height: visible ? implicitHeight : 0
             onTriggered: dialogoColore.apri(pagina.voceMenu)
+        }
+        MenuItem {
+            text: qsTr("Cambia icona")
+            visible: !pagina.menuDiGruppo
+            height: visible ? implicitHeight : 0
+            onTriggered: dialogoIcona.apri(pagina.voceMenu, pagina.gruppoDelMenu)
         }
         MenuItem {
             text: qsTr("Sposta su")
@@ -231,6 +247,8 @@ Page {
         property string modo: ""      // "gruppo", "categoria", "rinomina"
         property var bersaglio: null  // gruppo o voce interessati
         property string colore: ""
+        property string icona: ""
+        property string coloreGruppo: ""
 
         function nuovoGruppo() {
             pagina.categorie.azzeraEsito()
@@ -243,6 +261,8 @@ Page {
         function nuovaCategoria(gruppo) {
             pagina.categorie.azzeraEsito()
             modo = "categoria"; bersaglio = gruppo
+            icona = ""
+            coloreGruppo = gruppo.colore
             title = qsTr("Nuova categoria in «%1»").arg(gruppo.nome)
             campoNome.text = ""
             open()
@@ -282,6 +302,19 @@ Page {
                 onScelta: (c) => dialogoNome.colore = c
             }
             Label {
+                visible: dialogoNome.modo === "categoria"
+                text: qsTr("Icona (facoltativa)")
+                color: Stile.testoSecondario
+            }
+            SceltaIcona {
+                visible: dialogoNome.modo === "categoria"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 156
+                colore: dialogoNome.coloreGruppo
+                scelta: dialogoNome.icona
+                onSceltaFatta: (i) => dialogoNome.icona = i
+            }
+            Label {
                 Layout.fillWidth: true
                 visible: text.length > 0
                 text: pagina.categorie.esito
@@ -296,7 +329,7 @@ Page {
             if (modo === "gruppo")
                 fatto = pagina.categorie.aggiungiGruppo(campoNome.text, colore)
             else if (modo === "categoria")
-                fatto = pagina.categorie.aggiungiCategoria(bersaglio.id, campoNome.text)
+                fatto = pagina.categorie.aggiungiCategoria(bersaglio.id, campoNome.text, icona)
             else
                 fatto = pagina.categorie.rinomina(bersaglio.id, campoNome.text)
             // Riaperto dopo la chiusura in corso, con il nome e l'errore da correggere.
@@ -327,6 +360,35 @@ Page {
             onScelta: (c) => {
                 pagina.categorie.impostaColore(dialogoColore.gruppo.id, c)
                 dialogoColore.close()
+            }
+        }
+    }
+
+    // --- Icona di una categoria ---------------------------------------------------
+
+    Dialog {
+        id: dialogoIcona
+        property var categoria: null
+        property string coloreGruppo: ""
+        function apri(c, gruppo) {
+            categoria = c
+            coloreGruppo = gruppo ? gruppo.colore : ""
+            title = qsTr("Icona di «%1»").arg(c.nome)
+            open()
+        }
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
+        standardButtons: Dialog.Cancel
+
+        SceltaIcona {
+            implicitWidth: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            implicitHeight: Math.min(360, (Overlay.overlay ? Overlay.overlay.height : 600) - 240)
+            colore: dialogoIcona.coloreGruppo
+            scelta: dialogoIcona.categoria ? dialogoIcona.categoria.icona : ""
+            onSceltaFatta: (i) => {
+                pagina.categorie.impostaIcona(dialogoIcona.categoria.id, i)
+                dialogoIcona.close()
             }
         }
     }
@@ -365,25 +427,170 @@ Page {
         onAccepted: pagina.categorie.elimina(voce.id)
     }
 
-    // Tavolozza dei colori proposti, a pallini.
-    component TavolozzaColori: Flow {
+    // Icone a disposizione delle categorie, in una griglia che scorre; «nessuna»
+    // lascia l'iniziale del nome.
+    component SceltaIcona: GridView {
+        id: griglia
+        property string colore
+        property string scelta
+        signal sceltaFatta(string icona)
+
+        // Una GridView non ha una misura naturale: senza, il dialogo la conterebbe a zero.
+        implicitWidth: 300
+        implicitHeight: 260
+        clip: true
+        cellWidth: 52
+        cellHeight: 52
+        model: [""].concat(pagina.categorie.iconeDisponibili)
+        ScrollIndicator.vertical: ScrollIndicator { }
+
+        delegate: AbstractButton {
+            id: casella
+            required property string modelData
+            width: 48
+            height: 48
+            onClicked: griglia.sceltaFatta(modelData)
+            ToolTip.visible: hovered && modelData.length === 0
+            ToolTip.text: qsTr("Nessuna icona")
+            background: Rectangle {
+                radius: width / 2
+                color: "transparent"
+                border.width: casella.modelData === griglia.scelta ? 2 : 0
+                border.color: Stile.accento
+            }
+            contentItem: Item {
+                IconaCategoria {
+                    anchors.centerIn: parent
+                    width: 38
+                    height: 38
+                    categoria: casella.modelData.length === 0 ? "—" : ""
+                    colore: griglia.colore
+                    icona: casella.modelData
+                }
+            }
+        }
+    }
+
+    // Tavolozza dei colori proposti, a pallini, più un colore personalizzato
+    // scelto con tinta e luminosità o scrivendo il codice «#rrggbb».
+    component TavolozzaColori: ColumnLayout {
         id: tavolozza
         property string scelto
         signal scelta(string colore)
+        property bool personalizzato: false
+        readonly property bool sceltoProposto: pagina.categorie.coloriProposti.some(c => c.toLowerCase() === scelto.toLowerCase())
         spacing: 10
-        Repeater {
-            model: pagina.categorie.coloriProposti
-            delegate: AbstractButton {
-                id: pallino
-                required property string modelData
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 10
+            Repeater {
+                model: pagina.categorie.coloriProposti
+                delegate: AbstractButton {
+                    id: pallino
+                    required property string modelData
+                    width: 36
+                    height: 36
+                    onClicked: tavolozza.scelta(modelData)
+                    background: Rectangle {
+                        radius: width / 2
+                        color: pallino.modelData
+                        border.width: pallino.modelData.toLowerCase() === tavolozza.scelto.toLowerCase() ? 3 : 0
+                        border.color: Material.foreground
+                    }
+                }
+            }
+            // Colore personalizzato: apre tinta e luminosità.
+            AbstractButton {
+                id: altro
                 width: 36
                 height: 36
-                onClicked: tavolozza.scelta(modelData)
+                onClicked: tavolozza.personalizzato = !tavolozza.personalizzato
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Colore personalizzato")
                 background: Rectangle {
                     radius: width / 2
-                    color: pallino.modelData
-                    border.width: pallino.modelData.toLowerCase() === tavolozza.scelto.toLowerCase() ? 3 : 0
-                    border.color: Material.foreground
+                    color: !tavolozza.sceltoProposto && tavolozza.scelto.length > 0 ? tavolozza.scelto : Stile.tenue
+                    border.width: !tavolozza.sceltoProposto && tavolozza.scelto.length > 0 ? 3 : 1
+                    border.color: !tavolozza.sceltoProposto && tavolozza.scelto.length > 0 ? Material.foreground : Stile.separatore
+                }
+                contentItem: Item {
+                    Icona {
+                        anchors.centerIn: parent
+                        visible: tavolozza.sceltoProposto || tavolozza.scelto.length === 0
+                        width: 18
+                        height: 18
+                        nome: "piu"
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: tavolozza.personalizzato
+            spacing: 4
+
+            property real tinta: 0.45
+            property real luce: 0.45
+            readonly property color colore: Qt.hsla(tinta, 0.75, luce, 1)
+            id: libero
+
+            Label { text: qsTr("Tinta"); color: Stile.testoSecondario; font.pixelSize: 12 }
+            Slider {
+                Layout.fillWidth: true
+                from: 0; to: 0.999
+                value: libero.tinta
+                onMoved: libero.tinta = value
+                // Barra con tutte le tinte.
+                background: Rectangle {
+                    x: parent.leftPadding
+                    y: parent.topPadding + parent.availableHeight / 2 - height / 2
+                    width: parent.availableWidth
+                    height: 8
+                    radius: 4
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: Qt.hsla(0.0, 0.75, 0.5, 1) }
+                        GradientStop { position: 0.17; color: Qt.hsla(0.17, 0.75, 0.5, 1) }
+                        GradientStop { position: 0.33; color: Qt.hsla(0.33, 0.75, 0.5, 1) }
+                        GradientStop { position: 0.5; color: Qt.hsla(0.5, 0.75, 0.5, 1) }
+                        GradientStop { position: 0.67; color: Qt.hsla(0.67, 0.75, 0.5, 1) }
+                        GradientStop { position: 0.83; color: Qt.hsla(0.83, 0.75, 0.5, 1) }
+                        GradientStop { position: 1.0; color: Qt.hsla(0.999, 0.75, 0.5, 1) }
+                    }
+                }
+            }
+            Label { text: qsTr("Luminosità"); color: Stile.testoSecondario; font.pixelSize: 12 }
+            Slider {
+                Layout.fillWidth: true
+                from: 0.2; to: 0.75
+                value: libero.luce
+                onMoved: libero.luce = value
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Rectangle {
+                    width: 36
+                    height: 36
+                    radius: 18
+                    color: libero.colore
+                }
+                CampoTesto {
+                    id: codice
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Codice #rrggbb")
+                    text: libero.colore.toString()
+                    inputMethodHints: Qt.ImhNoPredictiveText
+                }
+                Button {
+                    text: qsTr("Usa")
+                    highlighted: true
+                    onClicked: {
+                        const testo = codice.text.trim()
+                        tavolozza.scelta(/^#[0-9a-fA-F]{6}$/.test(testo) ? testo.toLowerCase() : libero.colore.toString())
+                    }
                 }
             }
         }

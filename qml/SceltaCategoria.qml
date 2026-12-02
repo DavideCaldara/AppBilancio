@@ -33,6 +33,7 @@ ColumnLayout {
     component Capsula: Button {
         id: capsula
         property string colore
+        property string icona          // solo categorie: al posto del pallino
         property bool attiva: false
         property bool marcata: false   // gruppo che contiene la categoria scelta
 
@@ -42,14 +43,16 @@ ColumnLayout {
         Material.elevation: 0
         Material.background: attiva ? Stile.accento : Stile.tenue
         highlighted: attiva
-        leftPadding: 24
         rightPadding: 14
         // Più compatta di un pulsante Material: le righe di capsule restano vicine.
         topInset: 2
         bottomInset: 2
         implicitHeight: 40
 
+        leftPadding: icona.length > 0 ? 34 : 24
+
         Rectangle {
+            visible: capsula.icona.length === 0
             anchors.left: parent.left
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
@@ -57,6 +60,16 @@ ColumnLayout {
             height: 7
             radius: 3.5
             color: capsula.attiva ? Stile.superficie : capsula.colore
+        }
+        Icona {
+            visible: capsula.icona.length > 0
+            anchors.left: parent.left
+            anchors.leftMargin: 11
+            anchors.verticalCenter: parent.verticalCenter
+            width: 17
+            height: 17
+            nome: capsula.icona
+            colore: capsula.attiva ? Stile.superficie : Stile.tinta(capsula.colore)
         }
     }
 
@@ -76,6 +89,7 @@ ColumnLayout {
                 required property var modelData
                 text: modelData.nome
                 colore: modelData.colore
+                icona: modelData.icona
                 attiva: modelData.idCategoria === componente.categoriaId
                 onClicked: componente.scelta(modelData.idCategoria)
                 ToolTip.visible: hovered
@@ -136,6 +150,7 @@ ColumnLayout {
                     required property var modelData
                     text: modelData.nome
                     colore: modelData.colore
+                    icona: modelData.icona
                     attiva: modelData.idCategoria === componente.categoriaId
                     onClicked: componente.scelta(modelData.idCategoria)
                 }

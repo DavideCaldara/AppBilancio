@@ -12,6 +12,7 @@ SwipeDelegate {
     required property string categoria
     required property string gruppo
     required property string colore
+    required property string icona
     required property string tipo
     required property string importo
     required property int segno
@@ -74,6 +75,7 @@ SwipeDelegate {
             tipo: riga.tipo
             categoria: riga.categoria
             colore: riga.colore
+            icona: riga.icona
         }
 
         ColumnLayout {

@@ -126,7 +126,7 @@ namespace {
 
 const QString colonneCategoria = QStringLiteral(
     "c.id, c.padre_id, c.nome, c.colore, c.natura, c.ordine, c.archiviata,"
-    " c.uuid, c.creato_il, c.aggiornato_il, c.eliminato_il");
+    " c.uuid, c.creato_il, c.aggiornato_il, c.eliminato_il, c.icona");
 
 // Ordine: gruppi nel loro ordine, ciascuno seguito dalle sue categorie.
 const QString ordineCategorie = QStringLiteral(
@@ -147,6 +147,7 @@ Categoria leggiCategoria(const QSqlQuery &q)
     categoria.ordine = q.value(5).toInt();
     categoria.archiviata = q.value(6).toInt() != 0;
     categoria.traccia = leggiTraccia(q, 7);
+    categoria.icona = testoOpzionale(q.value(11));
     return categoria;
 }
 
@@ -167,6 +168,7 @@ void legaCampiCategoria(QSqlQuery &q, const Categoria &categoria)
     q.addBindValue(testo(testo(categoria.natura)));
     q.addBindValue(categoria.ordine);
     q.addBindValue(categoria.archiviata ? 1 : 0);
+    q.addBindValue(valore(categoria.icona));
 }
 
 } // namespace
@@ -194,8 +196,8 @@ void RepositorioCategorieSqlite::inserisci(Categoria &categoria)
 {
     Tracciamento traccia = nuovaTraccia(m_orologio);
     QSqlQuery q = prepara(m_db, QStringLiteral(
-        "INSERT INTO categoria(padre_id, nome, colore, natura, ordine, archiviata, uuid, creato_il, aggiornato_il)"
-        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)"));
+        "INSERT INTO categoria(padre_id, nome, colore, natura, ordine, archiviata, icona, uuid, creato_il, aggiornato_il)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"));
     legaCampiCategoria(q, categoria);
     q.addBindValue(testo(traccia.uuid));
     q.addBindValue(testo(traccia.creatoIl));
@@ -209,7 +211,7 @@ void RepositorioCategorieSqlite::aggiorna(Categoria &categoria)
 {
     const std::string adesso = m_orologio.istanteUtc();
     QSqlQuery q = prepara(m_db, QStringLiteral(
-        "UPDATE categoria SET padre_id = ?, nome = ?, colore = ?, natura = ?, ordine = ?, archiviata = ?,"
+        "UPDATE categoria SET padre_id = ?, nome = ?, colore = ?, natura = ?, ordine = ?, archiviata = ?, icona = ?,"
         " aggiornato_il = ? WHERE id = ?"));
     legaCampiCategoria(q, categoria);
     q.addBindValue(testo(adesso));

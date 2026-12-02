@@ -83,6 +83,7 @@ void RicorrentiViewModel::aggiorna()
                 {QStringLiteral("frequenza"), QString::fromStdString(voce.frequenza)},
                 {QStringLiteral("categoria"), QString::fromStdString(voce.nomeCategoria)},
                 {QStringLiteral("colore"), QString::fromStdString(voce.colore)},
+                {QStringLiteral("icona"), QString::fromStdString(voce.icona)},
                 {QStringLiteral("prossima"), voce.prossima ? dataLeggibile(*voce.prossima) : QString()},
                 {QStringLiteral("conferma"), r.modalita == ModalitaRicorrenza::Conferma},
                 {QStringLiteral("attiva"), r.attiva},

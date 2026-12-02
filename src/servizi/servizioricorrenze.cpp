@@ -77,6 +77,7 @@ std::vector<VoceRegola> ServizioRicorrenze::regole()
             if (const auto categoria = categorie.find(*regola.categoriaId); categoria != categorie.end()) {
                 voce.nomeCategoria = categoria->second.nome;
                 voce.colore = categoria->second.colore.value_or(std::string());
+                voce.icona = categoria->second.icona.value_or(std::string());
                 if (voce.colore.empty() && categoria->second.padreId) {
                     if (const auto gruppo = categorie.find(*categoria->second.padreId); gruppo != categorie.end())
                         voce.colore = gruppo->second.colore.value_or(std::string());

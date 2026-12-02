@@ -79,6 +79,8 @@ QVariant ModelloMovimenti::data(const QModelIndex &index, int role) const
         return QString::fromStdString(voce.nomeCategoria);
     case RuoloGruppo:
         return QString::fromStdString(voce.nomeGruppo);
+    case RuoloIcona:
+        return QString::fromStdString(voce.icona);
     case RuoloColore:
         return QString::fromStdString(voce.colore);
     case RuoloTipo:
@@ -118,6 +120,7 @@ QHash<int, QByteArray> ModelloMovimenti::roleNames() const
         {RuoloCategoria, "categoria"},
         {RuoloGruppo, "gruppo"},
         {RuoloColore, "colore"},
+        {RuoloIcona, "icona"},
         {RuoloTipo, "tipo"},
         {RuoloImporto, "importo"},
         {RuoloSegno, "segno"},

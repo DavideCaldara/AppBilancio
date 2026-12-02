@@ -35,6 +35,14 @@ QStringList CategorieViewModel::coloriProposti() const
     return colori;
 }
 
+QStringList CategorieViewModel::iconeDisponibili() const
+{
+    QStringList icone;
+    for (const std::string &icona : ServizioCategorie::iconeDisponibili())
+        icone.append(QString::fromStdString(icona));
+    return icone;
+}
+
 void CategorieViewModel::aggiorna()
 {
     m_gruppi.clear();
@@ -52,6 +60,7 @@ void CategorieViewModel::aggiorna()
                 categorie.append(QVariantMap{
                     {QStringLiteral("id"), QVariant::fromValue<qint64>(voce.categoria.id)},
                     {QStringLiteral("nome"), QString::fromStdString(voce.categoria.nome)},
+                    {QStringLiteral("icona"), QString::fromStdString(voce.categoria.icona.value_or(std::string()))},
                     {QStringLiteral("archiviata"), voce.categoria.archiviata},
                     {QStringLiteral("inUso"), voce.inUso},
                 });
@@ -97,10 +106,10 @@ bool CategorieViewModel::aggiungiGruppo(const QString &nome, const QString &colo
     }
 }
 
-bool CategorieViewModel::aggiungiCategoria(qint64 gruppoId, const QString &nome)
+bool CategorieViewModel::aggiungiCategoria(qint64 gruppoId, const QString &nome, const QString &icona)
 {
     try {
-        return concludi(m_servizio.aggiungiCategoria(gruppoId, nome.toStdString()));
+        return concludi(m_servizio.aggiungiCategoria(gruppoId, nome.toStdString(), icona.toStdString()));
     } catch (const std::exception &errore) {
         return concludi({errore.what()});
     }
@@ -119,6 +128,15 @@ bool CategorieViewModel::impostaColore(qint64 gruppoId, const QString &colore)
 {
     try {
         return concludi(m_servizio.impostaColore(gruppoId, colore.toStdString()));
+    } catch (const std::exception &errore) {
+        return concludi({errore.what()});
+    }
+}
+
+bool CategorieViewModel::impostaIcona(qint64 categoriaId, const QString &icona)
+{
+    try {
+        return concludi(m_servizio.impostaIcona(categoriaId, icona.toStdString()));
     } catch (const std::exception &errore) {
         return concludi({errore.what()});
     }

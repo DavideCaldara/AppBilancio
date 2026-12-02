@@ -67,6 +67,7 @@ struct Categoria
     std::optional<Id> padreId;
     std::string nome;
     std::optional<std::string> colore; // «#rrggbb»; per le categorie vale quello del gruppo se vuoto
+    std::optional<std::string> icona;  // nome di un'icona (solo categorie); vuota = iniziale del nome
     Natura natura = Natura::Uscita;
     int ordine = 0;
     bool archiviata = false;

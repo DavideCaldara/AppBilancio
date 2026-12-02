@@ -52,10 +52,13 @@ public:
     std::vector<GruppoGestito> gestione(Natura natura);
 
     std::vector<std::string> aggiungiGruppo(const std::string &nome, Natura natura, const std::string &colore);
-    std::vector<std::string> aggiungiCategoria(Id gruppoId, const std::string &nome);
+    // icona vuota = nessuna (si vede l'iniziale del nome).
+    std::vector<std::string> aggiungiCategoria(Id gruppoId, const std::string &nome, const std::string &icona = {});
     std::vector<std::string> rinomina(Id id, const std::string &nome);
     // Solo per i gruppi: le categorie usano il colore del gruppo.
     std::vector<std::string> impostaColore(Id gruppoId, const std::string &colore);
+    // Solo per le categorie; icona vuota la toglie.
+    std::vector<std::string> impostaIcona(Id categoriaId, const std::string &icona);
     // Sposta di un posto (verso < 0 su, > 0 giù) tra le voci dello stesso livello.
     std::vector<std::string> sposta(Id id, int verso);
     std::vector<std::string> archivia(Id id, bool archiviata);
@@ -65,6 +68,8 @@ public:
 
     // Colori proposti per i gruppi, «#rrggbb».
     static const std::vector<std::string> &coloriProposti();
+    // Icone che si possono dare a una categoria (i nomi delle icone dell'interfaccia).
+    static const std::vector<std::string> &iconeDisponibili();
 
 private:
     // Voci dello stesso livello (gruppi della stessa natura, o categorie dello

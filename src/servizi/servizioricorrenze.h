@@ -23,6 +23,7 @@ struct VoceRegola
     std::string frequenza;          // «ogni mese il giorno 31…»
     std::string nomeCategoria;      // o la direzione del trasferimento
     std::string colore;
+    std::string icona;              // della categoria; vuota = iniziale del nome
     std::optional<Data> prossima;   // vuota se la regola è terminata
 };
 

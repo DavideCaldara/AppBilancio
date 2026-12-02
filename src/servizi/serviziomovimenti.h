@@ -17,6 +17,7 @@ struct VoceMovimento
     std::string nomeCategoria;   // vuoto per i trasferimenti
     std::string nomeGruppo;
     std::string colore;          // della categoria o del gruppo
+    std::string icona;           // della categoria; vuota = iniziale del nome
     std::string nomeContoOrigine;
     std::string nomeContoDestinazione;
     Denaro rimborsato;                       // per un'uscita: somma dei rimborsi collegati

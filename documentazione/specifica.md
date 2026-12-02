@@ -110,7 +110,8 @@ CREATE TABLE categoria(
   padre_id INTEGER REFERENCES categoria(id),   -- NULL = gruppo, valorizzato = categoria
   nome TEXT NOT NULL, colore TEXT,
   natura TEXT NOT NULL CHECK(natura IN ('uscita','entrata')),
-  ordine INTEGER NOT NULL DEFAULT 0, archiviata INTEGER NOT NULL DEFAULT 0);
+  ordine INTEGER NOT NULL DEFAULT 0, archiviata INTEGER NOT NULL DEFAULT 0,
+  icona TEXT);                                   -- solo categorie; aggiunta dalla migrazione 5
 
 CREATE TABLE strumento(
   id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
@@ -234,6 +235,8 @@ Dettagli decisi in M9:
 - Una categoria è **in uso** se la usa un movimento, anche eliminato (l'eliminazione si può annullare), o una regola ricorrente non eliminata: allora si archivia e non si elimina. Un gruppo si elimina, con le sue categorie, solo se nessuna è in uso. L'eliminazione è logica.
 - I nomi sono obbligatori, al massimo 40 caratteri e unici nello stesso livello (gruppi della stessa natura, categorie dello stesso gruppo), senza distinguere maiuscole e minuscole.
 - Nei moduli del movimento e della regola la scelta mostra prima le categorie più usate, poi i gruppi: toccandone uno si aprono solo le sue categorie. Le archiviate non compaiono.
+- Il colore di un gruppo si sceglie tra quelli proposti oppure libero (tinta e luminosità, o codice `#rrggbb`).
+- Ogni **categoria** (non il gruppo) può avere un'icona tra una serie predefinita disegnata nell'app; senza icona si vede l'iniziale del nome. L'icona compare nel cerchio della lista dei movimenti e delle ricorrenti, nelle capsule della scelta della categoria e nella pagina Categorie; statistiche e riepilogo restano con i pallini colorati. La migrazione 5 aggiunge la colonna `icona` e assegna un'icona alle categorie con i nomi iniziali e dell'import.
 
 ## 8. Interfaccia
 

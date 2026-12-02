@@ -247,6 +247,50 @@ void aggiungiCategorieImportazione(const QSqlDatabase &db, const Orologio &orolo
     aggiungiCategoriaPersonalizzata(db, orologio, QStringLiteral("Altro"), QStringLiteral("Varie"));
 }
 
+// --- Migrazione 5: icona delle categorie -----------------------------------
+//
+// Colonna facoltativa; le categorie con un nome noto (quelle iniziali e quelle
+// dell'import del foglio) ricevono un'icona, le altre restano con l'iniziale.
+struct IconaIniziale
+{
+    const char *categoria;
+    const char *icona;
+};
+
+const std::array<IconaIniziale, 39> iconeIniziali{{
+    {"Rata auto", "auto"}, {"Carburante", "carburante"}, {"Bollo e tasse auto", "documento"},
+    {"Parcheggi e pedaggi", "parcheggio"}, {"Bus, treni e metro", "bus"},
+    {"Spesa", "carrello"}, {"Cibo a domicilio", "pizza"}, {"Uscite e locali", "posate"}, {"Snack", "caffe"},
+    {"Cinema e concerti", "film"}, {"Giochi", "gioco"}, {"Fiere ed eventi", "biglietto"}, {"Attività e parchi", "albero"},
+    {"Regali", "regalo"}, {"Aiuti e spese condivise", "persone"},
+    {"Vestiti", "maglietta"}, {"Online", "pacco"}, {"Casa e oggetti", "lampadina"},
+    {"Telefono", "telefono"}, {"Abbonamenti", "ricorrenti"},
+    {"Salute", "salute"}, {"Cura personale", "cura"},
+    {"Imposta di bollo e competenze", "banca"}, {"Imposte su investimenti", "percentuale"},
+    {"Vacanze e gite", "valigia"},
+    {"Stipendio", "stipendio"}, {"Rimborsi", "rimborso"}, {"Famiglia", "cuore"},
+    {"Cedole e rendimenti", "investimenti"}, {"Vendite", "etichetta"}, {"Altre entrate", "monete"},
+    {"Affitto", "casa"}, {"Bollette", "fulmine"}, {"Condominio", "casa"}, {"Internet casa", "wifi"},
+    {"Arredamento e corredo", "divano"}, {"Spese iniziali e notaio", "documento"},
+    {"Non classificato", "domanda"}, {"Varie", "puntini"},
+}};
+
+void aggiungiIconeCategorie(const QSqlDatabase &db, const Orologio &orologio)
+{
+    sql::eseguiDiretto(db, QStringLiteral("ALTER TABLE categoria ADD COLUMN icona TEXT"));
+
+    const QString adesso = QString::fromStdString(orologio.istanteUtc());
+    QSqlQuery query = sql::prepara(db, QStringLiteral(
+        "UPDATE categoria SET icona = ?, aggiornato_il = ?"
+        " WHERE nome = ? AND padre_id IS NOT NULL AND icona IS NULL"));
+    for (const IconaIniziale &voce : iconeIniziali) {
+        query.addBindValue(QString::fromUtf8(voce.icona));
+        query.addBindValue(adesso);
+        query.addBindValue(QString::fromUtf8(voce.categoria));
+        sql::esegui(query);
+    }
+}
+
 // --- Elenco delle migrazioni ---------------------------------------------------
 
 struct Migrazione
@@ -257,11 +301,12 @@ struct Migrazione
 
 // Aggiungere qui le nuove migrazioni, con versione crescente. Mai modificare
 // una migrazione già rilasciata: si aggiunge una migrazione nuova.
-constexpr std::array<Migrazione, 4> migrazioni{{
+constexpr std::array<Migrazione, 5> migrazioni{{
     {1, &schemaIniziale},
     {2, &datiIniziali},
     {3, &aggiungiEsclusioneDalPatrimonio},
     {4, &aggiungiCategorieImportazione},
+    {5, &aggiungiIconeCategorie},
 }};
 
 } // namespace

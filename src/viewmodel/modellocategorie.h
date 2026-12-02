@@ -18,10 +18,10 @@ class ModelloCategorie : public QAbstractListModel
     QML_ELEMENT
     QML_UNCREATABLE("Creato dal C++")
 
-    // Le più usate (al massimo inEvidenzaMassime): { idCategoria, nome, gruppo, colore }.
+    // Le più usate (al massimo inEvidenzaMassime): { idCategoria, nome, gruppo, colore, icona }.
     Q_PROPERTY(QVariantList piuUsate READ piuUsate NOTIFY elenchiCambiati)
     // Gruppi nell'ordine delle impostazioni: { idGruppo, nome, colore,
-    // categorie: [{ idCategoria, nome, gruppo, colore }] }.
+    // categorie: [{ idCategoria, nome, gruppo, colore, icona }] }.
     Q_PROPERTY(QVariantList gruppi READ gruppi NOTIFY elenchiCambiati)
 
 public:

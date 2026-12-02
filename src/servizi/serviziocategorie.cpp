@@ -114,6 +114,33 @@ const std::vector<std::string> &ServizioCategorie::coloriProposti()
     return colori;
 }
 
+const std::vector<std::string> &ServizioCategorie::iconeDisponibili()
+{
+    // Raggruppate per tema, nell'ordine in cui si propongono.
+    static const std::vector<std::string> icone = {
+        "carrello", "posate", "pizza", "caffe",
+        "auto", "carburante", "parcheggio", "strada", "bus", "treno", "aereo", "valigia",
+        "casa", "fulmine", "wifi", "divano", "lampadina",
+        "telefono", "musica", "film", "gioco", "biglietto", "albero", "sport", "libro",
+        "regalo", "persone", "cuore", "zampa",
+        "maglietta", "pacco", "salute", "pillola", "cura",
+        "banca", "percentuale", "documento", "scudo",
+        "stipendio", "rimborso", "investimenti", "etichetta", "monete", "ricorrenti",
+        "domanda", "puntini",
+    };
+    return icone;
+}
+
+namespace {
+
+bool iconaValida(const std::string &icona)
+{
+    const std::vector<std::string> &icone = ServizioCategorie::iconeDisponibili();
+    return icona.empty() || std::find(icone.begin(), icone.end(), icona) != icone.end();
+}
+
+} // namespace
+
 std::vector<GruppoGestito> ServizioCategorie::gestione(Natura natura)
 {
     const std::vector<Categoria> tutte = m_archivio.categorie().tutte(true);
@@ -193,8 +220,11 @@ std::vector<std::string> ServizioCategorie::aggiungiGruppo(const std::string &no
     return {};
 }
 
-std::vector<std::string> ServizioCategorie::aggiungiCategoria(Id gruppoId, const std::string &nome)
+std::vector<std::string> ServizioCategorie::aggiungiCategoria(Id gruppoId, const std::string &nome,
+                                                              const std::string &icona)
 {
+    if (!iconaValida(icona))
+        return {"Icona non valida."};
     const std::optional<Categoria> gruppo = m_archivio.categorie().perId(gruppoId);
     if (!gruppo || !gruppo->gruppo())
         return {"Il gruppo non esiste."};
@@ -205,6 +235,8 @@ std::vector<std::string> ServizioCategorie::aggiungiCategoria(Id gruppoId, const
     std::vector<std::string> errori = verificaNome(categoria.nome, gruppoId, gruppo->natura, 0);
     if (!errori.empty())
         return errori;
+    if (!icona.empty())
+        categoria.icona = icona;
     const std::vector<Categoria> altre = fratelli(categoria);
     categoria.ordine = altre.empty() ? 1 : altre.back().ordine + 1;
     m_archivio.categorie().inserisci(categoria);
@@ -234,6 +266,18 @@ std::vector<std::string> ServizioCategorie::impostaColore(Id gruppoId, const std
         return {"Colore non valido."};
     gruppo->colore = colore;
     m_archivio.categorie().aggiorna(*gruppo);
+    return {};
+}
+
+std::vector<std::string> ServizioCategorie::impostaIcona(Id categoriaId, const std::string &icona)
+{
+    std::optional<Categoria> categoria = m_archivio.categorie().perId(categoriaId);
+    if (!categoria || categoria->gruppo())
+        return {"La categoria non esiste."};
+    if (!iconaValida(icona))
+        return {"Icona non valida."};
+    categoria->icona = icona.empty() ? std::nullopt : std::optional<std::string>(icona);
+    m_archivio.categorie().aggiorna(*categoria);
     return {};
 }
 

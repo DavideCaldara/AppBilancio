@@ -147,6 +147,7 @@ Page {
                             tipo: regola.modelData.tipo
                             categoria: regola.modelData.categoria
                             colore: regola.modelData.colore
+                            icona: regola.modelData.icona ?? ""
                         }
                         ColumnLayout {
                             Layout.fillWidth: true

@@ -77,6 +77,7 @@ std::vector<VoceMovimento> ServizioMovimenti::nelPeriodo(Data da, Data a, const 
             if (categoria != categorie.end()) {
                 voce.nomeCategoria = categoria->second.nome;
                 voce.colore = categoria->second.colore.value_or(std::string());
+                voce.icona = categoria->second.icona.value_or(std::string());
                 if (categoria->second.padreId) {
                     const auto gruppo = categorie.find(*categoria->second.padreId);
                     if (gruppo != categorie.end()) {

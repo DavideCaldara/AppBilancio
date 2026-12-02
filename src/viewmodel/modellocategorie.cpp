@@ -21,6 +21,7 @@ void ModelloCategorie::imposta(std::vector<VoceCategoria> voci)
             {QStringLiteral("nome"), QString::fromStdString(voce.categoria.nome)},
             {QStringLiteral("gruppo"), QString::fromStdString(voce.nomeGruppo)},
             {QStringLiteral("colore"), QString::fromStdString(voce.colore)},
+            {QStringLiteral("icona"), QString::fromStdString(voce.categoria.icona.value_or(std::string()))},
         };
     };
 

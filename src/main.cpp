@@ -29,6 +29,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QtDebug>
 
 #include <cstdio>
@@ -74,6 +75,13 @@ int main(int argc, char *argv[])
     QLocale::setDefault(QLocale(QLocale::Italian, QLocale::Italy));
     // Material su tutte le piattaforme: segue il tema chiaro/scuro del sistema.
     QQuickStyle::setStyle(QStringLiteral("Material"));
+    // «--tema chiaro|scuro» (sviluppo): forza il tema invece di seguire il sistema.
+    if (const QStringList argomenti = QCoreApplication::arguments(); argomenti.contains(QStringLiteral("--tema"))) {
+        const qsizetype indice = argomenti.indexOf(QStringLiteral("--tema"));
+        if (indice + 1 < argomenti.size())
+            QGuiApplication::styleHints()->setColorScheme(argomenti.at(indice + 1) == QStringLiteral("scuro")
+                                                              ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+    }
 
     // Composizione: orologio, archivio, servizi, viewmodel. L'ordine delle
     // dichiarazioni garantisce che il motore QML sia distrutto per primo.

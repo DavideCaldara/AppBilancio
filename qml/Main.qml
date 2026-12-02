@@ -53,6 +53,8 @@ ApplicationWindow {
     readonly property var sezioni: [
         qsTr("Movimenti"), qsTr("Statistiche"), qsTr("Ricorrenti"), qsTr("Investimenti"), qsTr("Impostazioni")
     ]
+    // Icone delle sezioni, nello stesso ordine (vedi Icona.qml).
+    readonly property var iconeSezioni: ["movimenti", "statistiche", "ricorrenti", "investimenti", "impostazioni"]
 
     width: 1024
     height: 720
@@ -61,9 +63,11 @@ ApplicationWindow {
     visible: true
     title: qsTr("Bilancio")
 
+    color: Stile.sfondo
     Material.theme: Material.System
-    Material.primary: Material.Teal
-    Material.accent: Material.Teal
+    Material.primary: Stile.accento
+    Material.accent: Stile.accento
+    Material.background: Stile.sfondo
 
     StackView {
         id: pila
@@ -81,30 +85,55 @@ ApplicationWindow {
             Pane {
                 visible: finestra.largo
                 Layout.fillHeight: true
-                Layout.preferredWidth: 220
-                padding: 0
+                Layout.preferredWidth: 240
+                padding: 12
                 Material.background: Stile.superficie
 
                 ColumnLayout {
                     anchors.fill: parent
-                    spacing: 2
+                    spacing: 4
 
                     Label {
-                        Layout.margins: 20
+                        Layout.margins: 12
+                        Layout.bottomMargin: 16
                         text: qsTr("Bilancio")
                         font.pixelSize: 22
                         font.bold: true
                     }
 
+                    // Sezione attiva: capsula d'accento tenue.
                     Repeater {
                         model: finestra.sezioni
                         delegate: ItemDelegate {
+                            id: voceLaterale
                             required property int index
                             required property string modelData
+                            readonly property bool attiva: finestra.sezione === index
                             Layout.fillWidth: true
+                            implicitHeight: 52
+                            leftPadding: 18
                             text: modelData
-                            highlighted: finestra.sezione === index
                             onClicked: finestra.sezione = index
+
+                            background: Rectangle {
+                                radius: height / 2
+                                color: voceLaterale.attiva ? Stile.accentoTenue
+                                     : (voceLaterale.hovered ? Stile.tenue : "transparent")
+                            }
+                            contentItem: RowLayout {
+                                spacing: 14
+                                Icona {
+                                    nome: finestra.iconeSezioni[voceLaterale.index]
+                                    colore: voceLaterale.attiva ? Stile.accento : Stile.testoSecondario
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: voceLaterale.modelData
+                                    font.pixelSize: 15
+                                    font.bold: voceLaterale.attiva
+                                    color: voceLaterale.attiva ? Stile.accento : Material.foreground
+                                }
+                            }
                         }
                     }
 
@@ -268,6 +297,8 @@ ApplicationWindow {
         currentIndex: finestra.sezione
         onCurrentIndexChanged: finestra.sezione = currentIndex
 
+        background: Rectangle { color: Stile.superficie }
+
         contentItem: ListView {
             model: barraInferiore.contentModel
             currentIndex: barraInferiore.currentIndex
@@ -277,28 +308,49 @@ ApplicationWindow {
             flickableDirection: Flickable.AutoFlickIfNeeded
             snapMode: ListView.NoSnap
             highlightRangeMode: ListView.NoHighlightRange
-            highlightMoveDuration: 250
-            highlightResizeDuration: 0
-            highlightFollowsCurrentItem: true
-            highlight: Item {
-                z: 2
-                Rectangle {
-                    width: parent.width
-                    height: 2
-                    color: barraInferiore.Material.accentColor
-                }
-            }
             // Una sezione scelta mezza nascosta entra tutta in vista.
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
         }
 
+        // Icona sopra il nome; la sezione attiva ha l'icona in una capsula d'accento.
+        // Le sezioni si dividono la larghezza; se non ci stanno, la barra scorre.
         Repeater {
             model: finestra.sezioni
             delegate: TabButton {
+                id: voce
+                required property int index
                 required property string modelData
+                readonly property bool attiva: barraInferiore.currentIndex === index
+                // Larghezza dalla finestra, non dalla barra: quella dipende dai pulsanti.
+                width: Math.max(implicitWidth, finestra.width / finestra.sezioni.length)
+                implicitHeight: 68
+                leftPadding: 6
+                rightPadding: 6
                 text: modelData
-                font.pixelSize: 12
-                width: implicitWidth
+
+                background: Item { }
+                contentItem: Column {
+                    spacing: 4
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 56
+                        height: 30
+                        radius: 15
+                        color: voce.attiva ? Stile.accentoTenue : "transparent"
+                        Icona {
+                            anchors.centerIn: parent
+                            nome: finestra.iconeSezioni[voce.index]
+                            colore: voce.attiva ? Stile.accento : Stile.testoSecondario
+                        }
+                    }
+                    Label {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: voce.modelData
+                        font.pixelSize: 11
+                        font.bold: voce.attiva
+                        color: voce.attiva ? Stile.accento : Stile.testoSecondario
+                    }
+                }
             }
         }
     }

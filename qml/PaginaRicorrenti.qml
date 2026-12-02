@@ -64,8 +64,8 @@ Page {
                     required property var modelData
                     Layout.fillWidth: true
                     padding: 12
-                    Material.elevation: 1
-                    Material.roundedScale: Material.SmallScale
+                    Material.elevation: 0
+                    Material.roundedScale: Material.LargeScale
                     Material.background: Stile.superficie
 
                     RowLayout {
@@ -134,15 +134,19 @@ Page {
                     Layout.fillWidth: true
                     opacity: modelData.attiva && !modelData.terminata ? 1.0 : 0.55
                     onClicked: pagina.apriRegola(modelData.idRegola)
+                    padding: 14
+
+                    background: Rectangle {
+                        radius: Stile.raggioRiquadro
+                        color: regola.pressed ? Stile.tenue : Stile.superficie
+                    }
 
                     contentItem: RowLayout {
                         spacing: 12
-                        Rectangle {
-                            width: 10
-                            height: 10
-                            radius: 5
-                            color: regola.modelData.tipo === "trasferimento" ? Stile.trasferimento
-                                 : (regola.modelData.colore.length > 0 ? regola.modelData.colore : Stile.testoSecondario)
+                        IconaCategoria {
+                            tipo: regola.modelData.tipo
+                            categoria: regola.modelData.categoria
+                            colore: regola.modelData.colore
                         }
                         ColumnLayout {
                             Layout.fillWidth: true

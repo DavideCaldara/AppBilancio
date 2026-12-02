@@ -122,6 +122,9 @@ Start-Process .\build\desktop\bilancio.exe -ArgumentList '--dati-esempio' -Wait 
 # usa un altro file di database (per prove senza toccare quello dell'app)
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--database','C:\percorso\prova.db','--dati-esempio' -Wait -NoNewWindow
 
+# forza il tema chiaro o scuro invece di seguire il sistema (per provare entrambi)
+Start-Process .\build\desktop\bilancio.exe -ArgumentList '--tema','scuro'
+
 # prova dei calcoli su dati inventati (database in memoria), resoconto su stdout
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
 

@@ -52,8 +52,8 @@ Page {
                 Layout.fillWidth: true
                 visible: pagina.strumento.modifica
                 padding: 16
-                Material.elevation: 1
-                Material.roundedScale: Material.MediumScale
+                Material.elevation: 0
+                Material.roundedScale: Material.ExtraLargeScale
                 Material.background: Stile.superficie
 
                 ColumnLayout {
@@ -81,7 +81,7 @@ Page {
                     Label { Layout.topMargin: 6; text: qsTr("Aggiorna il valore"); font.bold: true }
                     RowLayout {
                         Layout.fillWidth: true
-                        TextField {
+                        CampoTesto {
                             Layout.fillWidth: true
                             placeholderText: qsTr("Valore di mercato")
                             text: pagina.strumento.nuovoValoreTesto
@@ -118,7 +118,7 @@ Page {
             // --- Dati dello strumento ------------------------------------------------------
             Label { text: qsTr("Dati dello strumento"); font.bold: true; font.pixelSize: 16 }
 
-            TextField {
+            CampoTesto {
                 Layout.fillWidth: true
                 placeholderText: qsTr("Nome (es. Fondo azionario, Polizza vita)")
                 text: pagina.strumento.nome
@@ -128,7 +128,7 @@ Page {
             RowLayout {
                 Layout.fillWidth: true
                 Label { text: qsTr("Tipo"); color: Stile.testoSecondario }
-                ComboBox {
+                Tendina {
                     Layout.fillWidth: true
                     readonly property var valori: ["fondo", "certificato", "polizza", "previdenza", "altro"]
                     model: [qsTr("Fondo"), qsTr("Certificato"), qsTr("Polizza"), qsTr("Previdenza"), qsTr("Altro")]
@@ -148,7 +148,7 @@ Page {
                 onClicked: pagina.strumento.esterno = true
             }
 
-            TextField {
+            CampoTesto {
                 Layout.fillWidth: true
                 placeholderText: qsTr("Identificativo (ISIN o numero di polizza, facoltativo)")
                 text: pagina.strumento.identificativo
@@ -161,7 +161,7 @@ Page {
                 columnSpacing: 12
 
                 Label { text: qsTr("Versato prima dell'app"); color: Stile.testoSecondario }
-                TextField {
+                CampoTesto {
                     Layout.fillWidth: true
                     placeholderText: "0,00"
                     text: pagina.strumento.versatoInizialeTesto
@@ -175,7 +175,7 @@ Page {
                     text: qsTr("Valore attuale")
                     color: Stile.testoSecondario
                 }
-                TextField {
+                CampoTesto {
                     visible: !pagina.strumento.modifica
                     Layout.fillWidth: true
                     placeholderText: qsTr("uguale al versato")

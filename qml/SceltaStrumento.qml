@@ -24,7 +24,7 @@ RowLayout {
     }
 
     Label { text: qsTr("Strumento"); color: Stile.testoSecondario }
-    ComboBox {
+    Tendina {
         Layout.fillWidth: true
         model: scelta.voci
         textRole: "nome"

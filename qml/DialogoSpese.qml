@@ -24,7 +24,7 @@ Dialog {
         anchors.fill: parent
         spacing: 8
 
-        TextField {
+        CampoTesto {
             id: ricerca
             Layout.fillWidth: true
             placeholderText: qsTr("Cerca per descrizione")

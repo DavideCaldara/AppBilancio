@@ -32,7 +32,7 @@ Page {
                 font.bold: true
             }
 
-            GroupBox {
+            Gruppo {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -55,7 +55,7 @@ Page {
                 }
             }
 
-            GroupBox {
+            Gruppo {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -78,7 +78,7 @@ Page {
                 }
             }
 
-            GroupBox {
+            Gruppo {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -107,7 +107,7 @@ Page {
                 }
             }
 
-            GroupBox {
+            Gruppo {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -142,7 +142,7 @@ Page {
                 }
             }
 
-            GroupBox {
+            Gruppo {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -199,7 +199,7 @@ Page {
                 }
             }
 
-            GroupBox {
+            Gruppo {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16

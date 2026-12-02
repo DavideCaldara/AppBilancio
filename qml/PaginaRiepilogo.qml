@@ -79,8 +79,8 @@ Page {
                 Layout.fillWidth: true
                 Layout.topMargin: 8
                 padding: 16
-                Material.elevation: 1
-                Material.roundedScale: Material.MediumScale
+                Material.elevation: 0
+                Material.roundedScale: Material.ExtraLargeScale
                 Material.background: Stile.superficie
 
                 GridLayout {

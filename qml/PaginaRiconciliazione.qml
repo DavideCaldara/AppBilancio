@@ -76,12 +76,12 @@ Page {
             Label { text: qsTr("Saldo nell'app della banca"); color: Stile.testoSecondario; font.pixelSize: 13 }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                CampoTesto {
                     Layout.fillWidth: true
                     text: pagina.riconciliazione.saldoRealeTesto
                     onTextEdited: pagina.riconciliazione.saldoRealeTesto = text
                     readOnly: !pagina.tastieraDiSistema
-                    placeholderText: "0,00"
+                    segnaposto: "0,00"
                     horizontalAlignment: TextInput.AlignRight
                     font.pixelSize: 30
                     font.bold: true
@@ -100,8 +100,8 @@ Page {
             Pane {
                 Layout.fillWidth: true
                 padding: 16
-                Material.elevation: 1
-                Material.roundedScale: Material.MediumScale
+                Material.elevation: 0
+                Material.roundedScale: Material.ExtraLargeScale
                 Material.background: Stile.superficie
 
                 GridLayout {
@@ -138,7 +138,7 @@ Page {
                 }
             }
 
-            TextField {
+            CampoTesto {
                 Layout.fillWidth: true
                 placeholderText: qsTr("Nota (facoltativa)")
                 text: pagina.riconciliazione.nota

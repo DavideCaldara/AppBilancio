@@ -13,8 +13,8 @@ Pane {
     signal apriRiepilogo()
 
     padding: 18
-    Material.elevation: 1
-    Material.roundedScale: Material.MediumScale
+    Material.elevation: 0
+    Material.roundedScale: Material.ExtraLargeScale
     Material.background: Stile.superficie
 
     ColumnLayout {

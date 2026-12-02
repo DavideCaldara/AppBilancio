@@ -60,16 +60,13 @@ Page {
             Item { Layout.preferredHeight: 2 }
 
             // --- Tipo -----------------------------------------------------------
-            TabBar {
+            SceltaSegmentata {
                 id: schedeTipo
                 Layout.fillWidth: true
                 readonly property var tipi: ["uscita", "entrata", "trasferimento"]
-                currentIndex: tipi.indexOf(pagina.modulo.tipo)
-                onCurrentIndexChanged: if (currentIndex >= 0) pagina.modulo.tipo = tipi[currentIndex]
-
-                TabButton { text: qsTr("Uscita") }
-                TabButton { text: qsTr("Entrata") }
-                TabButton { text: qsTr("Investimento") }
+                etichette: [qsTr("Uscita"), qsTr("Entrata"), qsTr("Investimento")]
+                indice: tipi.indexOf(pagina.modulo.tipo)
+                onScelto: (i) => pagina.modulo.tipo = tipi[i]
             }
 
             // --- Importo (per primo) ------------------------------------------
@@ -77,13 +74,13 @@ Page {
                 Layout.fillWidth: true
                 spacing: 8
 
-                TextField {
+                CampoTesto {
                     id: campoImporto
                     Layout.fillWidth: true
                     text: pagina.modulo.importoTesto
                     onTextEdited: pagina.modulo.importoTesto = text
                     readOnly: !pagina.tastieraDiSistema
-                    placeholderText: "0,00"
+                    segnaposto: "0,00"
                     horizontalAlignment: TextInput.AlignRight
                     font.pixelSize: 34
                     font.bold: true
@@ -109,7 +106,7 @@ Page {
                 Layout.fillWidth: true
                 spacing: 0
 
-                TextField {
+                CampoTesto {
                     id: campoDescrizione
                     Layout.fillWidth: true
                     placeholderText: qsTr("Descrizione")
@@ -172,13 +169,14 @@ Page {
                             text: nome
                             checkable: true
                             checked: scelta
-                            flat: !scelta
                             highlighted: scelta
                             font.bold: inEvidenza
                             font.capitalization: Font.MixedCase
                             Material.roundedScale: Material.FullScale
-                            leftPadding: 12
-                            rightPadding: 12
+                            Material.elevation: 0
+                            Material.background: scelta ? Stile.accento : Stile.tenue
+                            leftPadding: 24
+                            rightPadding: 14
                             onClicked: pagina.modulo.categoriaId = idCategoria
                             ToolTip.visible: hovered
                             ToolTip.text: gruppo
@@ -186,12 +184,12 @@ Page {
 
                             Rectangle {
                                 anchors.left: parent.left
-                                anchors.leftMargin: 4
+                                anchors.leftMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 6
-                                height: 6
-                                radius: 3
-                                color: chip.colore
+                                width: 7
+                                height: 7
+                                radius: 3.5
+                                color: chip.scelta ? Stile.superficie : chip.colore
                             }
                         }
                     }
@@ -327,7 +325,7 @@ Page {
                 visible: altreOpzioni.aperte
                 spacing: 4
 
-                TextField {
+                CampoTesto {
                     Layout.fillWidth: true
                     placeholderText: qsTr("Nota")
                     text: pagina.modulo.nota

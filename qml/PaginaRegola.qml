@@ -56,32 +56,30 @@ Page {
 
             Item { Layout.preferredHeight: 2 }
 
-            TextField {
+            CampoTesto {
                 Layout.fillWidth: true
                 placeholderText: qsTr("Nome (es. Telefono, Abbonamento musica)")
                 text: pagina.regola.nome
                 onTextEdited: pagina.regola.nome = text
             }
 
-            TabBar {
+            SceltaSegmentata {
                 Layout.fillWidth: true
                 readonly property var tipi: ["uscita", "entrata", "trasferimento"]
-                currentIndex: tipi.indexOf(pagina.regola.tipo)
-                onCurrentIndexChanged: if (currentIndex >= 0) pagina.regola.tipo = tipi[currentIndex]
-                TabButton { text: qsTr("Uscita") }
-                TabButton { text: qsTr("Entrata") }
-                TabButton { text: qsTr("Investimento") }
+                etichette: [qsTr("Uscita"), qsTr("Entrata"), qsTr("Investimento")]
+                indice: tipi.indexOf(pagina.regola.tipo)
+                onScelto: (i) => pagina.regola.tipo = tipi[i]
             }
 
             // --- Importo -------------------------------------------------------------------
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                CampoTesto {
                     Layout.fillWidth: true
                     text: pagina.regola.importoTesto
                     onTextEdited: pagina.regola.importoTesto = text
                     readOnly: !pagina.tastieraDiSistema
-                    placeholderText: "0,00"
+                    segnaposto: "0,00"
                     horizontalAlignment: TextInput.AlignRight
                     font.pixelSize: 30
                     font.bold: true
@@ -116,10 +114,11 @@ Page {
                             readonly property bool scelta: idCategoria === pagina.regola.categoriaId
                             visible: inEvidenza || pagina.tutteLeCategorie || scelta
                             text: nome
-                            flat: !scelta
                             highlighted: scelta
                             font.capitalization: Font.MixedCase
                             Material.roundedScale: Material.FullScale
+                            Material.elevation: 0
+                            Material.background: scelta ? Stile.accento : Stile.tenue
                             onClicked: pagina.regola.categoriaId = idCategoria
                             ToolTip.visible: hovered
                             ToolTip.text: gruppo
@@ -172,7 +171,7 @@ Page {
                         editable: true
                         onValueModified: pagina.regola.intervallo = value
                     }
-                    ComboBox {
+                    Tendina {
                         Layout.fillWidth: true
                         readonly property var valori: ["giornaliera", "settimanale", "mensile", "annuale"]
                         model: pagina.regola.intervallo === 1
@@ -256,7 +255,7 @@ Page {
                 Layout.fillWidth: true
                 padding: 12
                 Material.elevation: 0
-                Material.roundedScale: Material.SmallScale
+                Material.roundedScale: Material.LargeScale
                 Material.background: Stile.superficie
                 Label {
                     anchors.fill: parent

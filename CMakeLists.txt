@@ -135,8 +135,13 @@ qt_add_qml_module(bilancio
         qml/DialogoSpese.qml
         qml/FinestraErrore.qml
         qml/GraficoAndamento.qml
+        qml/Gruppo.qml
         qml/GraficoTorta.qml
         qml/BarraFiltri.qml
+        qml/CampoTesto.qml
+        qml/Icona.qml
+        qml/IconaCategoria.qml
+        qml/Tendina.qml
         qml/Main.qml
         qml/PaginaImpostazioni.qml
         qml/PaginaInvestimenti.qml
@@ -151,6 +156,7 @@ qt_add_qml_module(bilancio
         qml/PaginaStrumento.qml
         qml/RiepilogoMese.qml
         qml/RigaMovimento.qml
+        qml/SceltaSegmentata.qml
         qml/SceltaStrumento.qml
         qml/Stile.qml
         qml/Tastierino.qml

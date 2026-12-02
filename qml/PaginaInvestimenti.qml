@@ -52,8 +52,8 @@ Page {
                 Layout.fillWidth: true
                 Layout.topMargin: 8
                 padding: 18
-                Material.elevation: 1
-                Material.roundedScale: Material.MediumScale
+                Material.elevation: 0
+                Material.roundedScale: Material.ExtraLargeScale
                 Material.background: Stile.superficie
 
                 ColumnLayout {
@@ -129,6 +129,12 @@ Page {
                     Layout.fillWidth: true
                     opacity: modelData.archiviato ? 0.5 : 1.0
                     onClicked: pagina.apriStrumento(modelData.idStrumento)
+                    padding: 16
+
+                    background: Rectangle {
+                        radius: Stile.raggioRiquadro
+                        color: voce.pressed ? Stile.tenue : Stile.superficie
+                    }
 
                     contentItem: GridLayout {
                         columns: pagina.largo ? 4 : 2

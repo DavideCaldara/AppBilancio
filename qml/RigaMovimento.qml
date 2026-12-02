@@ -20,6 +20,11 @@ SwipeDelegate {
     required property string infoRimborso
     required property string nota
     property bool largo: false
+    // Posizione nel blocco del giorno: arrotonda gli angoli in cima e in fondo.
+    property bool primoDelGiorno: true
+    property bool ultimoDelGiorno: true
+    // Rientro dai bordi della lista: sposta lo sfondo, non la larghezza della riga.
+    property int rientro: 0
 
     signal apri(var idMovimento)
     signal elimina(var idMovimento)
@@ -36,21 +41,39 @@ SwipeDelegate {
         return parti.join(" · ")
     }
 
-    leftPadding: 16
-    rightPadding: 16
+    readonly property int raggioSopra: primoDelGiorno ? Stile.raggioRiquadro : 0
+    readonly property int raggioSotto: ultimoDelGiorno ? Stile.raggioRiquadro : 0
+
+    leftPadding: rientro + 14
+    rightPadding: rientro + 16
+    topPadding: primoDelGiorno ? 12 : 8
+    bottomPadding: ultimoDelGiorno ? 12 : 8
     onClicked: apri(idMovimento)
     swipe.onCompleted: elimina(idMovimento)
+
+    // Il rientro sta dentro lo sfondo: lo SwipeDelegate sposta lo sfondo
+    // durante lo scorrimento e ne ignorerebbe i margini.
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: riga.rientro
+            anchors.rightMargin: riga.rientro
+            color: riga.pressed ? Stile.tenue : Stile.superficie
+            topLeftRadius: riga.raggioSopra
+            topRightRadius: riga.raggioSopra
+            bottomLeftRadius: riga.raggioSotto
+            bottomRightRadius: riga.raggioSotto
+        }
+    }
 
     contentItem: RowLayout {
         spacing: 12
 
-        Rectangle {
+        IconaCategoria {
             Layout.alignment: Qt.AlignVCenter
-            width: 10
-            height: 10
-            radius: 5
-            color: riga.tipo === "trasferimento" ? Stile.trasferimento
-                 : (riga.colore.length > 0 ? riga.colore : Stile.testoSecondario)
+            tipo: riga.tipo
+            categoria: riga.categoria
+            colore: riga.colore
         }
 
         ColumnLayout {
@@ -93,9 +116,14 @@ SwipeDelegate {
     }
 
     swipe.right: Rectangle {
-        width: parent.width
+        x: riga.rientro
+        width: parent.width - 2 * riga.rientro
         height: parent.height
         color: Stile.pericolo
+        topLeftRadius: riga.raggioSopra
+        topRightRadius: riga.raggioSopra
+        bottomLeftRadius: riga.raggioSotto
+        bottomRightRadius: riga.raggioSotto
 
         Label {
             anchors.right: parent.right

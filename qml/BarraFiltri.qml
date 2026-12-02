@@ -22,14 +22,41 @@ ColumnLayout {
         columnSpacing: 12
         rowSpacing: 0
 
-        TextField {
+        CampoTesto {
             id: ricerca
             Layout.fillWidth: true
-            placeholderText: qsTr("Cerca nei movimenti")
             text: barra.home.testoRicerca
             onTextEdited: barra.home.testoRicerca = text
             inputMethodHints: Qt.ImhNoPredictiveText
-            rightPadding: azzeraRicerca.visible ? azzeraRicerca.width + 8 : leftPadding
+            leftPadding: 46
+            rightPadding: azzeraRicerca.visible ? azzeraRicerca.width + 8 : 20
+            Material.containerStyle: Material.Outlined
+
+            // Ricerca a capsula con la lente.
+            background: Rectangle {
+                implicitHeight: 48
+                radius: height / 2
+                color: Stile.tenue
+                border.width: ricerca.activeFocus ? 2 : 0
+                border.color: Stile.accento
+            }
+            Icona {
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+                height: 20
+                nome: "cerca"
+            }
+            // Segnaposto fisso dentro la capsula (quello del Material salirebbe sul bordo).
+            Label {
+                anchors.left: parent.left
+                anchors.leftMargin: ricerca.leftPadding
+                anchors.verticalCenter: parent.verticalCenter
+                visible: ricerca.text.length === 0
+                text: qsTr("Cerca nei movimenti")
+                color: Stile.testoSecondario
+            }
 
             ToolButton {
                 id: azzeraRicerca
@@ -43,10 +70,20 @@ ColumnLayout {
             }
         }
 
-        ComboBox {
+        Tendina {
             id: categoria
-            Layout.fillWidth: true
+            // Su desktop larghezza fissa accanto alla ricerca; capsula come la ricerca.
+            Layout.fillWidth: !barra.largo
             Layout.preferredWidth: barra.largo ? 280 : -1
+            Layout.topMargin: barra.largo ? 0 : 8
+            Material.containerStyle: Material.Outlined
+            background: Rectangle {
+                implicitHeight: 48
+                radius: height / 2
+                color: Stile.tenue
+                border.width: categoria.activeFocus ? 2 : 0
+                border.color: Stile.accento
+            }
             model: barra.home.opzioniFiltro
             textRole: "nome"
             valueRole: "id"

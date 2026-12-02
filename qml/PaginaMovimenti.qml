@@ -103,6 +103,13 @@ Page {
         anchors.bottom: parent.bottom
         model: pagina.home.movimenti
         clip: true
+
+        // Se l'intestazione cambia altezza (riquadro a 2 o 4 colonne, avviso delle
+        // ricorrenti che compare o si chiude) la lista in cima resta in cima:
+        // la ListView sposterebbe l'origine lasciando ferma la posizione.
+        property bool inCima: true
+        onContentYChanged: inCima = contentY <= originY + 1
+        onOriginYChanged: if (inCima) contentY = originY
         bottomMargin: 88 // spazio per il pulsante «+»
 
         header: ColumnLayout {
@@ -118,7 +125,7 @@ Page {
                 visible: pagina.ricorrenti.avviso.length > 0 || pagina.ricorrenti.daConfermare.length > 0
                 padding: 10
                 Material.elevation: 0
-                Material.roundedScale: Material.SmallScale
+                Material.roundedScale: Material.LargeScale
                 Material.background: Stile.superficie
 
                 RowLayout {
@@ -186,18 +193,22 @@ Page {
         section.delegate: Label {
             required property string section
             width: lista.width
-            leftPadding: 16
-            topPadding: 14
-            bottomPadding: 4
+            leftPadding: 28
+            topPadding: 16
+            bottomPadding: 8
             text: section
             font.pixelSize: 13
             font.bold: true
             color: Stile.testoSecondario
         }
 
+        // I movimenti di un giorno formano un unico riquadro, rientrato dai bordi.
         delegate: RigaMovimento {
             width: lista.width
+            rientro: 16
             largo: pagina.largo
+            primoDelGiorno: ListView.previousSection !== ListView.section
+            ultimoDelGiorno: ListView.nextSection !== ListView.section
             onApri: (idMovimento) => pagina.apriMovimento(idMovimento)
             onElimina: (idMovimento) => pagina.home.elimina(idMovimento)
         }
@@ -205,16 +216,29 @@ Page {
         ScrollIndicator.vertical: ScrollIndicator { }
     }
 
+    // Pulsante «+»: quadrato morbido d'accento tenue.
     RoundButton {
+        id: pulsanteAggiungi
         anchors.right: parent.right
         anchors.bottom: barraAnnulla.visible ? barraAnnulla.top : parent.bottom
         anchors.margins: 20
-        width: 64
-        height: 64
-        text: "+"
-        font.pixelSize: 30
-        highlighted: true
-        Material.elevation: 6
+        width: 60
+        height: 60
+        Material.elevation: 2
+        background: Rectangle {
+            radius: 20
+            color: pulsanteAggiungi.pressed ? Qt.darker(Stile.accentoTenue, Stile.scuro ? 0.8 : 1.08) : Stile.accentoTenue
+        }
+        contentItem: Item {
+            Icona {
+                anchors.centerIn: parent
+                width: 28
+                height: 28
+                nome: "piu"
+                colore: Stile.accento
+                spessore: 2.4
+            }
+        }
         onClicked: pagina.nuovoMovimento()
         ToolTip.visible: hovered
         ToolTip.text: qsTr("Aggiungi movimento")
@@ -229,6 +253,7 @@ Page {
         anchors.margins: 12
         visible: pagina.home.annullabile
         Material.elevation: 4
+        Material.roundedScale: Material.LargeScale
         Material.background: Stile.scuro ? "#e0e0e0" : "#323232"
 
         RowLayout {

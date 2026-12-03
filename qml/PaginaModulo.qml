@@ -318,10 +318,24 @@ Page {
                     text: pagina.modulo.nota
                     onTextEdited: pagina.modulo.nota = text
                 }
-                Switch {
-                    text: qsTr("Escludi dalle statistiche (movimento straordinario)")
-                    checked: pagina.modulo.esclusa
-                    onToggled: pagina.modulo.esclusa = checked
+                // Testo a capo e interruttore a destra: un Switch con il testo lungo
+                // non si restringe e su telefono allargava la pagina oltre lo schermo.
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("Escludi dalle statistiche (movimento straordinario)")
+                        wrapMode: Text.WordWrap
+                        TapHandler {
+                            onTapped: pagina.modulo.esclusa = !pagina.modulo.esclusa
+                        }
+                    }
+                    Switch {
+                        checked: pagina.modulo.esclusa
+                        onToggled: pagina.modulo.esclusa = checked
+                    }
                 }
             }
 

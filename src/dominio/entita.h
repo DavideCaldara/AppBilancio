@@ -199,4 +199,13 @@ struct Rifornimento
     std::optional<std::string> nota;
 };
 
+// Km letti sul contachilometri senza un rifornimento (registro benzina).
+struct LetturaKm
+{
+    Id id = 0;
+    Tracciamento traccia;
+    Data data;
+    std::int64_t km = 0;
+};
+
 } // namespace bilancio

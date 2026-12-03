@@ -18,8 +18,11 @@ class BenzinaViewModel : public QObject
     QML_UNCREATABLE("Creato dal C++")
 
     Q_PROPERTY(int rifornimenti READ rifornimenti NOTIFY datiCambiati)
-    Q_PROPERTY(QString kmPercorsi READ kmPercorsi NOTIFY datiCambiati)
-    Q_PROPERTY(QString spesa READ spesa NOTIFY datiCambiati)
+    // Contachilometri: «58.691 km», da quando («dal rifornimento del …» o
+    // «aggiornato il …») e il numero per precompilare l'aggiornamento.
+    Q_PROPERTY(QString contachilometri READ contachilometri NOTIFY datiCambiati)
+    Q_PROPERTY(QString contachilometriNota READ contachilometriNota NOTIFY datiCambiati)
+    Q_PROPERTY(QString contachilometriTesto READ contachilometriTesto NOTIFY datiCambiati)
     Q_PROPERTY(QString costoMedio READ costoMedio NOTIFY datiCambiati)
     Q_PROPERTY(QString kmMedi READ kmMedi NOTIFY datiCambiati)
     Q_PROPERTY(QString ultimo READ ultimo NOTIFY datiCambiati)
@@ -35,8 +38,9 @@ public:
     explicit BenzinaViewModel(ServizioBenzina &servizio, QObject *parent = nullptr);
 
     int rifornimenti() const { return m_rifornimenti; }
-    QString kmPercorsi() const { return m_kmPercorsi; }
-    QString spesa() const { return m_spesa; }
+    QString contachilometri() const { return m_contachilometri; }
+    QString contachilometriNota() const { return m_contachilometriNota; }
+    QString contachilometriTesto() const { return m_contachilometriTesto; }
     QString costoMedio() const { return m_costoMedio; }
     QString kmMedi() const { return m_kmMedi; }
     QString ultimo() const { return m_ultimo; }
@@ -50,6 +54,8 @@ public:
     Q_INVOKABLE bool salva(qint64 id, const QString &dataIso, const QString &kmTesto, const QString &importoTesto,
                            const QString &litriTesto, const QString &nota);
     Q_INVOKABLE bool elimina(qint64 id);
+    // Km letti oggi sul contachilometri, senza rifornimento.
+    Q_INVOKABLE bool aggiornaKm(const QString &kmTesto);
     Q_INVOKABLE void azzeraEsito();
 
     // Testo dei km per la lettura: «58.691 km».
@@ -62,8 +68,9 @@ signals:
 private:
     ServizioBenzina &m_servizio;
     int m_rifornimenti = 0;
-    QString m_kmPercorsi;
-    QString m_spesa;
+    QString m_contachilometri;
+    QString m_contachilometriNota;
+    QString m_contachilometriTesto;
     QString m_costoMedio;
     QString m_kmMedi;
     QString m_ultimo;

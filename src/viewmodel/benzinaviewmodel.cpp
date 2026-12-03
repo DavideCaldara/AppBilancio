@@ -54,8 +54,16 @@ void BenzinaViewModel::aggiorna()
         const RegistroBenzina registro = m_servizio.registro();
         const RiepilogoBenzina &r = registro.riepilogo;
         m_rifornimenti = r.rifornimenti;
-        m_kmPercorsi = km(r.kmPercorsi);
-        m_spesa = formato::importo(r.spesa);
+        m_contachilometri.clear();
+        m_contachilometriNota.clear();
+        m_contachilometriTesto.clear();
+        if (const std::optional<Contachilometri> attuale = m_servizio.contachilometri()) {
+            const QString quando = QLocale().toString(formato::data(attuale->data), QStringLiteral("d MMMM yyyy"));
+            m_contachilometri = km(attuale->km);
+            m_contachilometriNota = attuale->daRifornimento ? tr("Dal rifornimento del %1").arg(quando)
+                                                            : tr("Aggiornato il %1").arg(quando);
+            m_contachilometriTesto = QString::number(attuale->km);
+        }
         m_costoMedio = r.costoMedioPer100Km ? formato::importo(*r.costoMedioPer100Km) : QStringLiteral("—");
         m_kmMedi = r.kmMediTraPieni ? km(*r.kmMediTraPieni) : QStringLiteral("—");
         m_ultimo.clear();
@@ -154,6 +162,29 @@ bool BenzinaViewModel::elimina(qint64 id)
         m_servizio.elimina(id);
     } catch (const std::exception &errore) {
         m_esito = QString::fromUtf8(errore.what());
+        emit esitoCambiato();
+        return false;
+    }
+    azzeraEsito();
+    aggiorna();
+    return true;
+}
+
+bool BenzinaViewModel::aggiornaKm(const QString &kmTesto)
+{
+    const std::optional<qint64> chilometri = leggiKm(kmTesto);
+    std::vector<std::string> errori;
+    if (!chilometri) {
+        errori.emplace_back(tr("Scrivi i km del contachilometri, solo cifre.").toStdString());
+    } else {
+        try {
+            errori = m_servizio.aggiornaContachilometri(*chilometri);
+        } catch (const std::exception &errore) {
+            errori.emplace_back(errore.what());
+        }
+    }
+    if (!errori.empty()) {
+        m_esito = QString::fromStdString(errori.front());
         emit esitoCambiato();
         return false;
     }

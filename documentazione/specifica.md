@@ -172,6 +172,10 @@ CREATE TABLE rifornimento(
   km_totali INTEGER NOT NULL, importo_centesimi INTEGER NOT NULL, litri REAL,
   movimento_id INTEGER REFERENCES movimento(id), nota TEXT);
 
+CREATE TABLE lettura_km(                      -- migrazione 7
+  id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, data TEXT NOT NULL,
+  km_totali INTEGER NOT NULL CHECK(km_totali > 0));  -- km letti senza rifornimento
+
 CREATE TABLE salvadanaio(                     -- migrazione 6 (M10)
   id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, nome TEXT NOT NULL,
   obiettivo_centesimi INTEGER CHECK(obiettivo_centesimi IS NULL OR obiettivo_centesimi > 0),
@@ -285,7 +289,7 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 - Barre per gruppo con importo e percentuale.
 - Confronto entrate e uscite effettive degli ultimi 6 mesi.
 - Tocco su un gruppo per scendere alle sue categorie.
-- In fondo, un collegamento discreto al **registro benzina** (deciso in M9): riepilogo (km percorsi, spesa, costo ogni 100 km, km medi tra un pieno e l'altro, ultimo rifornimento), spesa in carburante per mese negli ultimi 12 mesi ed elenco dei rifornimenti, da aggiungere, correggere o eliminare. I calcoli sono «da pieno a pieno»: il carburante di un rifornimento ha coperto i km dal rifornimento precedente, quindi per ogni riga km parziali = km − km del precedente e costo ogni 100 km = importo × 100 / km parziali; nel riepilogo il costo medio esclude l'importo del primo rifornimento. Interi in centesimi, arrotondati. I km devono crescere con la data. Il rifornimento si registra di solito dal movimento: per un'uscita nella categoria del carburante (icona della pompa o nome «Carburante») il modulo chiede km e litri facoltativi e crea o aggiorna il rifornimento collegato, con data e importo del movimento.
+- In fondo, un collegamento discreto al **registro benzina** (deciso in M9): riepilogo (contachilometri, costo ogni 100 km, km medi tra un pieno e l'altro, ultimo rifornimento), spesa in carburante per mese negli ultimi 12 mesi ed elenco dei rifornimenti, da aggiungere, correggere o eliminare. I calcoli sono «da pieno a pieno»: il carburante di un rifornimento ha coperto i km dal rifornimento precedente, quindi per ogni riga km parziali = km − km del precedente e costo ogni 100 km = importo × 100 / km parziali; nel riepilogo il costo medio esclude l'importo del primo rifornimento. Interi in centesimi, arrotondati. I km devono crescere con la data. Il **contachilometri** mostra i km attuali dell'auto: la lettura o il rifornimento con la data più recente (a parità di data, i km più alti), con la data e la provenienza. Si aggiorna anche senza rifornimento con «Aggiorna»: la lettura vale per oggi (una seconda lettura nello stesso giorno corregge la prima, in `lettura_km`), non può avere meno km di un rifornimento dello stesso giorno o precedente né più di uno successivo, e non entra nei calcoli «da pieno a pieno». Il rifornimento si registra di solito dal movimento: per un'uscita nella categoria del carburante (icona della pompa o nome «Carburante») il modulo chiede km e litri facoltativi e crea o aggiorna il rifornimento collegato, con data e importo del movimento.
 
 **Ricorrenti:** elenco regole, prossime scadenze, occorrenze da confermare.
 

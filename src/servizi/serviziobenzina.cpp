@@ -62,6 +62,34 @@ void ServizioBenzina::elimina(Id id)
     m_archivio.rifornimenti().elimina(id);
 }
 
+std::optional<Contachilometri> ServizioBenzina::contachilometri()
+{
+    RepositorioRifornimenti &repository = m_archivio.rifornimenti();
+    return bilancio::contachilometri(repository.tutti(), repository.letture());
+}
+
+std::vector<std::string> ServizioBenzina::aggiornaContachilometri(std::int64_t km)
+{
+    RepositorioRifornimenti &repository = m_archivio.rifornimenti();
+    const Data oggi = m_orologio.oggi();
+
+    LetturaKm lettura;
+    for (const LetturaKm &esistente : repository.letture())
+        if (esistente.data == oggi)
+            lettura = esistente;
+    lettura.data = oggi;
+    lettura.km = km;
+
+    std::vector<std::string> errori = verificaLettura(lettura, repository.tutti(), oggi);
+    if (!errori.empty())
+        return errori;
+    if (lettura.id == 0)
+        repository.inserisciLettura(lettura);
+    else
+        repository.aggiornaLettura(lettura);
+    return {};
+}
+
 bool ServizioBenzina::categoriaCarburante(Id categoriaId)
 {
     const std::optional<Categoria> categoria = m_archivio.categorie().perId(categoriaId);

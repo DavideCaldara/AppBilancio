@@ -315,6 +315,17 @@ void aggiungiSalvadanai(const QSqlDatabase &db, const Orologio &)
         sql::eseguiDiretto(db, istruzione);
 }
 
+// --- Migrazione 7: letture del contachilometri ---------------------------------
+
+void aggiungiLettureKm(const QSqlDatabase &db, const Orologio &)
+{
+    sql::eseguiDiretto(db, QStringLiteral(
+        "CREATE TABLE lettura_km("
+        " id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, data TEXT NOT NULL,"
+        " km_totali INTEGER NOT NULL CHECK(km_totali > 0),"
+        " creato_il TEXT NOT NULL, aggiornato_il TEXT NOT NULL, eliminato_il TEXT)"));
+}
+
 // --- Elenco delle migrazioni ---------------------------------------------------
 
 struct Migrazione
@@ -325,13 +336,14 @@ struct Migrazione
 
 // Aggiungere qui le nuove migrazioni, con versione crescente. Mai modificare
 // una migrazione già rilasciata: si aggiunge una migrazione nuova.
-constexpr std::array<Migrazione, 6> migrazioni{{
+constexpr std::array<Migrazione, 7> migrazioni{{
     {1, &schemaIniziale},
     {2, &datiIniziali},
     {3, &aggiungiEsclusioneDalPatrimonio},
     {4, &aggiungiCategorieImportazione},
     {5, &aggiungiIconeCategorie},
     {6, &aggiungiSalvadanai},
+    {7, &aggiungiLettureKm},
 }};
 
 } // namespace

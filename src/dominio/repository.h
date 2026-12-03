@@ -181,6 +181,11 @@ public:
     virtual void aggiorna(Rifornimento &rifornimento) = 0;
     // Cancellazione logica.
     virtual void elimina(Id id) = 0;
+
+    // Letture del contachilometri non eliminate, dalla più vecchia (data e id crescenti).
+    virtual std::vector<LetturaKm> letture() = 0;
+    virtual void inserisciLettura(LetturaKm &lettura) = 0;
+    virtual void aggiornaLettura(LetturaKm &lettura) = 0;
 };
 
 class RepositorioSalvadanai

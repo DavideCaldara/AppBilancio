@@ -116,4 +116,48 @@ std::vector<std::string> verificaRifornimento(const Rifornimento &rifornimento,
     return errori;
 }
 
+std::optional<Contachilometri> contachilometri(std::span<const Rifornimento> rifornimenti,
+                                               std::span<const LetturaKm> letture)
+{
+    std::optional<Contachilometri> risultato;
+    const auto considera = [&risultato](Data data, std::int64_t km, bool daRifornimento) {
+        if (!risultato || data > risultato->data || (data == risultato->data && km > risultato->km))
+            risultato = Contachilometri{km, data, daRifornimento};
+    };
+    for (const Rifornimento &rifornimento : rifornimenti)
+        considera(rifornimento.data, rifornimento.kmTotali, true);
+    for (const LetturaKm &lettura : letture)
+        considera(lettura.data, lettura.km, false);
+    return risultato;
+}
+
+std::vector<std::string> verificaLettura(const LetturaKm &lettura, std::span<const Rifornimento> rifornimenti,
+                                         Data oggi)
+{
+    if (lettura.km <= 0)
+        return {"Scrivi i km del contachilometri."};
+    if (lettura.data > oggi)
+        return {"La data non può essere nel futuro."};
+
+    // Come per i rifornimenti: si cita quello in contrasto più vicino nel tempo.
+    // Nello stesso giorno la lettura viene dopo il rifornimento.
+    const Rifornimento *precedente = nullptr;
+    const Rifornimento *successivo = nullptr;
+    for (const Rifornimento &rifornimento : rifornimenti) {
+        if (rifornimento.data <= lettura.data && rifornimento.kmTotali > lettura.km
+            && (!precedente || rifornimento.data > precedente->data))
+            precedente = &rifornimento;
+        if (rifornimento.data > lettura.data && rifornimento.kmTotali < lettura.km
+            && (!successivo || rifornimento.data < successivo->data))
+            successivo = &rifornimento;
+    }
+    if (precedente)
+        return {"I km sono meno di quelli del rifornimento del " + dataLeggibile(precedente->data) + " ("
+                + conPunti(precedente->kmTotali) + " km): controlla la cifra."};
+    if (successivo)
+        return {"I km sono più di quelli del rifornimento del " + dataLeggibile(successivo->data) + " ("
+                + conPunti(successivo->kmTotali) + " km): controlla la cifra o la data."};
+    return {};
+}
+
 } // namespace bilancio

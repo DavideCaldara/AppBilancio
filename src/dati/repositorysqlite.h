@@ -173,6 +173,10 @@ public:
     void aggiorna(Rifornimento &rifornimento) override;
     void elimina(Id id) override;
 
+    std::vector<LetturaKm> letture() override;
+    void inserisciLettura(LetturaKm &lettura) override;
+    void aggiornaLettura(LetturaKm &lettura) override;
+
 private:
     QSqlDatabase m_db;
     const Orologio &m_orologio;

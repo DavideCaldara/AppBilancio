@@ -1195,4 +1195,52 @@ void RepositorioRifornimentiSqlite::elimina(Id id)
         throw ErroreDati("Rifornimento da eliminare non trovato: " + std::to_string(id));
 }
 
+std::vector<LetturaKm> RepositorioRifornimentiSqlite::letture()
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT id, data, km_totali, uuid, creato_il, aggiornato_il, eliminato_il"
+        " FROM lettura_km WHERE eliminato_il IS NULL ORDER BY data, id"));
+    esegui(q);
+    std::vector<LetturaKm> risultato;
+    while (q.next()) {
+        LetturaKm l;
+        l.id = q.value(0).toLongLong();
+        l.data = data(q.value(1));
+        l.km = q.value(2).toLongLong();
+        l.traccia = leggiTraccia(q, 3);
+        risultato.push_back(std::move(l));
+    }
+    return risultato;
+}
+
+void RepositorioRifornimentiSqlite::inserisciLettura(LetturaKm &lettura)
+{
+    Tracciamento traccia = nuovaTraccia(m_orologio);
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "INSERT INTO lettura_km(data, km_totali, uuid, creato_il, aggiornato_il) VALUES(?, ?, ?, ?, ?)"));
+    q.addBindValue(testo(lettura.data.iso()));
+    q.addBindValue(static_cast<qint64>(lettura.km));
+    q.addBindValue(testo(traccia.uuid));
+    q.addBindValue(testo(traccia.creatoIl));
+    q.addBindValue(testo(traccia.aggiornatoIl));
+    esegui(q);
+    lettura.id = q.lastInsertId().toLongLong();
+    lettura.traccia = std::move(traccia);
+}
+
+void RepositorioRifornimentiSqlite::aggiornaLettura(LetturaKm &lettura)
+{
+    const std::string adesso = m_orologio.istanteUtc();
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE lettura_km SET data = ?, km_totali = ?, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NULL"));
+    q.addBindValue(testo(lettura.data.iso()));
+    q.addBindValue(static_cast<qint64>(lettura.km));
+    q.addBindValue(testo(adesso));
+    q.addBindValue(static_cast<qint64>(lettura.id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Lettura dei km da aggiornare non trovata: " + std::to_string(lettura.id));
+    lettura.traccia.aggiornatoIl = adesso;
+}
+
 } // namespace bilancio

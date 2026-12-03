@@ -45,4 +45,22 @@ RiepilogoBenzina riepilogaRegistro(std::span<const RigaRegistro> righe);
 std::vector<std::string> verificaRifornimento(const Rifornimento &rifornimento,
                                               std::span<const Rifornimento> altri);
 
+// Valore attuale del contachilometri: la lettura o il rifornimento con la data
+// più recente (a parità di data, i km più alti). Non entra nei calcoli
+// «da pieno a pieno».
+struct Contachilometri
+{
+    std::int64_t km = 0;
+    Data data;
+    bool daRifornimento = false;
+};
+
+std::optional<Contachilometri> contachilometri(std::span<const Rifornimento> rifornimenti,
+                                               std::span<const LetturaKm> letture);
+
+// Controlli su una lettura: km positivi, data non futura, km non meno del
+// rifornimento precedente né più di uno successivo.
+std::vector<std::string> verificaLettura(const LetturaKm &lettura, std::span<const Rifornimento> rifornimenti,
+                                         Data oggi);
+
 } // namespace bilancio

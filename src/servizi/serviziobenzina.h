@@ -37,6 +37,12 @@ public:
     std::vector<std::string> salva(Rifornimento &rifornimento);
     void elimina(Id id);
 
+    // Km attuali dell'auto, dalle letture e dai rifornimenti.
+    std::optional<Contachilometri> contachilometri();
+    // Registra i km letti oggi; una lettura già fatta oggi viene corretta.
+    // Restituisce gli errori (vuoto = salvato).
+    std::vector<std::string> aggiornaContachilometri(std::int64_t km);
+
     // Vero se la categoria è quella del carburante: icona della pompa o nome
     // «Carburante» (così resta riconosciuta anche se viene rinominata).
     bool categoriaCarburante(Id categoriaId);

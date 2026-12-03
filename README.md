@@ -11,7 +11,7 @@ Versione attuale: **0.3.0** (tappe M0–M10 concluse).
 - **Inserimento veloce**: tastierino che compone l'importo, descrizioni con autocompletamento che propongono categoria e importo abituali, categorie più usate in evidenza, «Salva e aggiungi un altro».
 - **Rimborsi**: un'entrata può essere collegata alla spesa che rimborsa; le statistiche mostrano la spesa netta. I movimenti straordinari si possono escludere dalle statistiche.
 - **Statistiche**: torta e barre delle uscite effettive per gruppo e categoria, confronto entrate/uscite degli ultimi 6 mesi, riepilogo mensile.
-- **Registro benzina**: rifornimenti con km e litri, km percorsi, costo ogni 100 km e spesa mensile in carburante.
+- **Registro benzina**: rifornimenti con km e litri, contachilometri aggiornabile, costo ogni 100 km e spesa mensile in carburante.
 - **Spese ricorrenti**: regole giornaliere, settimanali, mensili o annuali, automatiche o da confermare, con recupero degli arretrati e senza doppioni.
 - **Investimenti**: strumenti (fondi, certificati, polizze, previdenza) con versato, valutazioni datate, rendimento e patrimonio totale.
 - **Salvadanai**: soldi del conto messi da parte per uno scopo, anche da più persone, con obiettivo, quota suggerita al mese e conclusione collegata all'acquisto. I soldi restano sul conto e i saldi non cambiano.

@@ -114,7 +114,7 @@ I totali di statistiche e riepilogo coincidono con quelli della schermata Movime
 
 Si apre dal collegamento in fondo alle Statistiche. Mostra:
 
-- un **riepilogo**: km percorsi, spesa, costo ogni 100 km, km medi tra un pieno e l'altro, ultimo rifornimento;
+- un **riepilogo**: il **contachilometri** (i km attuali dell'auto, da aggiornare con **Aggiorna** anche senza fare benzina), costo ogni 100 km, km medi tra un pieno e l'altro, ultimo rifornimento;
 - la **spesa in carburante per mese** negli ultimi 12 mesi;
 - l'elenco dei **rifornimenti**, ognuno con i km percorsi dal precedente.
 

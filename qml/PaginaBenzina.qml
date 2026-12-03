@@ -68,19 +68,59 @@ Page {
                     anchors.margins: 18
                     spacing: 14
 
+                    // Contachilometri dell'auto, aggiornabile anche senza rifornimento.
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label {
+                                text: qsTr("Contachilometri")
+                                color: Stile.testoSecondario
+                                font.pixelSize: 12
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: pagina.benzina.contachilometri.length > 0 ? pagina.benzina.contachilometri : "—"
+                                font.pixelSize: 28
+                                font.bold: true
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                visible: text.length > 0
+                                text: pagina.benzina.contachilometriNota
+                                color: Stile.testoSecondario
+                                font.pixelSize: 12
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                        Button {
+                            text: qsTr("Aggiorna")
+                            font.capitalization: Font.MixedCase
+                            Material.roundedScale: Material.FullScale
+                            Material.elevation: 0
+                            Material.background: Stile.accentoTenue
+                            Material.foreground: Stile.accento
+                            onClicked: dialogoKm.apri()
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 1
+                        color: Stile.separatore
+                    }
+
                     GridLayout {
                         Layout.fillWidth: true
                         columns: 2
                         rowSpacing: 14
                         columnSpacing: 12
 
-                        Voce { etichetta: qsTr("Km percorsi"); valore: pagina.benzina.kmPercorsi }
                         Voce { etichetta: qsTr("Costo ogni 100 km"); valore: pagina.benzina.costoMedio; evidenza: true }
-                        Voce {
-                            etichetta: pagina.benzina.rifornimenti === 1 ? qsTr("Spesa (1 rifornimento)")
-                                                                        : qsTr("Spesa (%1 rifornimenti)").arg(pagina.benzina.rifornimenti)
-                            valore: pagina.benzina.spesa
-                        }
                         Voce { etichetta: qsTr("Km medi tra un pieno e l'altro"); valore: pagina.benzina.kmMedi }
                     }
                     Label {
@@ -386,6 +426,59 @@ Page {
         onAccepted: {
             if (!pagina.benzina.salva(idRifornimento, dataIso, campoKm.text, campoImporto.text, campoLitri.text, campoNota.text))
                 Qt.callLater(dialogoRifornimento.open)
+        }
+    }
+
+    // --- Aggiornamento del contachilometri ----------------------------------------
+
+    Dialog {
+        id: dialogoKm
+
+        function apri() {
+            pagina.benzina.azzeraEsito()
+            campoContachilometri.text = pagina.benzina.contachilometriTesto
+            open()
+            campoContachilometri.forceActiveFocus()
+            campoContachilometri.selectAll()
+        }
+
+        title: qsTr("Aggiorna i km")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
+        standardButtons: Dialog.Cancel | Dialog.Save
+
+        ColumnLayout {
+            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            spacing: 10
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("I km che leggi oggi sul contachilometri. Non cambiano i calcoli dei rifornimenti.")
+                color: Stile.testoSecondario
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+            }
+            CampoTesto {
+                id: campoContachilometri
+                Layout.fillWidth: true
+                placeholderText: qsTr("Km sul contachilometri")
+                inputMethodHints: Qt.ImhDigitsOnly
+                onAccepted: dialogoKm.accept()
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: pagina.benzina.esito
+                color: Stile.pericolo
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        // Il dialogo resta aperto se qualcosa non va (l'errore compare sopra).
+        onAccepted: {
+            if (!pagina.benzina.aggiornaKm(campoContachilometri.text))
+                Qt.callLater(dialogoKm.open)
         }
     }
 

@@ -1195,6 +1195,17 @@ void RepositorioRifornimentiSqlite::elimina(Id id)
         throw ErroreDati("Rifornimento da eliminare non trovato: " + std::to_string(id));
 }
 
+void RepositorioRifornimentiSqlite::ripristina(Id id)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "UPDATE rifornimento SET eliminato_il = NULL, aggiornato_il = ? WHERE id = ? AND eliminato_il IS NOT NULL"));
+    q.addBindValue(testo(m_orologio.istanteUtc()));
+    q.addBindValue(static_cast<qint64>(id));
+    esegui(q);
+    if (q.numRowsAffected() != 1)
+        throw ErroreDati("Rifornimento da ripristinare non trovato: " + std::to_string(id));
+}
+
 std::vector<LetturaKm> RepositorioRifornimentiSqlite::letture()
 {
     QSqlQuery q = prepara(m_db, QStringLiteral(

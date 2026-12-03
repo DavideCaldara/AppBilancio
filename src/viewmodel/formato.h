@@ -7,8 +7,20 @@
 #include <QLocale>
 #include <QString>
 
+#include <optional>
+
 // Conversioni di presentazione comuni ai viewmodel (formati it_IT).
 namespace bilancio::formato {
+
+// Km del contachilometri da un testo come «58.691», «58691» o «58.691 km»;
+// vuoto se non è un numero.
+inline std::optional<qint64> km(QString testo)
+{
+    testo.remove(QLatin1Char('.')).remove(QLatin1Char(' ')).remove(QStringLiteral("km"), Qt::CaseInsensitive);
+    bool ok = false;
+    const qint64 valore = testo.trimmed().toLongLong(&ok);
+    return ok ? std::optional<qint64>(valore) : std::nullopt;
+}
 
 inline QString importo(Denaro valore)
 {

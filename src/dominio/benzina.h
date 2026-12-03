@@ -59,8 +59,9 @@ std::optional<Contachilometri> contachilometri(std::span<const Rifornimento> rif
                                                std::span<const LetturaKm> letture);
 
 // Controlli su una lettura: km positivi, data non futura, km non meno del
-// rifornimento precedente né più di uno successivo.
+// rifornimento o della lettura precedenti né più di un rifornimento successivo.
+// letture può contenere la lettura stessa (stesso id).
 std::vector<std::string> verificaLettura(const LetturaKm &lettura, std::span<const Rifornimento> rifornimenti,
-                                         Data oggi);
+                                         std::span<const LetturaKm> letture, Data oggi);
 
 } // namespace bilancio

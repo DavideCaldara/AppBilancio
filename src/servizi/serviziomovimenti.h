@@ -35,6 +35,14 @@ struct FiltroMovimenti
 };
 
 // Un'uscita che si può collegare a un rimborso, con quanto è già stato rimborsato.
+// Ciò che l'eliminazione di un movimento ha cambiato, per poterla annullare.
+struct EliminazioneMovimento
+{
+    Id movimento = 0;
+    std::vector<Id> rimborsiScollegati;    // tornati entrate normali
+    std::vector<Id> rifornimentiEliminati; // del registro benzina, collegati al movimento
+};
+
 struct SpesaRimborsabile
 {
     Movimento spesa;
@@ -71,10 +79,10 @@ public:
     std::vector<std::string> avvisi(const Movimento &movimento);
 
     // Cancellazione logica. I rimborsi collegati alla spesa eliminata vengono
-    // scollegati (tornano entrate normali): se ne restituiscono gli id, da
-    // passare a ripristina() per annullare tutto.
-    std::vector<Id> elimina(Id id);
-    void ripristina(Id id, std::span<const Id> rimborsiDaRicollegare = {});
+    // scollegati (tornano entrate normali) e il rifornimento collegato viene
+    // eliminato: il risultato va passato a ripristina() per annullare tutto.
+    EliminazioneMovimento elimina(Id id);
+    void ripristina(const EliminazioneMovimento &eliminazione);
 
     // Uscite degli ultimi mesi che contengono testo, per collegarvi un rimborso.
     std::vector<SpesaRimborsabile> spesePerRimborso(std::string_view testo, int mesi = 6);

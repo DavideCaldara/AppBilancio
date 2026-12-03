@@ -195,8 +195,8 @@ void HomeViewModel::elimina(qint64 id)
 {
     m_errore.clear();
     try {
-        m_rimborsiScollegati = m_servizioMovimenti.elimina(id);
-        const auto scollegati = static_cast<int>(m_rimborsiScollegati.size());
+        m_eliminazione = m_servizioMovimenti.elimina(id);
+        const auto scollegati = static_cast<int>(m_eliminazione.rimborsiScollegati.size());
         if (scollegati == 0)
             m_messaggioEliminazione = tr("Movimento eliminato");
         else if (scollegati == 1)
@@ -216,7 +216,7 @@ void HomeViewModel::annullaEliminazione()
         return;
     m_errore.clear();
     try {
-        m_servizioMovimenti.ripristina(m_ultimoEliminato, m_rimborsiScollegati);
+        m_servizioMovimenti.ripristina(m_eliminazione);
     } catch (const std::exception &errore) {
         m_errore = tr("Ripristino non riuscito: %1").arg(QString::fromUtf8(errore.what()));
     }
@@ -228,7 +228,7 @@ void HomeViewModel::impostaAnnullabile(Id id)
 {
     m_ultimoEliminato = id;
     if (id == 0)
-        m_rimborsiScollegati.clear();
+        m_eliminazione = {};
     if (id != 0)
         m_scadenzaAnnulla.start();
     else

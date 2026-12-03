@@ -73,14 +73,15 @@ std::vector<std::string> ServizioBenzina::aggiornaContachilometri(std::int64_t k
     RepositorioRifornimenti &repository = m_archivio.rifornimenti();
     const Data oggi = m_orologio.oggi();
 
+    const std::vector<LetturaKm> letture = repository.letture();
     LetturaKm lettura;
-    for (const LetturaKm &esistente : repository.letture())
+    for (const LetturaKm &esistente : letture)
         if (esistente.data == oggi)
             lettura = esistente;
     lettura.data = oggi;
     lettura.km = km;
 
-    std::vector<std::string> errori = verificaLettura(lettura, repository.tutti(), oggi);
+    std::vector<std::string> errori = verificaLettura(lettura, repository.tutti(), letture, oggi);
     if (!errori.empty())
         return errori;
     if (lettura.id == 0)

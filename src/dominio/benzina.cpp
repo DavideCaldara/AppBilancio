@@ -132,7 +132,7 @@ std::optional<Contachilometri> contachilometri(std::span<const Rifornimento> rif
 }
 
 std::vector<std::string> verificaLettura(const LetturaKm &lettura, std::span<const Rifornimento> rifornimenti,
-                                         Data oggi)
+                                         std::span<const LetturaKm> letture, Data oggi)
 {
     if (lettura.km <= 0)
         return {"Scrivi i km del contachilometri."};
@@ -157,6 +157,19 @@ std::vector<std::string> verificaLettura(const LetturaKm &lettura, std::span<con
     if (successivo)
         return {"I km sono più di quelli del rifornimento del " + dataLeggibile(successivo->data) + " ("
                 + conPunti(successivo->kmTotali) + " km): controlla la cifra o la data."};
+
+    // Una lettura precedente con più km (per esempio 60.000 e poi 6.000 per errore).
+    const LetturaKm *letturaPrecedente = nullptr;
+    for (const LetturaKm &altra : letture) {
+        if (altra.id != 0 && altra.id == lettura.id)
+            continue;
+        if (altra.data <= lettura.data && altra.km > lettura.km
+            && (!letturaPrecedente || altra.data > letturaPrecedente->data))
+            letturaPrecedente = &altra;
+    }
+    if (letturaPrecedente)
+        return {"I km sono meno di quelli aggiornati il " + dataLeggibile(letturaPrecedente->data) + " ("
+                + conPunti(letturaPrecedente->km) + " km): controlla la cifra."};
     return {};
 }
 

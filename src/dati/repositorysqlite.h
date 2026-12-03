@@ -172,6 +172,7 @@ public:
     void inserisci(Rifornimento &rifornimento) override;
     void aggiorna(Rifornimento &rifornimento) override;
     void elimina(Id id) override;
+    void ripristina(Id id) override;
 
     std::vector<LetturaKm> letture() override;
     void inserisciLettura(LetturaKm &lettura) override;

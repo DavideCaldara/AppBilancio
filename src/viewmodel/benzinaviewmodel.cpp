@@ -11,15 +11,6 @@ namespace bilancio {
 
 namespace {
 
-// Numero di km da un testo come «58.691» o «58691»; vuoto se non valido.
-std::optional<qint64> leggiKm(QString testo)
-{
-    testo.remove(QLatin1Char('.')).remove(QLatin1Char(' ')).remove(QStringLiteral("km"), Qt::CaseInsensitive);
-    bool ok = false;
-    const qint64 valore = testo.trimmed().toLongLong(&ok);
-    return ok ? std::optional<qint64>(valore) : std::nullopt;
-}
-
 // Litri da «45,3» o «45.3»; vuoto se il testo è vuoto, nullopt+errore se non valido.
 std::optional<double> leggiLitri(QString testo, bool &valido)
 {
@@ -122,7 +113,7 @@ bool BenzinaViewModel::salva(qint64 id, const QString &dataIso, const QString &k
                 rifornimento = riga.rifornimento;
     }
     const std::optional<Data> data = Data::daIso(dataIso.toStdString());
-    const std::optional<qint64> chilometri = leggiKm(kmTesto);
+    const std::optional<qint64> chilometri = formato::km(kmTesto);
     const std::optional<Denaro> importo = Denaro::analizza(importoTesto.toStdString());
     bool litriValidi = true;
     const std::optional<double> litri = leggiLitri(litriTesto, litriValidi);
@@ -172,7 +163,7 @@ bool BenzinaViewModel::elimina(qint64 id)
 
 bool BenzinaViewModel::aggiornaKm(const QString &kmTesto)
 {
-    const std::optional<qint64> chilometri = leggiKm(kmTesto);
+    const std::optional<qint64> chilometri = formato::km(kmTesto);
     std::vector<std::string> errori;
     if (!chilometri) {
         errori.emplace_back(tr("Scrivi i km del contachilometri, solo cifre.").toStdString());

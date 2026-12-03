@@ -2,6 +2,7 @@
 
 #include "dominio/data.h"
 #include "dominio/entita.h"
+#include "servizi/serviziomovimenti.h"
 #include "viewmodel/modellomovimenti.h"
 
 #include <QObject>
@@ -130,7 +131,7 @@ private:
     QVariantList m_opzioniFiltro;
 
     Id m_ultimoEliminato = 0;
-    std::vector<Id> m_rimborsiScollegati; // da ricollegare se si annulla
+    EliminazioneMovimento m_eliminazione; // da annullare con annullaEliminazione()
     QString m_messaggioEliminazione;
     QTimer m_scadenzaAnnulla;
 };

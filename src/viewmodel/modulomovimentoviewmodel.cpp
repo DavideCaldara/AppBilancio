@@ -415,9 +415,21 @@ bool ModuloMovimentoViewModel::salvaInterno()
     std::vector<std::string> errori;
     try {
         errori = m.id == 0 ? m_servizioMovimenti.registra(m) : m_servizioMovimenti.aggiorna(m);
-        if (errori.empty() && rifornimento) {
-            rifornimento->movimentoId = m.id;
-            errori = m_servizioBenzina.salva(*rifornimento);
+        if (errori.empty()) {
+            // Il movimento è salvato: se il rifornimento non riesce, un nuovo
+            // tentativo deve aggiornarlo, non inserirne un altro.
+            m_movimento = m;
+            if (rifornimento) {
+                rifornimento->movimentoId = m.id;
+                errori = m_servizioBenzina.salva(*rifornimento);
+                if (errori.empty())
+                    m_rifornimento = rifornimento;
+            } else if (m_rifornimento) {
+                // Non più carburante, o km tolti: il rifornimento collegato
+                // non deve restare nel registro con data e importo vecchi.
+                m_servizioBenzina.elimina(m_rifornimento->id);
+                m_rifornimento.reset();
+            }
         }
     } catch (const std::exception &errore) {
         errori.emplace_back(errore.what());
@@ -468,18 +480,19 @@ void ModuloMovimentoViewModel::setLitriTesto(const QString &testo)
 std::optional<Rifornimento> ModuloMovimentoViewModel::rifornimentoDalModulo(const Movimento &movimento,
                                                                             QStringList &errori) const
 {
-    QString km = m_kmTesto;
-    km.remove(QLatin1Char('.')).remove(QLatin1Char(' '));
-    if (!carburante() || km.trimmed().isEmpty())
-        return std::nullopt; // senza km il registro resta com'è
+    // Senza km (o non più carburante) non c'è rifornimento: se ce n'era uno
+    // collegato, salvaInterno() lo elimina.
+    if (!carburante() || m_kmTesto.trimmed().isEmpty())
+        return std::nullopt;
 
     Rifornimento rifornimento = m_rifornimento.value_or(Rifornimento{});
-    bool ok = false;
-    rifornimento.kmTotali = km.trimmed().toLongLong(&ok);
-    if (!ok) {
+    const std::optional<qint64> chilometri = formato::km(m_kmTesto);
+    if (!chilometri) {
         errori << tr("I km del contachilometri vanno scritti solo con le cifre.");
         return std::nullopt;
     }
+    rifornimento.kmTotali = *chilometri;
+    bool ok = false;
     QString litri = m_litriTesto.trimmed().replace(QLatin1Char(','), QLatin1Char('.'));
     if (litri.isEmpty()) {
         rifornimento.litri.reset();

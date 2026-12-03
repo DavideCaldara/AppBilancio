@@ -179,8 +179,9 @@ public:
     virtual std::vector<Rifornimento> tutti() = 0;
     virtual void inserisci(Rifornimento &rifornimento) = 0;
     virtual void aggiorna(Rifornimento &rifornimento) = 0;
-    // Cancellazione logica.
+    // Cancellazione logica e suo annullamento.
     virtual void elimina(Id id) = 0;
+    virtual void ripristina(Id id) = 0;
 
     // Letture del contachilometri non eliminate, dalla più vecchia (data e id crescenti).
     virtual std::vector<LetturaKm> letture() = 0;

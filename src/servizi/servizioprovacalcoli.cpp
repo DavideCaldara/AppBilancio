@@ -277,10 +277,10 @@ std::string ServizioProvaCalcoli::esegui()
         };
         out << "6. Eliminazione della spesa rimborsata (#" << regalo << ") e annullamento\n";
         totaliGennaioFebbraio("prima");
-        const std::vector<Id> scollegati = movimenti.elimina(regalo);
-        out << "   rimborsi scollegati: " << scollegati.size() << '\n';
+        const EliminazioneMovimento eliminazione = movimenti.elimina(regalo);
+        out << "   rimborsi scollegati: " << eliminazione.rimborsiScollegati.size() << '\n';
         totaliGennaioFebbraio("dopo l'eliminazione");
-        movimenti.ripristina(regalo, scollegati);
+        movimenti.ripristina(eliminazione);
         totaliGennaioFebbraio("dopo l'annullamento");
         out << '\n';
 

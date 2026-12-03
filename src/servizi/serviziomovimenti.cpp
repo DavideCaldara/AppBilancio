@@ -209,31 +209,42 @@ std::vector<std::string> ServizioMovimenti::avvisi(const Movimento &movimento)
     return avvisi;
 }
 
-std::vector<Id> ServizioMovimenti::elimina(Id id)
+EliminazioneMovimento ServizioMovimenti::elimina(Id id)
 {
-    std::vector<Id> scollegati;
+    EliminazioneMovimento eliminazione;
+    eliminazione.movimento = id;
     m_archivio.inTransazione([&] {
         for (Movimento &rimborso : m_archivio.movimenti().rimborsiDi(std::span<const Id>(&id, 1))) {
             rimborso.rimborsaMovimentoId.reset();
             m_archivio.movimenti().aggiorna(rimborso);
-            scollegati.push_back(rimborso.id);
+            eliminazione.rimborsiScollegati.push_back(rimborso.id);
         }
+        // Senza il movimento il rifornimento resterebbe nel registro e, se il
+        // movimento viene inserito di nuovo, sarebbe contato due volte.
+        for (const Rifornimento &rifornimento : m_archivio.rifornimenti().tutti())
+            if (rifornimento.movimentoId == id) {
+                m_archivio.rifornimenti().elimina(rifornimento.id);
+                eliminazione.rifornimentiEliminati.push_back(rifornimento.id);
+            }
         m_archivio.movimenti().elimina(id);
     });
-    return scollegati;
+    return eliminazione;
 }
 
-void ServizioMovimenti::ripristina(Id id, std::span<const Id> rimborsiDaRicollegare)
+void ServizioMovimenti::ripristina(const EliminazioneMovimento &eliminazione)
 {
+    const Id id = eliminazione.movimento;
     m_archivio.inTransazione([&] {
         m_archivio.movimenti().ripristina(id);
-        for (Id idRimborso : rimborsiDaRicollegare) {
+        for (Id idRimborso : eliminazione.rimborsiScollegati) {
             std::optional<Movimento> rimborso = m_archivio.movimenti().perId(idRimborso);
             if (rimborso && !rimborso->rimborsaMovimentoId) {
                 rimborso->rimborsaMovimentoId = id;
                 m_archivio.movimenti().aggiorna(*rimborso);
             }
         }
+        for (Id idRifornimento : eliminazione.rifornimentiEliminati)
+            m_archivio.rifornimenti().ripristina(idRifornimento);
     });
 }
 

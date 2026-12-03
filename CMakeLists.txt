@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bilancio
-    VERSION 0.3.0
+    VERSION 0.4.0
     DESCRIPTION "App personale per il bilancio"
     LANGUAGES CXX)
 
@@ -201,7 +201,7 @@ set_target_properties(bilancio PROPERTIES
     QT_ANDROID_PACKAGE_NAME "it.personale.bilancio"
     QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
     # Da aumentare a ogni rilascio, insieme a VERSION e a qml/novita.json.
-    QT_ANDROID_VERSION_CODE 4
+    QT_ANDROID_VERSION_CODE 5
     QT_ANDROID_MIN_SDK_VERSION 28
     QT_ANDROID_TARGET_SDK_VERSION 36
     QT_ANDROID_APP_ICON "@drawable/portafoglio"

@@ -1,6 +1,38 @@
 {
     "versioni": [
         {
+            "versione": "0.4.0",
+            "data": "2026-12-03",
+            "titolo": "Contachilometri e ritocchi",
+            "novita": [
+                {
+                    "icona": "carburante",
+                    "titolo": "Contachilometri dell'auto",
+                    "testo": "Nel registro benzina in alto ci sono i km attuali dell'auto. Con «Aggiorna» li scrivi anche senza fare benzina; i calcoli dei rifornimenti non cambiano. Al posto della spesa totale restano costo ogni 100 km e km medi tra un pieno e l'altro."
+                },
+                {
+                    "icona": "documento",
+                    "titolo": "Registro benzina sempre in ordine",
+                    "testo": "Se elimini un movimento di carburante sparisce anche il suo rifornimento, e «Annulla» li riporta tutti e due. Se lo modifichi, il rifornimento prende la data e l'importo nuovi."
+                },
+                {
+                    "icona": "cerca",
+                    "titolo": "Filtro per categoria rinnovato",
+                    "testo": "Il menu del filtro nella ricerca mostra le categorie con la loro icona e il colore del gruppo, e la scelta attiva ha la spunta."
+                },
+                {
+                    "icona": "telefono",
+                    "titolo": "Più comodo sul telefono",
+                    "testo": "Niente più riquadri vuoti al posto delle frecce e dei simboli, e i testi lunghi vanno a capo invece di uscire dallo schermo. Il promemoria del backup ha il pulsante «Più tardi»."
+                },
+                {
+                    "icona": "movimenti",
+                    "titolo": "Tasto indietro e piccole correzioni",
+                    "testo": "Il tasto indietro chiude prima la finestra aperta. «Salva le modifiche» del salvadanaio torna all'elenco. Gli errori della riconciliazione spariscono quando correggi data o saldo, e in Statistiche resta aperto il gruppo che stavi guardando."
+                }
+            ]
+        },
+        {
             "versione": "0.3.0",
             "data": "2026-12-02",
             "titolo": "Salvadanai",

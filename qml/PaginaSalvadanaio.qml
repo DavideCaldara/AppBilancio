@@ -271,12 +271,13 @@ Page {
                         font.capitalization: Font.MixedCase
                         onClicked: dialogoMese.open()
                     }
-                    ToolButton {
+                    // Testo esplicito: sul telefono il tooltip non si vede.
+                    Button {
                         visible: pagina.salvadanaio.conData
-                        text: "✕"
+                        flat: true
+                        text: qsTr("Togli la data")
+                        font.capitalization: Font.MixedCase
                         onClicked: pagina.salvadanaio.impostaMeseObiettivo("")
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Togli la data")
                     }
                 }
 

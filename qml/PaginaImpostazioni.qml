@@ -391,9 +391,11 @@ Page {
         id: confermaRipristino
         title: qsTr("Conferma ripristino")
         modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Ok | Dialog.Cancel
         Label {
-            width: 360
+            width: confermaRipristino.availableWidth
             wrapMode: Text.WordWrap
             text: qsTr("Il database attuale verrà sostituito dal backup selezionato. Dopo la verifica l'app si chiuderà e applicherà il ripristino al successivo avvio.")
         }

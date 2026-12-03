@@ -82,7 +82,8 @@ Page {
             // Tocco sul mese: scelta rapida di mese e anno.
             ToolButton {
                 Layout.fillWidth: true
-                text: qsTr("Statistiche · %1").arg(pagina.statistiche.titoloMese)
+                // Su telefono solo il mese: con il prefisso verrebbe tagliato.
+                text: pagina.largo ? qsTr("Statistiche · %1").arg(pagina.statistiche.titoloMese) : pagina.statistiche.titoloMese
                 font.pixelSize: 18
                 font.bold: true
                 onClicked: sceltaMese.open()

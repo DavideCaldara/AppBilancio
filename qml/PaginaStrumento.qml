@@ -145,9 +145,18 @@ Page {
                 onClicked: pagina.strumento.esterno = false
             }
             RadioButton {
+                id: sceltaEsterno
                 text: qsTr("Esterno (polizze, fondi pensione fuori dal conto)")
                 checked: pagina.strumento.esterno
                 onClicked: pagina.strumento.esterno = true
+                Layout.fillWidth: true
+                contentItem: Label {
+                    text: sceltaEsterno.text
+                    font: sceltaEsterno.font
+                    wrapMode: Text.WordWrap
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: sceltaEsterno.indicator.width + sceltaEsterno.spacing
+                }
             }
 
             CampoTesto {
@@ -210,8 +219,17 @@ Page {
             }
 
             Switch {
+                id: interruttoreChiuso
                 visible: pagina.strumento.modifica
                 text: qsTr("Strumento chiuso (non conta nel patrimonio)")
+                Layout.fillWidth: true
+                contentItem: Label {
+                    text: interruttoreChiuso.text
+                    font: interruttoreChiuso.font
+                    wrapMode: Text.WordWrap
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: interruttoreChiuso.indicator.width + interruttoreChiuso.spacing
+                }
                 checked: pagina.strumento.archiviato
                 onToggled: pagina.strumento.archiviato = checked
             }

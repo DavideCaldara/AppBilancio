@@ -154,9 +154,10 @@ Page {
                         font.capitalization: Font.MixedCase
                         onClicked: pagina.apriRicorrenti()
                     }
-                    ToolButton {
+                    PulsanteIcona {
                         visible: pagina.ricorrenti.avviso.length > 0
-                        text: "\u2715"
+                        nomeIcona: "chiudi"
+                        aiuto: qsTr("Chiudi")
                         onClicked: pagina.ricorrenti.chiudiAvviso()
                     }
                 }
@@ -188,11 +189,13 @@ Page {
                         font.capitalization: Font.MixedCase
                         onClicked: pagina.apriBackup()
                     }
-                    ToolButton {
-                        text: "\u2715"
+                    // «Più tardi» e non una ✕: sul telefono il tooltip non si vede
+                    // e la ✕ sembrerebbe chiudere il promemoria per sempre.
+                    Button {
+                        flat: true
+                        text: qsTr("Più tardi")
+                        font.capitalization: Font.MixedCase
                         onClicked: pagina.stato.rimandaPromemoriaBackup()
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Ricordamelo più tardi")
                     }
                 }
             }

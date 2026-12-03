@@ -74,15 +74,14 @@ ColumnLayout {
                 color: Stile.testoSecondario
             }
 
-            ToolButton {
+            PulsanteIcona {
                 id: azzeraRicerca
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 visible: ricerca.text.length > 0
-                text: "✕"
+                nomeIcona: "chiudi"
+                aiuto: qsTr("Cancella la ricerca")
                 onClicked: barra.home.testoRicerca = ""
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Cancella la ricerca")
             }
         }
 

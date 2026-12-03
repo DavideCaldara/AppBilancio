@@ -23,6 +23,9 @@ Item {
         piu: "M12 5v14 M5 12h14",
         spunta: "M5 12.5l4.5 4.5L19 7.5",
         giu: "M6 9.5l6 6 6-6",
+        chiudi: "M6.5 6.5l11 11 M17.5 6.5l-11 11",
+        puntiniVerticali: "M12 4.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3 M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3 M12 16.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3",
+        cancella: "M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.5-7z M12 9.5l5 5 M17 9.5l-5 5",
         griglia: "M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z M15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z",
 
         // --- Icone delle categorie (l'elenco valido è in ServizioCategorie::iconeDisponibili)

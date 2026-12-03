@@ -82,8 +82,9 @@ Page {
                         wrapMode: Text.WordWrap
                         color: Stile.pericolo
                     }
-                    ToolButton {
-                        text: "✕"
+                    PulsanteIcona {
+                        nomeIcona: "chiudi"
+                        aiuto: qsTr("Chiudi")
                         onClicked: pagina.categorie.azzeraEsito()
                     }
                 }
@@ -131,9 +132,10 @@ Page {
                                 elide: Text.ElideRight
                                 opacity: riquadroGruppo.gruppo.archiviata ? 0.6 : 1
                             }
-                            ToolButton {
-                                text: "⋮"
-                                font.pixelSize: 20
+                            PulsanteIcona {
+                                nomeIcona: "puntiniVerticali"
+                                dimensioneIcona: 20
+                                aiuto: qsTr("Altre azioni")
                                 onClicked: pagina.apriMenu(this, riquadroGruppo.gruppo, true, riquadroGruppo.gruppo)
                             }
                         }
@@ -162,9 +164,9 @@ Page {
                                     elide: Text.ElideRight
                                     opacity: rigaCategoria.modelData.archiviata ? 0.6 : 1
                                 }
-                                ToolButton {
-                                    text: "⋮"
-                                    font.pixelSize: 18
+                                PulsanteIcona {
+                                    nomeIcona: "puntiniVerticali"
+                                    aiuto: qsTr("Altre azioni")
                                     onClicked: pagina.apriMenu(this, rigaCategoria.modelData, false, riquadroGruppo.gruppo)
                                 }
                             }

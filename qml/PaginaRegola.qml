@@ -215,7 +215,16 @@ Page {
             }
 
             Switch {
+                id: interruttoreConferma
                 text: qsTr("Chiedi conferma prima di registrare")
+                Layout.fillWidth: true
+                contentItem: Label {
+                    text: interruttoreConferma.text
+                    font: interruttoreConferma.font
+                    wrapMode: Text.WordWrap
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: interruttoreConferma.indicator.width + interruttoreConferma.spacing
+                }
                 checked: pagina.regola.chiediConferma
                 onToggled: pagina.regola.chiediConferma = checked
             }

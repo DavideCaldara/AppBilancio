@@ -209,11 +209,10 @@ Page {
                         text: pagina.modulo.rimborsaTesto
                         wrapMode: Text.WordWrap
                     }
-                    ToolButton {
-                        text: "✕"
+                    PulsanteIcona {
+                        nomeIcona: "chiudi"
+                        aiuto: qsTr("Togli il collegamento")
                         onClicked: pagina.modulo.scollegaSpesa()
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Togli il collegamento")
                     }
                 }
                 Button {
@@ -245,15 +244,34 @@ Page {
                     strumentoId: pagina.modulo.strumentoId
                     onScelto: (idStrumento) => pagina.modulo.strumentoId = idStrumento
                 }
+                // Il testo contiene i nomi di conto e strumento: va a capo.
                 RadioButton {
+                    id: sceltaVersamento
                     text: pagina.modulo.descrizioneVersamento
                     checked: pagina.modulo.versoInvestimenti
                     onClicked: pagina.modulo.versoInvestimenti = true
+                    Layout.fillWidth: true
+                    contentItem: Label {
+                        text: sceltaVersamento.text
+                        font: sceltaVersamento.font
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: sceltaVersamento.indicator.width + sceltaVersamento.spacing
+                    }
                 }
                 RadioButton {
+                    id: sceltaPrelievo
                     text: pagina.modulo.descrizionePrelievo
                     checked: !pagina.modulo.versoInvestimenti
                     onClicked: pagina.modulo.versoInvestimenti = false
+                    Layout.fillWidth: true
+                    contentItem: Label {
+                        text: sceltaPrelievo.text
+                        font: sceltaPrelievo.font
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: sceltaPrelievo.indicator.width + sceltaPrelievo.spacing
+                    }
                 }
                 Label {
                     Layout.fillWidth: true

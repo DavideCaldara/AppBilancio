@@ -49,7 +49,8 @@ Page {
             // Tocco sul mese: scelta rapida di mese e anno.
             ToolButton {
                 Layout.fillWidth: true
-                text: qsTr("Riepilogo · %1").arg(pagina.riepilogo.titoloMese)
+                // Su telefono solo il mese: con il prefisso verrebbe tagliato.
+                text: pagina.largo ? qsTr("Riepilogo · %1").arg(pagina.riepilogo.titoloMese) : pagina.riepilogo.titoloMese
                 font.pixelSize: 18
                 font.bold: true
                 onClicked: sceltaMese.open()

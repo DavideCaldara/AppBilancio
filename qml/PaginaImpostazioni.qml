@@ -395,7 +395,9 @@ Page {
         width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Ok | Dialog.Cancel
         Label {
-            width: confermaRipristino.availableWidth
+            // Larghezza dalla finestra, come negli altri dialoghi: availableWidth
+            // del dialogo dipende dal contenuto e creerebbe un ciclo di binding.
+            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
             wrapMode: Text.WordWrap
             text: qsTr("Il database attuale verrà sostituito dal backup selezionato. Dopo la verifica l'app si chiuderà e applicherà il ripristino al successivo avvio.")
         }

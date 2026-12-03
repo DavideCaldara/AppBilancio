@@ -266,13 +266,16 @@ void RegolaViewModel::nuova()
 bool RegolaViewModel::carica(qint64 id)
 {
     std::optional<RegolaRicorrente> regola;
+    QString erroreCaricamento;
     try {
         regola = m_ricorrenze.perId(id);
     } catch (const std::exception &errore) {
-        m_errori = QString::fromUtf8(errore.what());
+        erroreCaricamento = QString::fromUtf8(errore.what());
     }
     if (!regola) {
-        nuova();
+        nuova(); // azzera anche gli errori: quello del caricamento va dopo
+        m_errori = erroreCaricamento.isEmpty() ? tr("Regola non trovata.") : erroreCaricamento;
+        emit moduloCambiato();
         return false;
     }
     nuova();
@@ -300,14 +303,18 @@ bool RegolaViewModel::carica(qint64 id)
 bool RegolaViewModel::nuovaDaMovimento(qint64 idMovimento)
 {
     std::optional<Movimento> movimento;
+    QString erroreCaricamento;
     try {
         movimento = m_movimenti.perId(idMovimento);
     } catch (const std::exception &errore) {
-        m_errori = QString::fromUtf8(errore.what());
+        erroreCaricamento = QString::fromUtf8(errore.what());
     }
-    nuova();
-    if (!movimento)
+    nuova(); // azzera anche gli errori: quello del caricamento va dopo
+    if (!movimento) {
+        m_errori = erroreCaricamento.isEmpty() ? tr("Movimento non trovato.") : erroreCaricamento;
+        emit moduloCambiato();
         return false;
+    }
     m_nome = QString::fromStdString(movimento->descrizione);
     m_tipo = movimento->tipo;
     m_importoTesto = QString::fromStdString(movimento->importo.formattaSenzaSimbolo());

@@ -66,6 +66,10 @@ void InvestimentiViewModel::aggiorna()
 
         if (s.trasferimentiSenzaStrumento == 0)
             m_notaSenzaStrumento.clear();
+        else if (s.trasferimentiSenzaStrumento == 1)
+            m_notaSenzaStrumento = tr("1 trasferimento verso il conto investimenti non è attribuito a uno strumento "
+                                      "(%1 netti): non entra nel versato. Aprilo e scegli lo strumento.")
+                                       .arg(formato::importo(s.importoSenzaStrumento));
         else
             m_notaSenzaStrumento = tr("%1 trasferimenti verso il conto investimenti non sono attribuiti a uno strumento "
                                       "(%2 netti): non entrano nel versato. Aprili e scegli lo strumento.")

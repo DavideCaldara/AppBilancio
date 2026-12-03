@@ -228,7 +228,7 @@ bool SalvadanaioViewModel::salva()
     } else if (const std::optional<Denaro> obiettivo = Denaro::analizza(obiettivoTesto.toStdString())) {
         s.obiettivo = *obiettivo;
     } else {
-        errori.emplace_back("L'obiettivo non è un importo valido.");
+        errori.emplace_back(tr("L'obiettivo non è un importo valido.").toStdString());
     }
     if (errori.empty()) {
         try {
@@ -350,7 +350,7 @@ bool SalvadanaioViewModel::salvaQuota()
     if (const std::optional<Denaro> importo = Denaro::analizza(m_quotaImportoTesto.trimmed().toStdString()))
         quota.importo = *importo;
     else
-        errori.emplace_back("Scrivi l'importo della quota.");
+        errori.emplace_back(tr("Scrivi l'importo della quota.").toStdString());
     if (errori.empty()) {
         try {
             errori = m_servizio.salvaQuota(quota);

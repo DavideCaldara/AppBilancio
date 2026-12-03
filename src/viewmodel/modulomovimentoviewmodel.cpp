@@ -277,13 +277,16 @@ void ModuloMovimentoViewModel::nuovo()
 bool ModuloMovimentoViewModel::carica(qint64 id)
 {
     std::optional<Movimento> movimento;
+    QString erroreCaricamento;
     try {
         movimento = m_servizioMovimenti.perId(id);
     } catch (const std::exception &errore) {
-        m_errori = QString::fromUtf8(errore.what());
+        erroreCaricamento = QString::fromUtf8(errore.what());
     }
     if (!movimento) {
-        nuovo();
+        nuovo(); // azzera anche gli errori: quello del caricamento va dopo
+        m_errori = erroreCaricamento.isEmpty() ? tr("Movimento non trovato.") : erroreCaricamento;
+        emit moduloCambiato();
         return false;
     }
 
@@ -347,6 +350,7 @@ void ModuloMovimentoViewModel::scegliSuggerimento(int indice)
 
     m_suggerimenti.clear();
     m_testiSuggerimenti.clear();
+    aggiornaAvvisi(); // l'importo proposto può superare la spesa rimborsata
     emit suggerimentiCambiati();
     emit moduloCambiato();
 }

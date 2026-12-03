@@ -125,12 +125,17 @@ void RicorrentiViewModel::conferma(qint64 idOccorrenza)
 
 void RicorrentiViewModel::salta(qint64 idOccorrenza)
 {
+    QString erroreSalto;
     try {
         m_servizio.salta(idOccorrenza);
     } catch (const std::exception &errore) {
-        m_errori = QString::fromUtf8(errore.what());
+        erroreSalto = tr("Impossibile saltare la scadenza: %1").arg(QString::fromUtf8(errore.what()));
     }
-    aggiorna();
+    aggiorna(); // azzera gli errori: quello del salto va dopo
+    if (!erroreSalto.isEmpty()) {
+        m_errori = erroreSalto;
+        emit datiCambiati();
+    }
 }
 
 void RicorrentiViewModel::chiudiAvviso()

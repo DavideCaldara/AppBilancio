@@ -103,6 +103,7 @@ void StatisticheViewModel::scendiNelGruppo(int indice)
     if (!m_riepilogo || indice < 0 || indice >= static_cast<int>(m_riepilogo->uscite.size()))
         return;
     m_indiceGruppo = indice;
+    m_nomeGruppo = m_riepilogo->uscite[static_cast<std::size_t>(indice)].nome;
     costruisciVoci();
     emit datiCambiati();
 }
@@ -159,8 +160,15 @@ void StatisticheViewModel::aggiorna()
         m_controlloOk = false;
         m_controllo = tr("Impossibile calcolare le statistiche: %1").arg(QString::fromUtf8(errore.what()));
     }
-    if (m_riepilogo && m_indiceGruppo >= static_cast<int>(m_riepilogo->uscite.size()))
+    // L'ordine dei gruppi segue i totali e può cambiare: il gruppo aperto si
+    // ritrova per nome, e se non c'è più si torna ai gruppi.
+    if (m_indiceGruppo >= 0) {
         m_indiceGruppo = -1;
+        if (m_riepilogo)
+            for (std::size_t i = 0; i < m_riepilogo->uscite.size(); ++i)
+                if (m_riepilogo->uscite[i].nome == m_nomeGruppo)
+                    m_indiceGruppo = static_cast<int>(i);
+    }
     costruisciVoci();
     emit datiCambiati();
 }

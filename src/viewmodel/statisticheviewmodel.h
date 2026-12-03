@@ -9,6 +9,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include <optional>
+#include <string>
 
 namespace bilancio {
 
@@ -79,6 +80,7 @@ private:
     Mese m_mese;
     std::optional<RiepilogoCategorie> m_riepilogo;
     int m_indiceGruppo = -1;
+    std::string m_nomeGruppo; // del gruppo aperto, per ritrovarlo dopo un aggiornamento
 
     QString m_titoloMese;
     QString m_usciteEffettive;

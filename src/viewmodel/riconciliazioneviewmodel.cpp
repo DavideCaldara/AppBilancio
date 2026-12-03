@@ -155,6 +155,7 @@ void RiconciliazioneViewModel::spostaData(int giorni)
 void RiconciliazioneViewModel::aggiornaAnteprima()
 {
     const std::optional<Denaro> reale = Denaro::analizza(m_saldoRealeTesto.toStdString());
+    m_errori.clear(); // l'errore di un salvataggio precedente non vale più
     m_anteprimaValida = false;
     m_saldoCalcolato.clear();
     m_discrepanza.clear();
@@ -211,6 +212,7 @@ bool RiconciliazioneViewModel::salva()
 
 void RiconciliazioneViewModel::elimina(qint64 id)
 {
+    m_errori.clear();
     try {
         m_servizio.elimina(id);
     } catch (const std::exception &errore) {

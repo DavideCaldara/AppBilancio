@@ -122,14 +122,18 @@ void StrumentoViewModel::nuovo()
 bool StrumentoViewModel::carica(qint64 id)
 {
     std::optional<Strumento> strumento;
+    QString erroreCaricamento;
     try {
         strumento = m_servizio.perId(id);
     } catch (const std::exception &errore) {
-        m_errori = QString::fromUtf8(errore.what());
+        erroreCaricamento = QString::fromUtf8(errore.what());
     }
-    nuovo();
-    if (!strumento)
+    nuovo(); // azzera anche gli errori: quello del caricamento va dopo
+    if (!strumento) {
+        m_errori = erroreCaricamento.isEmpty() ? tr("Strumento non trovato.") : erroreCaricamento;
+        emit moduloCambiato();
         return false;
+    }
     m_strumento = *strumento;
     m_nome = QString::fromStdString(strumento->nome);
     m_tipo = strumento->tipo;
@@ -189,7 +193,7 @@ bool StrumentoViewModel::salva()
     const std::optional<Denaro> versato = versatoTesto.isEmpty() ? std::optional<Denaro>(Denaro{})
                                                                  : Denaro::analizza(versatoTesto.toStdString());
     if (!versato)
-        errori.emplace_back("Il versato iniziale non è un importo valido.");
+        errori.emplace_back(tr("Il versato iniziale non è un importo valido.").toStdString());
     else
         s.versatoIniziale = *versato;
 
@@ -199,7 +203,7 @@ bool StrumentoViewModel::salva()
         if (valoreTesto.isEmpty())
             valoreIniziale = s.versatoIniziale; // senza indicazioni, vale quanto versato
         else if (!(valoreIniziale = Denaro::analizza(valoreTesto.toStdString())))
-            errori.emplace_back("Il valore attuale non è un importo valido.");
+            errori.emplace_back(tr("Il valore attuale non è un importo valido.").toStdString());
     }
 
     if (errori.empty()) {
@@ -227,7 +231,7 @@ bool StrumentoViewModel::registraValore()
     const std::optional<Denaro> valore = Denaro::analizza(m_nuovoValoreTesto.toStdString());
     std::vector<std::string> errori;
     if (!valore)
-        errori.emplace_back("Scrivi il valore attuale dello strumento.");
+        errori.emplace_back(tr("Scrivi il valore attuale dello strumento.").toStdString());
     else {
         try {
             errori = m_servizio.aggiornaValore(m_strumento.id, m_dataValore, *valore);

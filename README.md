@@ -124,6 +124,7 @@ Idee per dopo la prima versione: sincronizzazione con il PC, import dell'estratt
 - [Database](documentazione/database.md): schema attuale e migrazioni.
 - [Sviluppo](documentazione/sviluppo.md): ambiente, preset, opzioni a riga di comando, qmllint, rilascio, regole del repository.
 - [Preparare un nuovo PC](documentazione/setup-nuovo-pc.md): installazione passo per passo degli strumenti.
+- [Rilascio Android](documentazione/rilascio-android.md): APK Release firmato, keystore nuovo o da un altro PC, installazione sul telefono.
 
 ## Dati e privacy
 

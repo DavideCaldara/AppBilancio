@@ -1,6 +1,6 @@
 # Sviluppo
 
-Come si compila, si prova e si rilascia Bilancio. Per l'installazione degli strumenti su un PC nuovo vedi [setup-nuovo-pc.md](setup-nuovo-pc.md); per l'organizzazione del codice [architettura.md](architettura.md); per lo schema [database.md](database.md). Le regole di lavoro complete sono in `CLAUDE.md` e nella sezione 16 della [specifica](specifica.md).
+Come si compila, si prova e si rilascia Bilancio. Per l'installazione degli strumenti su un PC nuovo vedi [setup-nuovo-pc.md](setup-nuovo-pc.md); per l'APK Release firmato [rilascio-android.md](rilascio-android.md); per l'organizzazione del codice [architettura.md](architettura.md); per lo schema [database.md](database.md). Le regole di lavoro complete sono in `CLAUDE.md` e nella sezione 16 della [specifica](specifica.md).
 
 ## Ambiente
 
@@ -61,6 +61,8 @@ cmake --build --preset android-apk
 ```
 
 Per installare e avviare l'app sul telefono si usa Qt Creator con il kit **Android Qt 6.12.0 arm64-v8a**, il telefono collegato con il debug USB attivo e il pulsante Esegui.
+
+Per l'APK **Release firmato** da installare sul telefono (keystore nuovo o creato su un altro PC, installazione anche senza cavo, passaggio da Debug a Release senza perdere i dati) vedi [rilascio-android.md](rilascio-android.md).
 
 ## Opzioni a riga di comando
 
@@ -139,7 +141,7 @@ A ogni versione da provare sul telefono:
    ```
 
    `icona` è il nome di un'icona disegnata in `qml/Icona.qml`. La `versione` deve coincidere con quella di `project()`.
-4. Compila desktop e Android e controlla che alla prima apertura compaia la pagina «Novità» (l'ultima versione vista è ricordata in `impostazioni.ini`; si può rivedere da Impostazioni › Novità e versioni).
+4. Compila desktop e Android (APK Release firmato: [rilascio-android.md](rilascio-android.md)) e controlla che alla prima apertura compaia la pagina «Novità» (l'ultima versione vista è ricordata in `impostazioni.ini`; si può rivedere da Impostazioni › Novità e versioni).
 5. Un commit per il rilascio, con messaggio in italiano al presente.
 
 ## Regole del repository

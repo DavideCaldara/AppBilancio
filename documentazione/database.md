@@ -197,6 +197,19 @@ Il saldo calcolato e la discrepanza non sono memorizzati: si ricalcolano ogni vo
 
 Le quote non sono movimenti: non entrano in saldi né statistiche. Eliminare un salvadanaio elimina logicamente anche le sue quote. I nomi tolti dai suggerimenti non stanno nel database ma in `impostazioni.ini` (`salvadanai/nomiNascosti`).
 
+### `lettura_km`
+
+Km letti sul contachilometri senza un rifornimento (migrazione 7), per il valore attuale mostrato nel registro benzina.
+
+| Colonna | Tipo | Note |
+| --- | --- | --- |
+| `id` | INTEGER PK | |
+| `uuid` | TEXT NOT NULL UNIQUE | |
+| `data` | TEXT NOT NULL | il giorno della lettura, non futuro; al massimo una per giorno (una seconda la corregge) |
+| `km_totali` | INTEGER NOT NULL | > 0; non meno di un rifornimento o di una lettura precedenti, non più di un rifornimento successivo |
+
+Il contachilometri mostrato è la lettura o il rifornimento con la data più recente (a parità di data, i km più alti). Le letture non entrano nei calcoli «da pieno a pieno».
+
 ### `meta_app`
 
 | Colonna | Tipo | Note |
@@ -216,6 +229,7 @@ Contiene `id_dispositivo` (un `uuid` creato dalla migrazione 2, per la sincroniz
 | 4 | `aggiungiCategorieImportazione` | Aggiunge le categorie Cibo › Snack e Altro › Varie, se non esistono già. |
 | 5 | `aggiungiIconeCategorie` | Aggiunge `categoria.icona` e assegna un'icona alle categorie con i nomi iniziali e dell'import; le altre restano con l'iniziale del nome. |
 | 6 | `aggiungiSalvadanai` | Crea le tabelle `salvadanaio` e `quota_salvadanaio` (M10). |
+| 7 | `aggiungiLettureKm` | Crea la tabella `lettura_km` (versione 0.4.0). |
 
 ### Come vengono applicate
 

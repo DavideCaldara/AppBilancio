@@ -21,6 +21,9 @@ Item {
         trasferimento: "M7 7.5h12l-3.5-3.5 M17 16.5h-12l3.5 3.5",
         cerca: "M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M15.5 15.5l5 5",
         piu: "M12 5v14 M5 12h14",
+        spunta: "M5 12.5l4.5 4.5L19 7.5",
+        giu: "M6 9.5l6 6 6-6",
+        griglia: "M5 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M15 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z M15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z",
 
         // --- Icone delle categorie (l'elenco valido è in ServizioCategorie::iconeDisponibili)
         carrello: "M3 4h2.5l2.2 10.5h10.6l2-7.5H6.4 M8.5 19.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M15.5 19.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0",

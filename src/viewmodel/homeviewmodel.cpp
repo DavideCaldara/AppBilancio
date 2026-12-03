@@ -129,21 +129,34 @@ void HomeViewModel::azzeraFiltri()
 void HomeViewModel::aggiornaOpzioniFiltro()
 {
     QVariantList opzioni;
-    const auto aggiungi = [&opzioni](qint64 id, const QString &nome, bool gruppo) {
-        opzioni.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("nome"), nome},
-                                   {QStringLiteral("gruppo"), gruppo}});
+    // tipo: «tutte», «trasferimenti», «gruppo» o «categoria»; colore e icona per il cerchio nel menu.
+    const auto aggiungi = [&opzioni](qint64 id, const QString &nome, const QString &tipo,
+                                     const QString &colore, const QString &icona, bool archiviata) {
+        opzioni.append(QVariantMap{{QStringLiteral("id"), id},
+                                   {QStringLiteral("nome"), nome},
+                                   {QStringLiteral("tipo"), tipo},
+                                   {QStringLiteral("gruppo"), tipo != QLatin1String("categoria")},
+                                   {QStringLiteral("colore"), colore},
+                                   {QStringLiteral("icona"), icona},
+                                   {QStringLiteral("archiviata"), archiviata}});
     };
-    aggiungi(tutteLeCategorie, tr("Tutte le categorie"), true);
-    aggiungi(soloTrasferimenti, tr("Investimenti (trasferimenti)"), true);
+    aggiungi(tutteLeCategorie, tr("Tutte le categorie"), QStringLiteral("tutte"), QString(), QString(), false);
+    aggiungi(soloTrasferimenti, tr("Investimenti (trasferimenti)"), QStringLiteral("trasferimenti"), QString(),
+             QString(), false);
     try {
         // Gruppi seguiti dalle loro categorie, comprese le archiviate (servono per cercare nel passato).
+        // Le categorie usano il colore del gruppo, quindi quello della prima vale per il gruppo.
         std::optional<Id> gruppoCorrente;
         for (const VoceCategoria &voce : m_servizioCategorie.elenco(true)) {
+            const QString colore = QString::fromStdString(voce.colore);
             if (voce.categoria.padreId != gruppoCorrente) {
                 gruppoCorrente = voce.categoria.padreId;
-                aggiungi(*gruppoCorrente, QString::fromStdString(voce.nomeGruppo), true);
+                aggiungi(*gruppoCorrente, QString::fromStdString(voce.nomeGruppo), QStringLiteral("gruppo"), colore,
+                         QString(), voce.gruppoArchiviato);
             }
-            aggiungi(voce.categoria.id, QStringLiteral("    ") + QString::fromStdString(voce.categoria.nome), false);
+            aggiungi(voce.categoria.id, QString::fromStdString(voce.categoria.nome), QStringLiteral("categoria"),
+                     colore, QString::fromStdString(voce.categoria.icona.value_or(std::string())),
+                     voce.categoria.archiviata || voce.gruppoArchiviato);
         }
     } catch (const std::exception &errore) {
         m_errore = tr("Impossibile leggere le categorie: %1").arg(QString::fromUtf8(errore.what()));

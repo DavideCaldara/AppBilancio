@@ -178,10 +178,13 @@ Page {
                     radius: 5
                     color: riga.colore.length > 0 ? riga.colore : Stile.testoSecondario
                 }
-                Label {
+                // Freccia disegnata: i simboli ▾/▸ mancano nel font di Android.
+                Icona {
                     visible: riga.apribile
-                    text: riga.aperta ? "▾" : "▸"
-                    color: Stile.testoSecondario
+                    Layout.preferredWidth: 14
+                    Layout.preferredHeight: 14
+                    nome: "giu"
+                    rotation: riga.aperta ? 0 : -90
                 }
                 Label {
                     Layout.fillWidth: true

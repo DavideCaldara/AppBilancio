@@ -38,6 +38,9 @@ ColumnLayout {
         property string icona          // solo categorie: al posto del pallino
         property bool attiva: false
         property bool marcata: false   // gruppo che contiene la categoria scelta
+        // Solo gruppi: freccia disegnata (i simboli ▾/▴ mancano nel font di Android).
+        property bool espandibile: false
+        property bool aperta: false
 
         font.capitalization: Font.MixedCase
         font.bold: attiva || marcata
@@ -45,7 +48,7 @@ ColumnLayout {
         Material.elevation: 0
         Material.background: attiva ? Stile.accento : Stile.tenue
         highlighted: attiva
-        rightPadding: 14
+        rightPadding: espandibile ? 36 : 14
         // Più compatta di un pulsante Material: le righe di capsule restano vicine.
         topInset: 2
         bottomInset: 2
@@ -72,6 +75,18 @@ ColumnLayout {
             height: 17
             nome: capsula.icona
             colore: capsula.attiva ? Stile.superficie : Stile.tinta(capsula.colore)
+        }
+        Icona {
+            visible: capsula.espandibile
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+            nome: "giu"
+            colore: Stile.testoSecondario
+            rotation: capsula.aperta ? 180 : 0
+            Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         }
     }
 
@@ -115,7 +130,9 @@ ColumnLayout {
             delegate: Capsula {
                 required property var modelData
                 readonly property bool aperto: componente.gruppoAperto === modelData.idGruppo
-                text: modelData.nome + (aperto ? "  ▴" : "  ▾")
+                text: modelData.nome
+                espandibile: true
+                aperta: aperto
                 colore: modelData.colore
                 marcata: modelData.idGruppo === componente.gruppoDellaScelta
                 Material.background: aperto ? Stile.accentoTenue : Stile.tenue

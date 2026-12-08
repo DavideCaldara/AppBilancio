@@ -30,6 +30,8 @@ ApplicationWindow {
     Component.onCompleted: if (novita.daMostrare) pila.push(paginaNovita, { allAvvio: true })
 
     readonly property bool largo: width >= Stile.larghezzaDesktop
+    property bool tempoMinimoCaricamentoTrascorso: false
+    readonly property bool interfacciaPronta: tempoMinimoCaricamentoTrascorso && caricatoreGuscio.status === Loader.Ready
     property int sezione: 0
 
     // Sezioni visitate prima di quella attuale, dalla più vecchia: il tasto
@@ -143,10 +145,16 @@ ApplicationWindow {
         onTriggered: finestra.versoCambio = 0
     }
 
+    Timer {
+        interval: 900
+        running: true
+        onTriggered: finestra.tempoMinimoCaricamentoTrascorso = true
+    }
+
     StackView {
         id: pila
         anchors.fill: parent
-        initialItem: guscio
+        initialItem: caricatoreGuscio
 
         // Una pagina aperta sopra (movimento, regola, strumento…) entra da destra
         // in dissolvenza ed esce dalla stessa parte; sotto, il guscio sfuma.
@@ -168,6 +176,12 @@ ApplicationWindow {
                 NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 220; easing.type: Easing.InCubic }
             }
         }
+    }
+
+    Loader {
+        id: caricatoreGuscio
+        asynchronous: true
+        sourceComponent: guscio
     }
 
     Component {
@@ -502,6 +516,7 @@ ApplicationWindow {
     Shortcut {
         sequences: ["Back"]
         enabled: Qt.platform.os === "android"
+              && finestra.interfacciaPronta
               && !finestra.popupConFocusAperto
               && (pila.depth > 1 || finestra.sezione !== 0)
         onActivated: {
@@ -521,6 +536,7 @@ ApplicationWindow {
         id: barraInferiore
 
         visible: !finestra.largo && pila.depth === 1
+        enabled: finestra.interfacciaPronta
         currentIndex: finestra.sezione
         onCurrentIndexChanged: finestra.sezione = currentIndex
 
@@ -590,5 +606,12 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    SchermataCaricamento {
+        parent: Overlay.overlay
+        anchors.fill: parent
+        z: 100
+        attiva: !finestra.interfacciaPronta
     }
 }

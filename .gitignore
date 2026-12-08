@@ -25,3 +25,4 @@ CMakeUserPresets.json
 # Gradle e Android locali
 .gradle/
 local.properties
+prova.txt

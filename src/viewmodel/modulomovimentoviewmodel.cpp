@@ -418,22 +418,13 @@ bool ModuloMovimentoViewModel::salvaInterno()
 
     std::vector<std::string> errori;
     try {
-        errori = m.id == 0 ? m_servizioMovimenti.registra(m) : m_servizioMovimenti.aggiorna(m);
+        std::optional<Id> daEliminare;
+        if (!rifornimento && m_rifornimento)
+            daEliminare = m_rifornimento->id;
+        errori = m_servizioBenzina.salvaMovimento(m, rifornimento, daEliminare);
         if (errori.empty()) {
-            // Il movimento è salvato: se il rifornimento non riesce, un nuovo
-            // tentativo deve aggiornarlo, non inserirne un altro.
             m_movimento = m;
-            if (rifornimento) {
-                rifornimento->movimentoId = m.id;
-                errori = m_servizioBenzina.salva(*rifornimento);
-                if (errori.empty())
-                    m_rifornimento = rifornimento;
-            } else if (m_rifornimento) {
-                // Non più carburante, o km tolti: il rifornimento collegato
-                // non deve restare nel registro con data e importo vecchi.
-                m_servizioBenzina.elimina(m_rifornimento->id);
-                m_rifornimento.reset();
-            }
+            m_rifornimento = rifornimento; // vuoto se non c'è più (o non c'era)
         }
     } catch (const std::exception &errore) {
         errori.emplace_back(errore.what());

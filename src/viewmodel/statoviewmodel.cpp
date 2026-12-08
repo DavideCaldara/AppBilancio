@@ -7,7 +7,6 @@
 #include "servizi/serviziostato.h"
 #include "viewmodel/preferenze.h"
 
-#include <QFileInfo>
 #include <QDir>
 #include <QDate>
 #include <QDateTime>
@@ -46,6 +45,20 @@ QString percorsoCondivisione(const QString &nome)
     if (!QDir().mkpath(cartella))
         throw std::runtime_error("Impossibile creare la cartella temporanea per la condivisione.");
     return cartella + QLatin1Char('/') + QDateTime::currentDateTimeUtc().toString("yyyyMMdd-HHmmss-zzz-") + nome;
+}
+
+// Backup e CSV condivisi restano nella cartella privata finché l'app di destinazione
+// li legge: all'avvio si tolgono quelli più vecchi di un giorno.
+void ripulisciCondivisione()
+{
+    const QDir cartella(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                        + QStringLiteral("/condivisione"));
+    if (!cartella.exists())
+        return;
+    const QDateTime limite = QDateTime::currentDateTime().addDays(-1);
+    for (const QFileInfo &info : cartella.entryInfoList(QDir::Files | QDir::NoDotAndDotDot))
+        if (info.lastModified() < limite)
+            QFile::remove(info.absoluteFilePath());
 }
 
 #ifdef Q_OS_ANDROID
@@ -88,6 +101,7 @@ StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEs
     , m_servizioEsportazioneCsv(esportazioneCsv)
     , m_erroreAvvio(std::move(erroreAvvio))
 {
+    ripulisciCondivisione();
     aggiorna();
     aggiornaPromemoriaBackup();
 }

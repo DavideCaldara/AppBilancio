@@ -352,26 +352,12 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 
 **Benzina:** ogni rifornimento diventa una riga di `rifornimento`, collegata al movimento con stessa data e importo più vicino; i non abbinati finiscono nel report.
 
-**Saldo iniziale e verifica integrata**
+**Saldo iniziale e verifica integrata** (conclusa il 2/12/2026)
 
-- Saldo di apertura del conto corrente al 1 gennaio 2026: **11.614,62 €**.
-- Al termine, l'importer ricalcola il saldo riga per riga e lo confronta con la colonna Saldo del foglio; ogni scostamento va nel report.
-- Criterio di accettazione: i saldi di fine mese devono coincidere con questi valori del foglio (Novembre aggiornato al foglio del 2/12/2026). Il saldo di apertura si ricava dalla prima riga del foglio.
+- Il saldo di apertura del conto corrente al 1 gennaio 2026 è stato ricavato dalla prima riga del foglio.
+- A fine import il programma ha ricalcolato il saldo riga per riga e lo ha confrontato con la colonna Saldo del foglio, riportando ogni scostamento.
+- Criterio di accettazione: i saldi di fine mese (gennaio-novembre 2026) coincidono con quelli del foglio. Esito: 11 su 11. I valori di riferimento restano nel foglio, fuori dal repository.
 - Righe senza descrizione o con categoria non riconosciuta si importano comunque (servono a far tornare i saldi) e finiscono nella coda «Da rivedere» del report.
-
-| Mese | Saldo a fine mese |
-| --- | --- |
-| Gennaio | 13.011,82 € |
-| Febbraio | 14.026,90 € |
-| Marzo | 14.772,76 € |
-| Aprile | 15.499,71 € |
-| Maggio | 15.940,50 € |
-| Giugno | 17.520,00 € |
-| Luglio | 18.255,68 € |
-| Agosto | 19.557,46 € |
-| Settembre | 20.760,63 € |
-| Ottobre | 21.793,00 € |
-| Novembre | 22.225,97 € |
 
 Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un importo fisso che sembra includere investimenti e rata dell'auto. Non va replicata: l'app calcola le uscite effettive con la definizione della sezione 6 (la gestione della rata rimborsata è una decisione aperta).
 
@@ -415,7 +401,7 @@ Una tappa è finita quando compila senza errori e il comportamento previsto si p
 | --- | --- | --- |
 | M0 | Analisi dell'ambiente e installazione di ciò che manca (sezione 3), repository Git privato, `CMakePresets.json` (desktop e Android), finestra QML di prova | l'app parte su Windows e sul telefono |
 | M1 | Dominio (Denaro, entità, calcolo saldi), schema SQLite con migrazioni, repository, categorie iniziali | l'app crea il database e applica le migrazioni; i saldi su dati inventati tornano |
-| M2 | Importer del foglio (riga di comando, PC) con report e verifica saldi | i saldi di fine mese coincidono con la tabella della sezione 9 |
+| M2 | Importer del foglio (riga di comando, PC) con report e verifica saldi | i saldi di fine mese coincidono con quelli del foglio |
 | M3 | Backup e ripristino da file, export CSV | il database importato sul PC si ripristina sul telefono |
 | M4 | Movimenti: aggiungi, lista per mese, modifica, elimina; home con liquidità | flusso completo su telefono |
 | M5 | Filtri, ricerca, riepilogo mensile, riconciliazione | la discrepanza di riconciliazione è calcolata correttamente |
@@ -442,7 +428,7 @@ Il passaggio definitivo dal foglio all'app avviene dopo M8, M3 e M2. Dopo: sync 
 - Grafici custom in QML.
 - Cibo › Snack per le spese della macchinetta del lavoro.
 - Altro › Varie per le spese residue mappabili ma prive di una classificazione più precisa; righe senza descrizione o con categoria incerta si importano in Altro › Non classificato (o Entrate › Altre entrate) e sono segnalate nel report.
-- Le due polizze sono ferme, restano strumenti esterni e sono escluse dal patrimonio; due altri strumenti non hanno versamenti. Tre strumenti sono PAC (versamento il 15) e c'è un fondo pensione assente dal foglio Investimenti (versamento il 20). Il fondo pensione è uno strumento esterno escluso dal patrimonio, con i soli versamenti 2026 e senza valutazione. Le ricorrenze sono automatiche (decisione del 2/12/2026, sostituisce «richiedono conferma»). Nomi e importi puntuali restano nel mapping locale escluso da Git. Nomi e importi puntuali restano nel mapping locale escluso da Git. Senza valutazione il rendimento non è mostrato.
+- Le due polizze sono ferme, restano strumenti esterni e sono escluse dal patrimonio; due altri strumenti non hanno versamenti. Tre strumenti sono PAC (versamento il 15) e c'è un fondo pensione assente dal foglio Investimenti (versamento il 20). Il fondo pensione è uno strumento esterno escluso dal patrimonio, con i soli versamenti 2026 e senza valutazione. Le ricorrenze sono automatiche (decisione del 2/12/2026, sostituisce «richiedono conferma»). Nomi e importi puntuali restano nel mapping locale escluso da Git. Senza valutazione il rendimento non è mostrato.
 
 **Aperte (con default)**
 

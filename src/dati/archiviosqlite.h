@@ -66,6 +66,7 @@ private:
     QString m_nomeConnessione;
     QString m_percorso;
     const Orologio &m_orologio;
+    int m_profonditaTransazione = 0;
     std::unique_ptr<RepositorioContiSqlite> m_conti;
     std::unique_ptr<RepositorioCategorieSqlite> m_categorie;
     std::unique_ptr<RepositorioMovimentiSqlite> m_movimenti;

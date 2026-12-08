@@ -42,7 +42,7 @@ L'ordine conta: Visual Studio prima di Qt (Qt usa il suo compilatore), il JDK pr
 2. Configura nome ed email (gli stessi del vecchio PC):
 
    ```powershell
-   git config --global user.name "Davide Caldara"
+   git config --global user.name "<il tuo nome>"
    ```
 
    ```powershell
@@ -52,7 +52,7 @@ L'ordine conta: Visual Studio prima di Qt (Qt usa il suo compilatore), il JDK pr
 3. Scegli la cartella di lavoro (sul vecchio PC era `C:\Users\<utente>\Documents\AppBilancio`) e clona il repository privato, ramo `main`. Al primo accesso Git apre il browser per l'autenticazione a GitHub (Git Credential Manager):
 
    ```powershell
-   git clone --branch main https://github.com/DavideCaldara/AppBilancio.git "$env:USERPROFILE\Documents\AppBilancio"
+   git clone --branch main https://github.com/<utente>/AppBilancio.git "$env:USERPROFILE\Documents\AppBilancio"
    ```
 
 Su GitHub c'è solo `main`, che contiene già M0, M1 e M4–M8. I rami `sviluppo/mN` del vecchio PC sono confluiti in `main` e sono stati eliminati: non servono.

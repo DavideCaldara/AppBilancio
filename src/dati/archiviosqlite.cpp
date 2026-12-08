@@ -366,16 +366,40 @@ void ArchivioSqlite::preparaAzzeramento()
 void ArchivioSqlite::inTransazione(const std::function<void()> &operazione)
 {
     QSqlDatabase db = connessione(m_nomeConnessione);
+
+    // Già dentro una transazione: un SAVEPOINT, annullabile da solo senza
+    // toccare quella esterna.
+    if (m_profonditaTransazione > 0) {
+        const QString nome = QStringLiteral("annidata_%1").arg(m_profonditaTransazione);
+        sql::eseguiDiretto(db, QStringLiteral("SAVEPOINT ") + nome);
+        ++m_profonditaTransazione;
+        try {
+            operazione();
+        } catch (...) {
+            --m_profonditaTransazione;
+            QSqlQuery annulla(db);
+            annulla.exec(QStringLiteral("ROLLBACK TO ") + nome);
+            annulla.exec(QStringLiteral("RELEASE ") + nome);
+            throw;
+        }
+        --m_profonditaTransazione;
+        sql::eseguiDiretto(db, QStringLiteral("RELEASE ") + nome);
+        return;
+    }
+
     if (!db.transaction())
         throw ErroreDati("Impossibile aprire la transazione: " + db.lastError().text().toStdString());
+    m_profonditaTransazione = 1;
     try {
         operazione();
         if (!db.commit())
             throw ErroreDati("Commit non riuscito: " + db.lastError().text().toStdString());
     } catch (...) {
+        m_profonditaTransazione = 0;
         db.rollback();
         throw;
     }
+    m_profonditaTransazione = 0;
 }
 
 } // namespace bilancio

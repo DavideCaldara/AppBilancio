@@ -1,5 +1,7 @@
 #include "servizi/serviziobenzina.h"
 
+#include "servizi/serviziomovimenti.h"
+
 #include <algorithm>
 #include <map>
 
@@ -60,6 +62,37 @@ std::vector<std::string> ServizioBenzina::salva(Rifornimento &rifornimento)
 void ServizioBenzina::elimina(Id id)
 {
     m_archivio.rifornimenti().elimina(id);
+}
+
+std::vector<std::string> ServizioBenzina::salvaMovimento(Movimento &movimento,
+                                                         std::optional<Rifornimento> &rifornimento,
+                                                         std::optional<Id> rifornimentoDaEliminare)
+{
+    ServizioMovimenti movimenti(m_archivio, m_orologio);
+    std::vector<std::string> errori = movimenti.verifica(movimento);
+    if (rifornimento)
+        for (std::string &errore : verifica(*rifornimento))
+            errori.push_back(std::move(errore));
+    if (!errori.empty())
+        return errori;
+
+    // Tutto è già verificato: si scrive direttamente sui repository.
+    m_archivio.inTransazione([&] {
+        if (movimento.id == 0)
+            m_archivio.movimenti().inserisci(movimento);
+        else
+            m_archivio.movimenti().aggiorna(movimento);
+        if (rifornimento) {
+            rifornimento->movimentoId = movimento.id;
+            if (rifornimento->id == 0)
+                m_archivio.rifornimenti().inserisci(*rifornimento);
+            else
+                m_archivio.rifornimenti().aggiorna(*rifornimento);
+        } else if (rifornimentoDaEliminare) {
+            m_archivio.rifornimenti().elimina(*rifornimentoDaEliminare);
+        }
+    });
+    return {};
 }
 
 std::optional<Contachilometri> ServizioBenzina::contachilometri()

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:translateX="11.12"
+        android:translateY="14.32"
+        android:scaleX="0.16"
+        android:scaleY="0.16">
+
+        <!-- Patta superiore del portafoglio -->
+        <path
+            android:fillAlpha="0.6"
+            android:fillColor="#6ee7b7"
+            android:pathData="M176,136 H336 A26,26 0 0,1 362,162 V180 A26,26 0 0,1 336,206 H176 A26,26 0 0,1 150,180 V162 A26,26 0 0,1 176,136 Z" />
+
+        <!-- Corpo principale con sfumatura verde -->
+        <path
+            android:pathData="M154,168 H358 A38,38 0 0,1 396,206 V322 A38,38 0 0,1 358,360 H154 A38,38 0 0,1 116,322 V206 A38,38 0 0,1 154,168 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="396"
+                    android:endY="360"
+                    android:startX="116"
+                    android:startY="168"
+                    android:type="linear">
+                    <item
+                        android:color="#34d399"
+                        android:offset="0" />
+                    <item
+                        android:color="#059669"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Fibbia laterale -->
+        <path
+            android:fillColor="@color/fibbia_avvio"
+            android:pathData="M356,230 H386 A34,34 0 0,1 420,264 A34,34 0 0,1 386,298 H356 A34,34 0 0,1 322,264 A34,34 0 0,1 356,230 Z" />
+
+        <!-- Bottone della fibbia -->
+        <path
+            android:fillColor="#059669"
+            android:pathData="M356,251 A13,13 0 1,0 356,277 A13,13 0 1,0 356,251 Z" />
+    </group>
+</vector>

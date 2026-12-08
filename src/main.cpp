@@ -38,6 +38,7 @@
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QStandardPaths>
 #include <QtDebug>
 
@@ -72,6 +73,25 @@ int provaCalcoliDaRigaDiComando(ServizioProvaCalcoli &prova)
     std::fwrite(resoconto.data(), 1, resoconto.size(), stdout);
     std::fflush(stdout);
     return 0;
+}
+
+void nascondiSplashAndroid(const QQmlApplicationEngine &motore)
+{
+#ifdef Q_OS_ANDROID
+    if (const QList<QObject *> oggetti = motore.rootObjects(); !oggetti.isEmpty()) {
+        if (auto *finestra = qobject_cast<QQuickWindow *>(oggetti.constFirst())) {
+            // Attende il primo fotogramma disegnato da QML per evitare uno schermo vuoto.
+            QObject::connect(
+                finestra, &QQuickWindow::frameSwapped, finestra,
+                [] { QNativeInterface::QAndroidApplication::hideSplashScreen(250); },
+                static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+            return;
+        }
+    }
+    QNativeInterface::QAndroidApplication::hideSplashScreen(250);
+#else
+    Q_UNUSED(motore)
+#endif
 }
 
 } // namespace
@@ -147,6 +167,7 @@ int main(int argc, char *argv[])
         QQmlApplicationEngine motore;
         motore.setInitialProperties({{QStringLiteral("messaggio"), erroreAvvio}});
         motore.loadFromModule("Bilancio", "FinestraErrore");
+        nascondiSplashAndroid(motore);
         return QGuiApplication::exec();
     }
 
@@ -225,6 +246,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("salvadanaio"), QVariant::fromValue(&salvadanaio)},
     });
     motore.loadFromModule("Bilancio", "Main");
+    nascondiSplashAndroid(motore);
 
     return QGuiApplication::exec();
 }

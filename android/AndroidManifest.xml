@@ -20,6 +20,7 @@
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name="org.qtproject.qt.android.bindings.QtActivity"
+            android:theme="@style/TemaAvvio"
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
             android:label="-- %%INSERT_APP_NAME%% --"
             android:launchMode="singleTop"
@@ -31,6 +32,8 @@
             </intent-filter>
             <meta-data android:name="android.app.lib_name" android:value="-- %%INSERT_APP_LIB_NAME%% --" />
             <meta-data android:name="android.app.arguments" android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
+            <meta-data android:name="android.app.splash_screen_drawable" android:resource="@drawable/sfondo_avvio" />
+            <meta-data android:name="android:app.splash_screen_sticky" android:value="true" />
         </activity>
         <provider
             android:name="androidx.core.content.FileProvider"

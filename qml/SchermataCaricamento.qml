@@ -63,8 +63,8 @@ Rectangle {
         // Logo del portafoglio con alone morbido e leggero respiro.
         Item {
             Layout.alignment: Qt.AlignHCenter
-            width: 116
-            height: 116
+            Layout.preferredWidth: 116
+            Layout.preferredHeight: 116
 
             Rectangle {
                 id: alone

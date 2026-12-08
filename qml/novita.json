@@ -1,6 +1,28 @@
 {
     "versioni": [
         {
+            "versione": "0.4.1",
+            "data": "2026-12-08",
+            "titolo": "Schermata di caricamento e piccole correzioni",
+            "novita": [
+                {
+                    "icona": "cura",
+                    "titolo": "Schermata di caricamento",
+                    "testo": "All'apertura dell'app vedi subito il logo del portafoglio animato mentre si prepara l'interfaccia, con avvio continuo sul telefono fin dal primo istante."
+                },
+                {
+                    "icona": "carburante",
+                    "titolo": "Salvataggio più sicuro per i rifornimenti",
+                    "testo": "Quando salvi o modifichi una spesa di carburante, il movimento e la voce nel registro benzina si salvano insieme: non possono più restare disallineati."
+                },
+                {
+                    "icona": "scudo",
+                    "titolo": "Maggiore riservatezza e pulizia",
+                    "testo": "I dati dell'app non vengono inclusi nei backup automatici di sistema su Android e i file temporanei condivisi per backup o esportazione vengono ripuliti dopo un giorno."
+                }
+            ]
+        },
+        {
             "versione": "0.4.0",
             "data": "2026-12-03",
             "titolo": "Contachilometri e ritocchi",

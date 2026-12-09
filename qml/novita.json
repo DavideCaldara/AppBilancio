@@ -1,201 +1,218 @@
 {
-    "versioni": [
+  "versioni": [
+    {
+      "versione": "0.4.2",
+      "data": "2026-12-09",
+      "titolo": "Minor Fixes",
+      "novita": [
         {
-            "versione": "0.4.1",
-            "data": "2026-12-08",
-            "titolo": "Avvio più pulito e piccole correzioni",
-            "novita": [
-                {
-                    "icona": "cura",
-                    "titolo": "Logo all'avvio",
-                    "testo": "All'apertura dell'app vedi subito il logo del portafoglio finché l'interfaccia è pronta, invece di uno schermo vuoto."
-                },
-                {
-                    "icona": "carburante",
-                    "titolo": "Salvataggio più sicuro per i rifornimenti",
-                    "testo": "Quando salvi o modifichi una spesa di carburante, il movimento e la voce nel registro benzina si salvano insieme: non possono più restare disallineati."
-                },
-                {
-                    "icona": "scudo",
-                    "titolo": "Maggiore riservatezza e pulizia",
-                    "testo": "I dati dell'app non vengono inclusi nei backup automatici di sistema su Android e i file temporanei condivisi per backup o esportazione vengono ripuliti dopo un giorno."
-                }
-            ]
-        },
+          "icona": "cura",
+          "titolo": "Logo all'avvio",
+          "testo": "Rimosso secondo caricamenmto iniziale"
+        },        
         {
-            "versione": "0.4.0",
-            "data": "2026-12-03",
-            "titolo": "Contachilometri e ritocchi",
-            "novita": [
-                {
-                    "icona": "carburante",
-                    "titolo": "Contachilometri dell'auto",
-                    "testo": "Nel registro benzina in alto ci sono i km attuali dell'auto. Con «Aggiorna» li scrivi anche senza fare benzina; i calcoli dei rifornimenti non cambiano. Al posto della spesa totale restano costo ogni 100 km e km medi tra un pieno e l'altro."
-                },
-                {
-                    "icona": "documento",
-                    "titolo": "Registro benzina sempre in ordine",
-                    "testo": "Se elimini un movimento di carburante sparisce anche il suo rifornimento, e «Annulla» li riporta tutti e due. Se lo modifichi, il rifornimento prende la data e l'importo nuovi."
-                },
-                {
-                    "icona": "cerca",
-                    "titolo": "Filtro per categoria rinnovato",
-                    "testo": "Il menu del filtro nella ricerca mostra le categorie con la loro icona e il colore del gruppo, e la scelta attiva ha la spunta."
-                },
-                {
-                    "icona": "telefono",
-                    "titolo": "Più comodo sul telefono",
-                    "testo": "Niente più riquadri vuoti al posto delle frecce e dei simboli, e i testi lunghi vanno a capo invece di uscire dallo schermo. Il promemoria del backup ha il pulsante «Più tardi»."
-                },
-                {
-                    "icona": "movimenti",
-                    "titolo": "Tasto indietro e piccole correzioni",
-                    "testo": "Il tasto indietro chiude prima la finestra aperta. «Salva le modifiche» del salvadanaio torna all'elenco. Gli errori della riconciliazione spariscono quando correggi data o saldo, e in Statistiche resta aperto il gruppo che stavi guardando."
-                }
-            ]
-        },
-        {
-            "versione": "0.3.0",
-            "data": "2026-12-02",
-            "titolo": "Salvadanai",
-            "novita": [
-                {
-                    "icona": "salvadanaio",
-                    "titolo": "Metti da parte per qualcosa",
-                    "testo": "In Investimenti trovi i salvadanai: soldi del conto messi da parte per uno scopo, anche insieme ad altre persone. I soldi restano sul conto e i saldi non cambiano: il salvadanaio ricorda solo che sono impegnati."
-                },
-                {
-                    "icona": "percentuale",
-                    "titolo": "Obiettivo e quota al mese",
-                    "testo": "Dai un obiettivo e un mese: vedi quanto hai messo da parte, quanto manca e quanto mettere ogni mese per arrivarci."
-                },
-                {
-                    "icona": "persone",
-                    "titolo": "Chi ha messo la quota",
-                    "testo": "Per ogni quota scrivi chi l'ha messa; i nomi già usati diventano scorciatoie. Tieni premuto un nome per toglierlo dai suggerimenti."
-                },
-                {
-                    "icona": "regalo",
-                    "titolo": "Concludi con l'acquisto",
-                    "testo": "Quando compri quello per cui risparmiavi, concludi il salvadanaio e collega l'uscita dell'acquisto. I conclusi restano consultabili."
-                }
-            ]
-        },
-        {
-            "versione": "0.2.1",
-            "data": "2026-12-02",
-            "titolo": "Promemoria di backup e piccole rifiniture",
-            "novita": [
-                {
-                    "icona": "documento",
-                    "titolo": "Promemoria di backup",
-                    "testo": "Se l'ultimo backup ha più di 30 giorni, in cima ai movimenti compare un avviso che porta alle impostazioni. Chiudendolo te lo ricorda fra una settimana. Nelle impostazioni vedi quando hai fatto l'ultimo backup."
-                },
-                {
-                    "icona": "trasferimento",
-                    "titolo": "Saldo della banca negativo",
-                    "testo": "Nella riconciliazione il tasto «±» accanto al saldo permette di scrivere un saldo sotto zero."
-                },
-                {
-                    "icona": "cerca",
-                    "titolo": "Ricerca senza badare agli accenti",
-                    "testo": "La ricerca nei movimenti trova le parole anche se scrivi le lettere accentate in modo diverso: «È», «è» ed «e» si equivalgono."
-                },
-                {
-                    "icona": "movimenti",
-                    "titolo": "Filtro per categoria più chiaro",
-                    "testo": "Il menu del filtro mostra sempre la scelta attiva, anche «Tutte le categorie»."
-                }
-            ]
-        },
-        {
-            "versione": "0.2.0",
-            "data": "2026-12-02",
-            "titolo": "Nuovo aspetto e categorie su misura",
-            "novita": [
-                {
-                    "icona": "cura",
-                    "titolo": "Un aspetto nuovo",
-                    "testo": "Forme morbide e arrotondate, icone nella barra di navigazione e i movimenti di ogni giorno raccolti in un unico riquadro."
-                },
-                {
-                    "icona": "impostazioni",
-                    "titolo": "Tema chiaro o scuro",
-                    "testo": "Nelle impostazioni puoi scegliere il tema chiaro, quello scuro oppure lasciare che segua il telefono."
-                },
-                {
-                    "icona": "documento",
-                    "titolo": "Categorie da gestire",
-                    "testo": "Dalle impostazioni aggiungi, rinomini, riordini, archivi ed elimini gruppi e categorie. Una categoria già usata si archivia, così i movimenti restano."
-                },
-                {
-                    "icona": "zampa",
-                    "titolo": "Icone e colori a scelta",
-                    "testo": "Ogni categoria può avere la sua icona e ogni gruppo un colore, anche personalizzato."
-                },
-                {
-                    "icona": "carrello",
-                    "titolo": "Scelta della categoria più chiara",
-                    "testo": "Nel nuovo movimento trovi prima le categorie più usate, poi i gruppi: toccandone uno compaiono solo le sue categorie."
-                },
-                {
-                    "icona": "carburante",
-                    "titolo": "Registro benzina",
-                    "testo": "In fondo alle statistiche trovi il registro dei rifornimenti, con km percorsi, costo ogni 100 km e spesa per mese. Quando registri il carburante puoi scrivere i km del contachilometri."
-                },
-                {
-                    "icona": "trasferimento",
-                    "titolo": "Scorri per cambiare sezione",
-                    "testo": "Scorri a destra o a sinistra per passare da una sezione all'altra. Per eliminare un movimento aprilo e tocca «Elimina»."
-                },
-                {
-                    "icona": "statistiche",
-                    "titolo": "Animazioni",
-                    "testo": "Passaggi morbidi tra le sezioni e le pagine; la torta e le barre dei grafici si disegnano quando le apri."
-                },
-                {
-                    "icona": "movimenti",
-                    "titolo": "Più veloce nelle piccole cose",
-                    "testo": "Tocca il mese in alto per sceglierne un altro al volo. Il tasto indietro del telefono torna alla sezione precedente invece di chiudere l'app."
-                },
-                {
-                    "icona": "domanda",
-                    "titolo": "Azzera tutto",
-                    "testo": "Nelle impostazioni puoi cancellare tutti i dati e ripartire da zero, con una doppia conferma."
-                }
-            ]
-        },
-        {
-            "versione": "0.1.0",
-            "data": "2026-12-01",
-            "titolo": "Prima versione",
-            "novita": [
-                {
-                    "icona": "movimenti",
-                    "titolo": "Movimenti e liquidità",
-                    "testo": "Entrate, uscite e investimenti, la liquidità disponibile a fine mese, ricerca e filtri."
-                },
-                {
-                    "icona": "statistiche",
-                    "titolo": "Riepilogo e statistiche",
-                    "testo": "Le uscite per gruppo e categoria, il confronto degli ultimi sei mesi e la riconciliazione con la banca."
-                },
-                {
-                    "icona": "ricorrenti",
-                    "titolo": "Spese ricorrenti",
-                    "testo": "Regole che registrano da sole i movimenti periodici, anche quelli arretrati."
-                },
-                {
-                    "icona": "investimenti",
-                    "titolo": "Investimenti",
-                    "testo": "Strumenti, valutazioni, rendimento e patrimonio."
-                },
-                {
-                    "icona": "documento",
-                    "titolo": "Backup ed esportazione",
-                    "testo": "Backup e ripristino del database ed esportazione dei movimenti in CSV."
-                }
-            ]
+          "icona": "scudo",
+          "titolo": "QOL",
+          "testo": "Aggiunto pallino delle migliaia in inserimento"
         }
-    ]
+      ]
+    },
+    {
+      "versione": "0.4.1",
+      "data": "2026-12-08",
+      "titolo": "Avvio più pulito e piccole correzioni",
+      "novita": [
+        {
+          "icona": "cura",
+          "titolo": "Logo all'avvio",
+          "testo": "All'apertura dell'app vedi subito il logo del portafoglio finché l'interfaccia è pronta, invece di uno schermo vuoto."
+        },
+        {
+          "icona": "carburante",
+          "titolo": "Salvataggio più sicuro per i rifornimenti",
+          "testo": "Quando salvi o modifichi una spesa di carburante, il movimento e la voce nel registro benzina si salvano insieme: non possono più restare disallineati."
+        },
+        {
+          "icona": "scudo",
+          "titolo": "Maggiore riservatezza e pulizia",
+          "testo": "I dati dell'app non vengono inclusi nei backup automatici di sistema su Android e i file temporanei condivisi per backup o esportazione vengono ripuliti dopo un giorno."
+        }
+      ]
+    },
+    {
+      "versione": "0.4.0",
+      "data": "2026-12-03",
+      "titolo": "Contachilometri e ritocchi",
+      "novita": [
+        {
+          "icona": "carburante",
+          "titolo": "Contachilometri dell'auto",
+          "testo": "Nel registro benzina in alto ci sono i km attuali dell'auto. Con «Aggiorna» li scrivi anche senza fare benzina; i calcoli dei rifornimenti non cambiano. Al posto della spesa totale restano costo ogni 100 km e km medi tra un pieno e l'altro."
+        },
+        {
+          "icona": "documento",
+          "titolo": "Registro benzina sempre in ordine",
+          "testo": "Se elimini un movimento di carburante sparisce anche il suo rifornimento, e «Annulla» li riporta tutti e due. Se lo modifichi, il rifornimento prende la data e l'importo nuovi."
+        },
+        {
+          "icona": "cerca",
+          "titolo": "Filtro per categoria rinnovato",
+          "testo": "Il menu del filtro nella ricerca mostra le categorie con la loro icona e il colore del gruppo, e la scelta attiva ha la spunta."
+        },
+        {
+          "icona": "telefono",
+          "titolo": "Più comodo sul telefono",
+          "testo": "Niente più riquadri vuoti al posto delle frecce e dei simboli, e i testi lunghi vanno a capo invece di uscire dallo schermo. Il promemoria del backup ha il pulsante «Più tardi»."
+        },
+        {
+          "icona": "movimenti",
+          "titolo": "Tasto indietro e piccole correzioni",
+          "testo": "Il tasto indietro chiude prima la finestra aperta. «Salva le modifiche» del salvadanaio torna all'elenco. Gli errori della riconciliazione spariscono quando correggi data o saldo, e in Statistiche resta aperto il gruppo che stavi guardando."
+        }
+      ]
+    },
+    {
+      "versione": "0.3.0",
+      "data": "2026-12-02",
+      "titolo": "Salvadanai",
+      "novita": [
+        {
+          "icona": "salvadanaio",
+          "titolo": "Metti da parte per qualcosa",
+          "testo": "In Investimenti trovi i salvadanai: soldi del conto messi da parte per uno scopo, anche insieme ad altre persone. I soldi restano sul conto e i saldi non cambiano: il salvadanaio ricorda solo che sono impegnati."
+        },
+        {
+          "icona": "percentuale",
+          "titolo": "Obiettivo e quota al mese",
+          "testo": "Dai un obiettivo e un mese: vedi quanto hai messo da parte, quanto manca e quanto mettere ogni mese per arrivarci."
+        },
+        {
+          "icona": "persone",
+          "titolo": "Chi ha messo la quota",
+          "testo": "Per ogni quota scrivi chi l'ha messa; i nomi già usati diventano scorciatoie. Tieni premuto un nome per toglierlo dai suggerimenti."
+        },
+        {
+          "icona": "regalo",
+          "titolo": "Concludi con l'acquisto",
+          "testo": "Quando compri quello per cui risparmiavi, concludi il salvadanaio e collega l'uscita dell'acquisto. I conclusi restano consultabili."
+        }
+      ]
+    },
+    {
+      "versione": "0.2.1",
+      "data": "2026-12-02",
+      "titolo": "Promemoria di backup e piccole rifiniture",
+      "novita": [
+        {
+          "icona": "documento",
+          "titolo": "Promemoria di backup",
+          "testo": "Se l'ultimo backup ha più di 30 giorni, in cima ai movimenti compare un avviso che porta alle impostazioni. Chiudendolo te lo ricorda fra una settimana. Nelle impostazioni vedi quando hai fatto l'ultimo backup."
+        },
+        {
+          "icona": "trasferimento",
+          "titolo": "Saldo della banca negativo",
+          "testo": "Nella riconciliazione il tasto «±» accanto al saldo permette di scrivere un saldo sotto zero."
+        },
+        {
+          "icona": "cerca",
+          "titolo": "Ricerca senza badare agli accenti",
+          "testo": "La ricerca nei movimenti trova le parole anche se scrivi le lettere accentate in modo diverso: «È», «è» ed «e» si equivalgono."
+        },
+        {
+          "icona": "movimenti",
+          "titolo": "Filtro per categoria più chiaro",
+          "testo": "Il menu del filtro mostra sempre la scelta attiva, anche «Tutte le categorie»."
+        }
+      ]
+    },
+    {
+      "versione": "0.2.0",
+      "data": "2026-12-02",
+      "titolo": "Nuovo aspetto e categorie su misura",
+      "novita": [
+        {
+          "icona": "cura",
+          "titolo": "Un aspetto nuovo",
+          "testo": "Forme morbide e arrotondate, icone nella barra di navigazione e i movimenti di ogni giorno raccolti in un unico riquadro."
+        },
+        {
+          "icona": "impostazioni",
+          "titolo": "Tema chiaro o scuro",
+          "testo": "Nelle impostazioni puoi scegliere il tema chiaro, quello scuro oppure lasciare che segua il telefono."
+        },
+        {
+          "icona": "documento",
+          "titolo": "Categorie da gestire",
+          "testo": "Dalle impostazioni aggiungi, rinomini, riordini, archivi ed elimini gruppi e categorie. Una categoria già usata si archivia, così i movimenti restano."
+        },
+        {
+          "icona": "zampa",
+          "titolo": "Icone e colori a scelta",
+          "testo": "Ogni categoria può avere la sua icona e ogni gruppo un colore, anche personalizzato."
+        },
+        {
+          "icona": "carrello",
+          "titolo": "Scelta della categoria più chiara",
+          "testo": "Nel nuovo movimento trovi prima le categorie più usate, poi i gruppi: toccandone uno compaiono solo le sue categorie."
+        },
+        {
+          "icona": "carburante",
+          "titolo": "Registro benzina",
+          "testo": "In fondo alle statistiche trovi il registro dei rifornimenti, con km percorsi, costo ogni 100 km e spesa per mese. Quando registri il carburante puoi scrivere i km del contachilometri."
+        },
+        {
+          "icona": "trasferimento",
+          "titolo": "Scorri per cambiare sezione",
+          "testo": "Scorri a destra o a sinistra per passare da una sezione all'altra. Per eliminare un movimento aprilo e tocca «Elimina»."
+        },
+        {
+          "icona": "statistiche",
+          "titolo": "Animazioni",
+          "testo": "Passaggi morbidi tra le sezioni e le pagine; la torta e le barre dei grafici si disegnano quando le apri."
+        },
+        {
+          "icona": "movimenti",
+          "titolo": "Più veloce nelle piccole cose",
+          "testo": "Tocca il mese in alto per sceglierne un altro al volo. Il tasto indietro del telefono torna alla sezione precedente invece di chiudere l'app."
+        },
+        {
+          "icona": "domanda",
+          "titolo": "Azzera tutto",
+          "testo": "Nelle impostazioni puoi cancellare tutti i dati e ripartire da zero, con una doppia conferma."
+        }
+      ]
+    },
+    {
+      "versione": "0.1.0",
+      "data": "2026-12-01",
+      "titolo": "Prima versione",
+      "novita": [
+        {
+          "icona": "movimenti",
+          "titolo": "Movimenti e liquidità",
+          "testo": "Entrate, uscite e investimenti, la liquidità disponibile a fine mese, ricerca e filtri."
+        },
+        {
+          "icona": "statistiche",
+          "titolo": "Riepilogo e statistiche",
+          "testo": "Le uscite per gruppo e categoria, il confronto degli ultimi sei mesi e la riconciliazione con la banca."
+        },
+        {
+          "icona": "ricorrenti",
+          "titolo": "Spese ricorrenti",
+          "testo": "Regole che registrano da sole i movimenti periodici, anche quelli arretrati."
+        },
+        {
+          "icona": "investimenti",
+          "titolo": "Investimenti",
+          "testo": "Strumenti, valutazioni, rendimento e patrimonio."
+        },
+        {
+          "icona": "documento",
+          "titolo": "Backup ed esportazione",
+          "testo": "Backup e ripristino del database ed esportazione dei movimenti in CSV."
+        }
+      ]
+    }
+  ]
 }

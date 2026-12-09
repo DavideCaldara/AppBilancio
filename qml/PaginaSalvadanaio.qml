@@ -378,8 +378,9 @@ Page {
                 CampoTesto {
                     id: campoImporto
                     Layout.fillWidth: true
-                    text: pagina.salvadanaio.quotaImportoTesto
-                    onTextEdited: pagina.salvadanaio.quotaImportoTesto = text
+                    importo: true
+                    valoreImporto: pagina.salvadanaio.quotaImportoTesto
+                    onImportoModificato: (valore) => pagina.salvadanaio.quotaImportoTesto = valore
                     readOnly: !pagina.tastieraDiSistema
                     segnaposto: "0,00"
                     horizontalAlignment: TextInput.AlignRight

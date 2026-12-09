@@ -13,6 +13,63 @@ TextField {
     // resta allineato al testo e sparisce appena si scrive.
     property string segnaposto
 
+    // Campo per importi: il viewmodel tiene il testo grezzo (cifre e virgola,
+    // senza punti) in `valoreImporto`; il campo lo mostra con il punto delle
+    // migliaia (1.900,50) e a ogni modifica emette `importoModificato` con il
+    // testo grezzo. Il punto digitato dalla tastiera vale come virgola.
+    property bool importo: false
+    property string valoreImporto
+    signal importoModificato(string valore)
+
+    // «1900,5» -> «1.900,5». Un testo non numerico resta com'è.
+    function raggruppa(grezzo: string): string {
+        const negativo = grezzo.startsWith("-")
+        const corpo = negativo ? grezzo.slice(1) : grezzo
+        const virgola = corpo.indexOf(",")
+        const intera = virgola >= 0 ? corpo.slice(0, virgola) : corpo
+        const resto = virgola >= 0 ? corpo.slice(virgola) : ""
+        if (!/^\d*$/.test(intera))
+            return grezzo
+        return (negativo ? "-" : "") + intera.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + resto
+    }
+
+    Binding on text {
+        when: campo.importo
+        value: campo.raggruppa(campo.valoreImporto)
+        restoreMode: Binding.RestoreNone
+    }
+
+    onTextEdited: {
+        if (!importo)
+            return
+        let scritto = text
+        let posizione = cursorPosition
+        // Un punto appena digitato è il separatore dei decimali.
+        const precedente = raggruppa(valoreImporto)
+        if (scritto.length === precedente.length + 1 && posizione > 0 && scritto.charAt(posizione - 1) === ".") {
+            const altraVirgola = scritto.indexOf(",") >= 0
+            scritto = scritto.slice(0, posizione - 1) + (altraVirgola ? "" : ",") + scritto.slice(posizione)
+            if (altraVirgola)
+                posizione -= 1
+        }
+        // Cifre (e virgola) a sinistra del cursore, per rimetterlo nello stesso punto.
+        let significativi = 0
+        for (let i = 0; i < posizione && i < scritto.length; ++i) {
+            if (scritto.charAt(i) !== ".")
+                ++significativi
+        }
+        const grezzo = scritto.replace(/\./g, "")
+        const mostrato = raggruppa(grezzo)
+        text = mostrato
+        let nuova = 0
+        for (let contate = 0; nuova < mostrato.length && contate < significativi; ++nuova) {
+            if (mostrato.charAt(nuova) !== ".")
+                ++contate
+        }
+        cursorPosition = nuova
+        importoModificato(grezzo)
+    }
+
     Material.containerStyle: segnaposto.length > 0 ? Material.Outlined : Material.Filled
 
     background: Rectangle {

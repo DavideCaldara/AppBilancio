@@ -65,7 +65,7 @@ Il pulsante **«+»** in basso aggiunge un movimento.
 Tocca «+» per un movimento nuovo, oppure tocca un movimento della lista per aprirlo.
 
 1. **Tipo**: scegli in alto tra Uscita, Entrata e Investimento.
-2. **Importo**: si scrive per primo. Sul telefono il tastierino compone l'importo cifra per cifra; puoi usare la virgola o il punto per i decimali (`12,50` e `12.50` valgono uguale).
+2. **Importo**: si scrive per primo. Sul telefono il tastierino compone l'importo cifra per cifra; puoi usare la virgola o il punto per i decimali (`12,50` e `12.50` valgono uguale). Nella casella le migliaia sono separate dal punto mentre scrivi (`1.900,50`).
 3. **Descrizione**: mentre scrivi, l'app propone le descrizioni che hai già usato. Se ne scegli una, l'app preseleziona la categoria e l'importo abituali.
 4. **Categoria** (per uscite ed entrate): in cima ci sono le categorie **più usate**; sotto i **gruppi**. Tocca un gruppo per vedere solo le sue categorie.
 5. **Data**: è già impostata a oggi; le frecce passano al giorno prima o dopo, oppure tocca la data per sceglierla dal calendario.

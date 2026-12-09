@@ -77,8 +77,9 @@ Page {
                 Layout.fillWidth: true
                 CampoTesto {
                     Layout.fillWidth: true
-                    text: pagina.regola.importoTesto
-                    onTextEdited: pagina.regola.importoTesto = text
+                    importo: true
+                    valoreImporto: pagina.regola.importoTesto
+                    onImportoModificato: (valore) => pagina.regola.importoTesto = valore
                     readOnly: !pagina.tastieraDiSistema
                     segnaposto: "0,00"
                     horizontalAlignment: TextInput.AlignRight

@@ -91,8 +91,9 @@ Page {
                 }
                 CampoTesto {
                     Layout.fillWidth: true
-                    text: pagina.riconciliazione.saldoRealeTesto
-                    onTextEdited: pagina.riconciliazione.saldoRealeTesto = text
+                    importo: true
+                    valoreImporto: pagina.riconciliazione.saldoRealeTesto
+                    onImportoModificato: (valore) => pagina.riconciliazione.saldoRealeTesto = valore
                     readOnly: !pagina.tastieraDiSistema
                     segnaposto: "0,00"
                     horizontalAlignment: TextInput.AlignRight

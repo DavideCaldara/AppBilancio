@@ -188,7 +188,6 @@ qt_add_qml_module(bilancio
         qml/SceltaCategoria.qml
         qml/SceltaSegmentata.qml
         qml/SceltaStrumento.qml
-        qml/SchermataCaricamento.qml
         qml/Stile.qml
         qml/Tastierino.qml
     # Novità delle versioni, lette dal NovitaViewModel.

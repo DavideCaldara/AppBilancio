@@ -3,12 +3,12 @@
         {
             "versione": "0.4.1",
             "data": "2026-12-08",
-            "titolo": "Schermata di caricamento e piccole correzioni",
+            "titolo": "Avvio più pulito e piccole correzioni",
             "novita": [
                 {
                     "icona": "cura",
-                    "titolo": "Schermata di caricamento",
-                    "testo": "All'apertura dell'app vedi subito il logo del portafoglio animato mentre si prepara l'interfaccia, con avvio continuo sul telefono fin dal primo istante."
+                    "titolo": "Logo all'avvio",
+                    "testo": "All'apertura dell'app vedi subito il logo del portafoglio finché l'interfaccia è pronta, invece di uno schermo vuoto."
                 },
                 {
                     "icona": "carburante",

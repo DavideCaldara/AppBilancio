@@ -245,7 +245,7 @@ Page {
 
     // --- Nome (nuovo gruppo, nuova categoria, rinomina) ----------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoNome
 
         property string modo: ""      // "gruppo", "categoria", "rinomina"
@@ -279,14 +279,11 @@ Page {
             open()
         }
 
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel | Dialog.Ok
         onOpened: { campoNome.forceActiveFocus(); campoNome.selectAll() }
 
         ColumnLayout {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: dialogoNome.larghezzaContenuto
             spacing: 12
             CampoTesto {
                 id: campoNome
@@ -347,7 +344,7 @@ Page {
 
     // --- Colore di un gruppo ------------------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoColore
         property var gruppo: null
         function apri(g) {
@@ -355,15 +352,12 @@ Page {
             title = qsTr("Colore di «%1»").arg(g.nome)
             open()
         }
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel
 
         TavolozzaColori {
 
             colori: pagina.categorie.coloriProposti
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: dialogoColore.larghezzaContenuto
             scelto: dialogoColore.gruppo ? dialogoColore.gruppo.colore : ""
             onScelta: (c) => {
                 pagina.categorie.impostaColore(dialogoColore.gruppo.id, c)
@@ -374,7 +368,7 @@ Page {
 
     // --- Icona di una categoria ---------------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoIcona
         property var categoria: null
         property string coloreGruppo: ""
@@ -384,15 +378,12 @@ Page {
             title = qsTr("Icona di «%1»").arg(c.nome)
             open()
         }
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel
 
         SceltaIcona {
 
             icone: pagina.categorie.iconeDisponibili
-            implicitWidth: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            implicitWidth: dialogoIcona.larghezzaContenuto
             implicitHeight: Math.min(360, (Overlay.overlay ? Overlay.overlay.height : 600) - 240)
             colore: dialogoIcona.coloreGruppo
             scelta: dialogoIcona.categoria ? dialogoIcona.categoria.icona : ""
@@ -405,7 +396,7 @@ Page {
 
     // --- Conferma dell'eliminazione ----------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: confermaElimina
         property var voce: null
         property bool diGruppo: false
@@ -415,13 +406,10 @@ Page {
             title = qsTr("Eliminare «%1»?").arg(v.nome)
             open()
         }
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel | Dialog.Ok
 
         Label {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: confermaElimina.larghezzaContenuto
             wrapMode: Text.WordWrap
             text: !confermaElimina.voce ? ""
                   : confermaElimina.voce.inUso

@@ -362,15 +362,13 @@ Page {
 
     // --- Quota --------------------------------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoQuota
         title: pagina.salvadanaio.quotaInModifica ? qsTr("Modifica quota") : qsTr("Nuova quota")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 24)
+        spazioLaterale: 24
 
         ColumnLayout {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 24) - 48
+            width: dialogoQuota.larghezzaContenuto
             spacing: 8
 
             RowLayout {
@@ -503,16 +501,13 @@ Page {
 
     // --- Icona e colore --------------------------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoIcona
         title: qsTr("Icona del salvadanaio")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel
 
         SceltaIcona {
-            implicitWidth: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            implicitWidth: dialogoIcona.larghezzaContenuto
             implicitHeight: Math.min(360, (Overlay.overlay ? Overlay.overlay.height : 600) - 240)
             icone: pagina.salvadanaio.iconeDisponibili
             colore: pagina.salvadanaio.colore
@@ -524,16 +519,13 @@ Page {
         }
     }
 
-    Dialog {
+    DialogoBase {
         id: dialogoColore
         title: qsTr("Colore del salvadanaio")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel
 
         TavolozzaColori {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: dialogoColore.larghezzaContenuto
             colori: pagina.salvadanaio.coloriProposti
             scelto: pagina.salvadanaio.colore
             onScelta: (c) => {
@@ -545,16 +537,13 @@ Page {
 
     // --- Conclusione ----------------------------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoConcludi
         title: qsTr("Concludere il salvadanaio?")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel
 
         ColumnLayout {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: dialogoConcludi.larghezzaContenuto
             spacing: 10
             Label {
                 Layout.fillWidth: true
@@ -590,15 +579,12 @@ Page {
         titolo: qsTr("Quale uscita è l'acquisto?")
     }
 
-    Dialog {
+    DialogoBase {
         id: confermaElimina
         title: qsTr("Eliminare «%1»?").arg(pagina.salvadanaio.nome)
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel | Dialog.Ok
         Label {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: confermaElimina.larghezzaContenuto
             wrapMode: Text.WordWrap
             text: qsTr("Il salvadanaio e le sue quote verranno eliminati. I movimenti del conto non cambiano.")
         }

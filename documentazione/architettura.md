@@ -118,7 +118,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 
 - `Main.qml`: finestra, navigazione (barra inferiore sotto i 900 px di larghezza, barra laterale sopra), scorrimento orizzontale tra le sezioni, pila delle pagine secondarie, tasto indietro.
 - `Pagina*.qml`: le schermate.
-- Componenti riutilizzabili: `Gruppo`, `CampoTesto`, `Tendina`, `SceltaSegmentata`, `DialogoData`, `DialogoMese`, `Icona` (icone disegnate nell'app), `IconaCategoria`, `SceltaIcona`, `TavolozzaColori`, `DialogoSpese`, `GraficoTorta`, `GraficoAndamento` (grafici custom).
+- Componenti riutilizzabili: `Gruppo`, `CampoTesto`, `Tendina`, `SceltaSegmentata`, `DialogoBase` (la base di tutti i dialoghi), `DialogoData`, `DialogoMese`, `Icona` (icone disegnate nell'app), `IconaCategoria`, `SceltaIcona`, `TavolozzaColori`, `DialogoSpese`, `GraficoTorta`, `GraficoAndamento` (grafici custom).
 - `Stile.qml`: singleton con colori, misure e tema chiaro/scuro.
 - `novita.json`: novità delle versioni, incluso come risorsa del modulo.
 

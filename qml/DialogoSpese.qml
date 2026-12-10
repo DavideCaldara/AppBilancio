@@ -7,17 +7,16 @@ import QtQuick.Layouts
 // Scelta di un'uscita degli ultimi sei mesi, con ricerca: la spesa che un'entrata
 // rimborsa o l'acquisto che conclude un salvadanaio. La sorgente è il viewmodel
 // che offre spese, cercaSpese(testo) e collegaSpesa(id).
-Dialog {
+DialogoBase {
     id: dialogo
 
     required property var sorgente
     property string titolo: qsTr("Quale spesa rimborsa?")
 
     title: titolo
-    modal: true
     standardButtons: Dialog.Cancel
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(480, (Overlay.overlay ? Overlay.overlay.width : 480) - 24)
+    larghezzaMassima: 480
+    spazioLaterale: 24
     height: Math.min(560, (Overlay.overlay ? Overlay.overlay.height : 560) - 48)
 
     onAboutToShow: {

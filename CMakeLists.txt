@@ -153,6 +153,7 @@ qt_add_qml_module(bilancio
     URI Bilancio
     VERSION 1.0
     QML_FILES
+        qml/DialogoBase.qml
         qml/DialogoData.qml
         qml/DialogoMese.qml
         qml/DialogoSpese.qml

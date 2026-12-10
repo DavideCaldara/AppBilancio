@@ -5,7 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Scelta rapida del mese: anno con le frecce e griglia dei dodici mesi.
-Dialog {
+DialogoBase {
     id: dialogo
 
     // Mese mostrato, come data ISO di un suo giorno «AAAA-MM-GG».
@@ -19,10 +19,8 @@ Dialog {
     readonly property date oggi: new Date()
 
     title: qsTr("Scegli il mese")
-    modal: true
     standardButtons: Dialog.Cancel
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(360, (Overlay.overlay ? Overlay.overlay.width : 360) - 32)
+    larghezzaMassima: 360
 
     onAboutToShow: anno = annoMostrato
 

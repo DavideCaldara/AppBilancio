@@ -387,17 +387,12 @@ Page {
         onAccepted: pagina.stato.esportaCsv(selectedFile)
     }
 
-    Dialog {
+    DialogoBase {
         id: confermaRipristino
         title: qsTr("Conferma ripristino")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Ok | Dialog.Cancel
         Label {
-            // Larghezza dalla finestra, come negli altri dialoghi: availableWidth
-            // del dialogo dipende dal contenuto e creerebbe un ciclo di binding.
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: confermaRipristino.larghezzaContenuto
             wrapMode: Text.WordWrap
             text: qsTr("Il database attuale verrà sostituito dal backup selezionato. Dopo la verifica l'app si chiuderà e applicherà il ripristino al successivo avvio.")
         }
@@ -405,15 +400,11 @@ Page {
     }
 
     // Azzeramento: due conferme, la seconda con il pulsante rosso.
-    Dialog {
+    DialogoBase {
         id: primaConfermaAzzeramento
         title: qsTr("Cancellare tutti i dati?")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
-        // Larghezza del testo dalla finestra, non dal dialogo: evita un ciclo di binding.
         Label {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: primaConfermaAzzeramento.larghezzaContenuto
             wrapMode: Text.WordWrap
             text: qsTr("Verranno cancellati movimenti, categorie, regole ricorrenti, strumenti e valutazioni, riconciliazioni, rifornimenti e preferenze. Se vuoi poter tornare indietro, annulla e crea prima un backup.")
         }
@@ -424,15 +415,11 @@ Page {
         onAccepted: secondaConfermaAzzeramento.open()
     }
 
-    Dialog {
+    DialogoBase {
         id: secondaConfermaAzzeramento
         title: qsTr("Ultima conferma")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
-        // Larghezza del testo dalla finestra, non dal dialogo: evita un ciclo di binding.
         Label {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: secondaConfermaAzzeramento.larghezzaContenuto
             wrapMode: Text.WordWrap
             text: qsTr("I dati cancellati non si possono recuperare, salvo da un backup. L'app si chiuderà e alla prossima apertura partirà vuota.")
         }

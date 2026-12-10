@@ -5,7 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Scelta della data con un calendario mensile.
-Dialog {
+DialogoBase {
     id: dialogo
 
     // Data selezionata, ISO «AAAA-MM-GG».
@@ -16,10 +16,8 @@ Dialog {
     property int mese: 0 // 0 = gennaio, come in MonthGrid
 
     title: qsTr("Scegli la data")
-    modal: true
     standardButtons: Dialog.Cancel
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(360, (Overlay.overlay ? Overlay.overlay.width : 360) - 32)
+    larghezzaMassima: 360
 
     onAboutToShow: {
         const parti = dataIso.split("-")

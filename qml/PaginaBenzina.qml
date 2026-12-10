@@ -334,7 +334,7 @@ Page {
 
     // --- Nuovo rifornimento o correzione ------------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoRifornimento
         property var idRifornimento: 0
         property string dataIso: ""
@@ -357,13 +357,10 @@ Page {
             open()
         }
 
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel | Dialog.Save
 
         ColumnLayout {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: dialogoRifornimento.larghezzaContenuto
             spacing: 10
 
             RowLayout {
@@ -431,7 +428,7 @@ Page {
 
     // --- Aggiornamento del contachilometri ----------------------------------------
 
-    Dialog {
+    DialogoBase {
         id: dialogoKm
 
         function apri() {
@@ -443,13 +440,10 @@ Page {
         }
 
         title: qsTr("Aggiorna i km")
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32)
         standardButtons: Dialog.Cancel | Dialog.Save
 
         ColumnLayout {
-            width: Math.min(420, (Overlay.overlay ? Overlay.overlay.width : 420) - 32) - 48
+            width: dialogoKm.larghezzaContenuto
             spacing: 10
 
             Label {

@@ -100,7 +100,8 @@ jobs:
             -DQT_ANDROID_SIGN_APK=ON
 
       - name: Compila
-        run: cmake --build build/android-release
+        # Solo il codice: la build completa creerebbe già l'APK, qui senza le chiavi di firma.
+        run: cmake --build build/android-release --target bilancio
 
       - name: Crea e firma l'APK
         env:

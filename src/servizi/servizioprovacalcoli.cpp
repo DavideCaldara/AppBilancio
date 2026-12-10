@@ -1,11 +1,13 @@
 #include "servizi/servizioprovacalcoli.h"
 
 #include "dominio/calcolosaldi.h"
+#include "servizi/serviziobenzina.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/serviziinvestimenti.h"
 #include "servizi/serviziriconciliazione.h"
 #include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
+#include "servizi/serviziosalvadanai.h"
 #include "servizi/serviziostato.h"
 
 #include <algorithm>
@@ -134,6 +136,127 @@ void sezioneImporti(std::ostringstream &out)
             << (letto ? letto->formatta() : std::string("non valido")) << '\n';
     }
     out << '\n';
+}
+
+// Una riga con il valore calcolato e, se non torna, quello atteso.
+void confronta(std::ostringstream &out, std::string_view etichetta, const std::string &calcolato, std::string_view atteso)
+{
+    out << "   " << aSinistra(etichetta, 44) << aDestra(calcolato, 14);
+    if (calcolato != atteso)
+        out << "   DIVERSO: doveva essere " << atteso;
+    out << '\n';
+}
+
+// Una riga per un dato che il servizio deve rifiutare.
+void confrontaRifiuto(std::ostringstream &out, std::string_view etichetta, const std::vector<std::string> &problemi)
+{
+    out << "   " << etichetta << ": "
+        << (problemi.empty() ? std::string("ACCETTATO (errore!)") : "rifiutato - " + problemi.front()) << '\n';
+}
+
+// Segnala i problemi di un salvataggio che doveva riuscire.
+void confrontaSalvato(std::ostringstream &out, std::string_view etichetta, const std::vector<std::string> &problemi)
+{
+    if (!problemi.empty())
+        out << "   ERRORE inatteso, " << etichetta << ": " << problemi.front() << '\n';
+}
+
+std::string testoOppureVuoto(const std::optional<Denaro> &valore)
+{
+    return valore ? valore->formatta() : std::string("n.d.");
+}
+
+template <typename Intero>
+std::string testoOppureVuoto(const std::optional<Intero> &valore)
+{
+    return valore ? std::to_string(*valore) : std::string("n.d.");
+}
+
+void sezioneBenzina(std::ostringstream &out, Archivio &archivio, const Orologio &orologio)
+{
+    out << "12. Registro benzina\n";
+    ServizioBenzina benzina(archivio, orologio);
+    const auto rifornimento = [](std::string_view quando, std::int64_t km, std::string_view quanto) {
+        Rifornimento r;
+        r.data = data(quando);
+        r.kmTotali = km;
+        r.importo = importo(quanto);
+        return r;
+    };
+    for (Rifornimento r : {rifornimento("2026-01-10", 10000, "50,00"), rifornimento("2026-01-25", 10600, "60,00"),
+                           rifornimento("2026-02-15", 11200, "54,00")})
+        confrontaSalvato(out, "rifornimento", benzina.salva(r));
+
+    const RegistroBenzina registro = benzina.registro();
+    confronta(out, "rifornimenti", std::to_string(registro.righe.size()), "3");
+    if (registro.righe.size() == 3) {
+        confronta(out, "secondo: km parziali", testoOppureVuoto(registro.righe[1].kmParziali), "600");
+        confronta(out, "secondo: costo ogni 100 km", testoOppureVuoto(registro.righe[1].costoPer100Km),
+                  importo("10,00").formatta());
+        confronta(out, "terzo: km parziali", testoOppureVuoto(registro.righe[2].kmParziali), "600");
+        confronta(out, "terzo: costo ogni 100 km", testoOppureVuoto(registro.righe[2].costoPer100Km),
+                  importo("9,00").formatta());
+    }
+    confronta(out, "km percorsi", std::to_string(registro.riepilogo.kmPercorsi), "1200");
+    confronta(out, "costo medio ogni 100 km", testoOppureVuoto(registro.riepilogo.costoMedioPer100Km),
+              importo("9,50").formatta());
+    confronta(out, "km medi tra un pieno e l'altro", testoOppureVuoto(registro.riepilogo.kmMediTraPieni), "600");
+
+    Rifornimento indietro = rifornimento("2026-02-20", 11000, "40,00");
+    confrontaRifiuto(out, "rifornimento del 2026-02-20 con 11.000 km", benzina.salva(indietro));
+
+    confrontaSalvato(out, "lettura di 11.500 km", benzina.aggiornaContachilometri(11500));
+    const std::optional<Contachilometri> attuale = benzina.contachilometri();
+    confronta(out, "contachilometri", attuale ? std::to_string(attuale->km) : std::string("n.d."), "11500");
+    confronta(out, "viene da un rifornimento", attuale && attuale->daRifornimento ? "si" : "no", "no");
+    confrontaRifiuto(out, "lettura di 11.100 km", benzina.aggiornaContachilometri(11100));
+    out << '\n';
+}
+
+void sezioneSalvadanai(std::ostringstream &out, Archivio &archivio, const Orologio &orologio)
+{
+    out << "13. Salvadanai\n";
+    ServizioSalvadanai salvadanai(archivio, orologio);
+    Salvadanaio viaggio;
+    viaggio.nome = "Viaggio";
+    viaggio.obiettivo = importo("600,00");
+    viaggio.dataObiettivo = data("2026-06-30");
+    confrontaSalvato(out, "salvadanaio Viaggio", salvadanai.salva(viaggio));
+    Salvadanaio bicicletta; // senza obiettivo, resta aperto
+    bicicletta.nome = "Bicicletta";
+    confrontaSalvato(out, "salvadanaio Bicicletta", salvadanai.salva(bicicletta));
+
+    const auto aggiungiQuota = [&](Id salvadanaioId, std::string_view quando, std::string_view quanto) {
+        QuotaSalvadanaio quota;
+        quota.salvadanaioId = salvadanaioId;
+        quota.data = data(quando);
+        quota.importo = importo(quanto);
+        return salvadanai.salvaQuota(quota);
+    };
+    confrontaSalvato(out, "quota di gennaio", aggiungiQuota(viaggio.id, "2026-01-10", "100,00"));
+    confrontaSalvato(out, "quota di febbraio", aggiungiQuota(viaggio.id, "2026-02-10", "50,00"));
+    confrontaSalvato(out, "quota della bicicletta", aggiungiQuota(bicicletta.id, "2026-02-12", "80,00"));
+
+    const auto mostra = [&](std::string_view accantonato, std::string_view mancante, std::string_view permille,
+                            std::string_view mesi, std::string_view quotaSuggerita) {
+        const SituazioneSalvadanaio s = salvadanai.situazione(viaggio.id).value_or(SituazioneSalvadanaio{});
+        confronta(out, "accantonato", s.accantonato.formatta(), importo(accantonato).formatta());
+        confronta(out, "mancante", testoOppureVuoto(s.mancante), importo(mancante).formatta());
+        confronta(out, "avanzamento (millesimi)", testoOppureVuoto(s.permille), permille);
+        confronta(out, "mesi rimanenti", testoOppureVuoto(s.mesiRimanenti), mesi);
+        confronta(out, "quota suggerita", testoOppureVuoto(s.quotaSuggerita), importo(quotaSuggerita).formatta());
+    };
+    mostra("150,00", "450,00", "250", "4", "112,50");
+    out << "   dopo una quota di 50,00 del 2026-03-01\n";
+    confrontaSalvato(out, "quota di marzo", aggiungiQuota(viaggio.id, "2026-03-01", "50,00"));
+    mostra("200,00", "400,00", "333", "3", "133,34");
+
+    confrontaRifiuto(out, "quota con data futura", aggiungiQuota(viaggio.id, "2026-03-02", "10,00"));
+    confronta(out, "messo da parte in tutto", salvadanai.elenco().accantonato.formatta(), importo("280,00").formatta());
+    confrontaSalvato(out, "conclusione", salvadanai.concludi(viaggio.id, std::nullopt));
+    confrontaRifiuto(out, "quota in un salvadanaio concluso", aggiungiQuota(viaggio.id, "2026-03-01", "10,00"));
+    confronta(out, "messo da parte, senza il concluso", salvadanai.elenco().accantonato.formatta(),
+              importo("80,00").formatta());
 }
 
 } // namespace
@@ -474,6 +597,9 @@ std::string ServizioProvaCalcoli::esegui()
                 }
             }
         out << (saldiSbagliati == 0 ? " coincidono\n" : "\n") << '\n';
+
+        sezioneBenzina(out, *archivio, orologio);
+        sezioneSalvadanai(out, *archivio, orologio);
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

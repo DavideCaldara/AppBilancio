@@ -233,6 +233,8 @@ Il backup è una copia completa del database. È l'unica copia dei tuoi dati: fa
 
 Così si portano anche i dati da un dispositivo a un altro: si crea il backup sul primo e lo si ripristina sul secondo.
 
+Il backup contiene i dati, **non le preferenze**: tema, interruttore «includi strumenti esterni», nomi tolti dai suggerimenti dei salvadanai e data dell'ultimo backup restano sul dispositivo e su un altro vanno impostati di nuovo.
+
 ### Promemoria di backup
 
 Nella sezione del backup trovi quando hai fatto l'**ultimo backup**. Se ha più di **30 giorni** (oppure non ne hai mai fatto uno da 30 giorni), in cima ai movimenti compare un avviso con il pulsante «Backup», che porta direttamente a questa sezione. Se chiudi l'avviso ricompare dopo **7 giorni**. Non ci sono notifiche di sistema: l'avviso si vede solo aprendo l'app.

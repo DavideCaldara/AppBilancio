@@ -347,10 +347,10 @@ Se `cmake` non è nel PATH di sistema, usa quello di Qt: `& C:\Qt\Tools\CMake_64
    Il telefono deve comparire con lo stato `device` (non `unauthorized`).
 3. In Qt Creator, con il progetto aperto, seleziona il kit **Android Qt 6.12.0 Clang arm64-v8a** (o il preset `android`) e come dispositivo il telefono.
 4. Premi **Esegui** (triangolo verde). Qt Creator compila, installa l'APK e avvia l'app «Bilancio» sul telefono.
-5. L'avvio dell'app è stato verificato sul nuovo PC. Prove funzionali ancora da fare sul telefono (M0, M1, M4–M8 sono state provate solo su desktop):
+5. Prove utili sul telefono dopo una modifica importante:
    - l'app parte e crea il database (M0, M1);
    - dalla pagina Impostazioni si caricano i dati di esempio;
-   - home: liquidità e riepilogo; aggiunta con il tastierino, modifica, eliminazione con scorrimento e «Annulla»; tasto indietro di Android che chiude il modulo (M4);
+   - home: liquidità e riepilogo; aggiunta con il tastierino, modifica, eliminazione dal movimento e «Annulla»; tasto indietro di Android che chiude il modulo (M4);
    - importi con la virgola e con il punto (`12,50` e `12.50`);
    - «Cerca» nella barra in alto, filtro per categoria, riepilogo per categoria con la torta, riconciliazione con il tastierino (M5);
    - Statistiche: torta, barre, discesa nel gruppo, ultimi 6 mesi (M6);
@@ -366,41 +366,29 @@ La **memoria di Claude Code è locale al PC** (`%USERPROFILE%\.claude\projects\�
 
 ### 4.1 Pagina del piano di avanzamento
 
-- Il piano operativo è `documentazione/piano-implementazione.html`, apribile in Codex e modificabile direttamente nel repository.
-- Va **aggiornato alla fine di ogni tappa o sotto-tappa**, insieme allo stato in questo file.
-- Nel piano non vanno mai inseriti dati reali del foglio.
+- Il piano operativo è `documentazione/piano-implementazione.html`, che riassume le tappe concluse.
+- Si aggiorna quando si conclude una tappa nuova. Non vanno mai inseriti dati reali.
 
 ### 4.2 Ordine delle tappe
 
-Deciso durante M1 e scritto nella sezione 14 della specifica: prima tutta la logica e l'interfaccia con **dati fittizi**, il foglio reale solo alla fine.
+Le tappe sono **tutte concluse**: M0, M1, M4, M5, M6, M7, M8, M3, M2, M9 e M10 (in quest'ordine, sezione 14 della specifica). Il foglio è stato importato una sola volta e il programma di import è stato rimosso: non servono più dati del foglio. Le prossime funzionalità si decidono con l'utente, una alla volta, proponendo prima il design.
 
-**M0 → M1 → M4 → M5 → M6 → M7 → M8** (fatte) **→ M3 → M2 → passaggio definitivo → M9**
+### 4.3 Stato attuale
 
-Fino a M2 (importer del foglio) si usano solo dati inventati generati dall'app: né Claude Code né le prove devono usare o chiedere dati del foglio.
-
-### 4.3 Stato al momento del passaggio
-
-- **M0, M1, M4, M5, M6, M7 e M8 sono completate e in `main`**, provate a mano su desktop dall'utente. Cosa contengono:
-  - M5: rimborsi collegati alle spese, ricerca e filtro per categoria (anche in tutti i mesi), riepilogo per categoria con torta, riconciliazione con il saldo della banca;
-  - M6: sezione Statistiche (torta, barre per gruppo, discesa nelle categorie, ultimi 6 mesi);
-  - M7: spese ricorrenti (regole, arretrati, idempotenza, scadenze da confermare, «Rendi ricorrente»);
-  - M8: investimenti (strumenti, valutazioni, versato, rendimento, patrimonio con interruttore per gli esterni, strumento nei trasferimenti e nelle regole).
-- **M3 è completata e confermata dall'utente**, inclusi backup, ripristino, export CSV, condivisione Android e prova sul Galaxy A52s 5G. Commit sul ramo `sviluppo/m3`: `bed98fa`.
-- **M2 è completata** (ramo `sviluppo/m2`): il foglio è stato importato una sola volta, i saldi di fine mese coincidono e l'utente ha convalidato il database iniziale (`bilancio-iniziale.db`). Lo copia a mano tra i PC e lo carica sul Galaxy con «Ripristina da backup». Il programma di import è stato poi rimosso. Restano il passaggio definitivo e M9.
-- La prova funzionale Android di M0/M1/M4–M8 resta da fare; M3 è stata verificata sul telefono.
-- **Lavoro rimandato a M9 (rifiniture)**: icone nella barra di navigazione (ora solo testo); avvisi di stile di `qmllint` (`cmake --build --preset desktop --target bilancio_qmllint`): accessi non qualificati, dimensioni fissate dentro i layout, tipi dei modelli C++ non risolti; tasto «±» per un saldo bancario negativo nel tastierino; ricerca che non distingue le maiuscole accentate.
-- Il database di sviluppo del vecchio PC non aveva strumenti: sul nuovo PC, con `--dati-esempio` su un database vuoto, si parte direttamente con fondo e polizza di esempio.
+- La versione attuale è quella di `VERSION` in `CMakeLists.txt`; le novità di ogni versione sono in `qml/novita.json`. Lo schema del database è alla versione indicata in [database.md](database.md).
+- L'app è in uso sul telefono dell'utente: i dati reali stanno solo lì e nei backup.
+- L'utente sviluppa su un PC e compila l'**APK Release firmato** su un secondo PC, dove c'è il keystore ([rilascio-android.md](rilascio-android.md)). I due PC possono avere edizioni diverse di Visual Studio: in quel caso i percorsi della sezione 2 vanno adattati.
 
 ### 4.4 Indicazioni di lavoro emerse finora
 
 - **Rimborsi:** il caso d'uso principale (spese pagate per più persone, quote restituite in un secondo momento) è descritto nelle sezioni 6 e 11 della specifica; il flusso «Aggiungi rimborso di questa spesa» deve restare rapido.
-- **Piani di accumulo:** ogni piano è uno strumento con una regola ricorrente di tipo Investimento. In M2 le righe «Piano di accumulo 1…4» del foglio andranno attribuite agli strumenti tramite un file di mapping da compilare a mano (sezione 9 della specifica).
+- **Piani di accumulo:** ogni piano è uno strumento con una regola ricorrente di tipo Investimento.
 - **Grafici:** la torta è la vista principale dei riepiloghi; i colori delle categorie devono restare ben distinguibili.
 - **Prove:** ogni tappa si prova a mano prima del merge in `main`, che si fa dopo l'«ok».
 
 ### 4.5 Regole di lavoro principali (da `CLAUDE.md`)
 
-- Un ramo **`sviluppo/mN`** per tappa (per la prossima: `sviluppo/m2`), mai lavoro diretto su `main`.
+- Un ramo **`sviluppo/<nome>`** per ogni lavoro, mai lavoro diretto su `main`.
 - Una tappa o sotto-tappa per volta, senza anticipare le successive; **un commit per sotto-tappa**, in italiano al presente, con il progetto che compila senza errori e senza warning nuovi.
 - **Merge in `main` solo dopo la prova a mano dell'utente.**
 - Niente test automatici; a fine task il resoconto dice come provare a mano sull'app desktop.
@@ -414,33 +402,24 @@ Da adattare (per esempio se l'edizione di Visual Studio è diversa):
 
 ```text
 Riprendiamo lo sviluppo dell'app Bilancio su un nuovo PC. Leggi CLAUDE.md,
-documentazione/specifica.md (soprattutto sezioni 3, 14 e 15) e
-documentazione/setup-nuovo-pc.md.
+documentazione/specifica.md e documentazione/setup-nuovo-pc.md.
 
 1. Verifica l'ambiente come da sezione 3 di setup-nuovo-pc.md: versioni e percorsi
-   di VS 2026 Community, Qt 6.12.0, CMake 3.30.5, JDK 21,
-   SDK e NDK. Non installare nulla senza chiedermelo. Se i percorsi in
-   CMakePresets.json o strumenti/ambiente-msvc.ps1 non corrispondono, proponimi la
-   modifica e aggiorna la sezione «Ambiente di sviluppo» di CLAUDE.md.
-2. Compila il preset desktop ed esegui --prova-calcoli e controlla i valori attesi
-   della sezione 3.3 di setup-nuovo-pc.md. Poi compila l'APK con il preset android.
+   di Visual Studio, Qt 6.12.0, CMake 3.30.5, JDK 21, SDK e NDK. Non installare
+   nulla senza chiedermelo. Se i percorsi in CMakePresets.json o in
+   strumenti/ambiente-msvc.ps1 non corrispondono, proponimi la modifica.
+2. Compila il preset desktop, esegui --prova-calcoli e controlla i valori attesi
+   della sezione 3.3 di setup-nuovo-pc.md.
 
-Contesto da ricordare (salvalo nella tua memoria, sul vecchio PC c'era):
-- Piano operativo: documentazione/piano-implementazione.html, da aggiornare a fine
-  di ogni tappa o sotto-tappa.
-- Ordine delle tappe: M0, M1, M4, M5, M6, M7, M8 (fatte), poi M3, M2, passaggio
-  definitivo, M9. Fino a M2 solo dati inventati, niente dati del foglio.
-- M3 è stata completata e provata sul Galaxy; prossima tappa M2 sul ramo sviluppo/m2.
-- Le prove funzionali Android di M0/M1/M4–M8 restano da fare.
-- Le indicazioni di lavoro emerse finora e il lavoro
-  rimandato a M9 sono nelle sezioni 4.3 e 4.4 di setup-nuovo-pc.md.
+Contesto: le tappe M0-M10 sono concluse e l'app è in uso sul telefono. Le prossime
+funzionalità si decidono insieme: proponi il design prima di scrivere codice.
 ```
 
 ---
 
 ## 5. Note sui dati
 
-- La cartella **`dati_foglio/`** (il foglio reale dell'utente) e i file **`*.db`** sono nel `.gitignore`: non sono nel repository e **non vanno copiati dentro il repository** né committati. Se servono sul nuovo PC (per M2, alla fine), si copiano a mano fuori dal controllo di versione, nella cartella `dati_foglio/` del clone, che Git ignora.
+- La cartella **`dati_foglio/`** (il foglio reale dell'utente) e i file **`*.db`** sono nel `.gitignore`: non sono nel repository e **non vanno copiati dentro il repository** né committati. Dopo l'import concluso non servono più.
 - Il database di sviluppo del vecchio PC (`%APPDATA%\Bilancio\bilancio.db`) contiene **solo dati di esempio inventati**: non serve trasferirlo. Sul nuovo PC lo crea l'app al primo avvio e si riempie con `--dati-esempio` (sezione 3.2).
 - Restano fuori dal repository anche keystore (`*.jks`, `*.keystore`), le cartelle `build*/`, `CMakeLists.txt.user` e `CMakeUserPresets.json`.
 

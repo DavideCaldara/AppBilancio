@@ -2,7 +2,7 @@
 
 Bilancio salva tutto in un unico file SQLite, aperto tramite QtSql da `ArchivioSqlite` (`src/dati/archiviosqlite.cpp`). Lo schema nasce e cambia solo con le **migrazioni** di `src/dati/migrazioni.cpp`; la versione raggiunta è in `PRAGMA user_version`.
 
-**Versione attuale dello schema: 6.**
+**Versione attuale dello schema: 7.**
 
 La descrizione di riferimento del modello dati è nella sezione 5 della [specifica](specifica.md#5-modello-dati); questo documento riporta lo schema come risulta dalle migrazioni.
 

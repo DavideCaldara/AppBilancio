@@ -22,6 +22,10 @@ Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo
 - Backup, export e ripristino dei dati
 - Import una tantum del foglio attuale
 
+**Aggiunti dopo la prima versione**
+
+- **Salvadanai (M10):** soldi del conto corrente messi da parte per uno scopo, anche da più persone, senza che escano dal conto. È un accantonamento virtuale: saldi, liquidità e statistiche non cambiano. Dettagli nelle sezioni 5, 6 e 8.
+
 **Fuori dalla prima versione (non precludere)**
 
 - Sincronizzazione con il PC (solo locale per ora)
@@ -29,7 +33,6 @@ Sviluppatore C++/Qt che oggi tiene il bilancio personale in un foglio di calcolo
 - Budget per categoria
 - Crediti e debiti verso persone
 - Cifratura del database (SQLCipher), blocco biometrico
-- **Salvadanai (realizzati in M10):** soldi del conto corrente messi da parte per uno scopo, anche da più persone, senza che escano dal conto. È un accantonamento virtuale: saldi, liquidità e statistiche non cambiano. Dettagli nelle sezioni 5, 6 e 8.
 
 ## 3. Stack, strumenti e vincoli
 

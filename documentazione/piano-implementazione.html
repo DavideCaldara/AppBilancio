@@ -68,7 +68,7 @@
     .metric { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
     .metric strong { display: block; font-size: 24px; }
     .meter { height: 8px; margin: 12px 0 5px; border-radius: 10px; background: var(--soft-todo); overflow: hidden; }
-    .meter span { display: block; width: 90%; height: 100%; background: var(--done); }
+    .meter span { display: block; width: 100%; height: 100%; background: var(--done); }
     .roadmap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .step {
       border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px;
@@ -102,21 +102,21 @@
       <h1>Piano App Bilancio</h1>
       <p class="subtitle">Roadmap operativa ricavata dalla specifica e dalla guida di passaggio al nuovo PC.</p>
       <div class="meta">
-        <span class="chip">Aggiornato: 2 dicembre 2026</span>
-        <span class="chip">Ramo: sviluppo/m2</span>
-        <span class="chip">Prossima tappa: passaggio definitivo e M9</span>
+        <span class="chip">Aggiornato: 10 dicembre 2026</span>
+        <span class="chip">Tappe M0–M10 concluse</span>
+        <span class="chip">Prossime funzionalità: da decidere</span>
       </div>
     </header>
 
     <section aria-labelledby="stato">
       <h2 id="stato">Stato generale</h2>
       <div class="summary">
-        <div class="metric"><strong>9</strong><span class="muted">tappe completate: M0–M8</span></div>
+        <div class="metric"><strong>11</strong><span class="muted">tappe completate: M0–M10</span></div>
         <div class="metric"><strong>0</strong><span class="muted">tappe in corso</span></div>
-        <div class="metric"><strong>1</strong><span class="muted">tappa successiva: M9</span></div>
+        <div class="metric"><strong>0</strong><span class="muted">tappe da fare</span></div>
       </div>
-      <div class="meter" role="img" aria-label="Nove tappe su dieci completate"><span></span></div>
-      <p class="muted">M2 è completata: il database iniziale dal foglio è convalidato. Restano il passaggio definitivo e M9.</p>
+      <div class="meter" role="img" aria-label="Tutte le tappe completate"><span></span></div>
+      <p class="muted">Tutte le tappe sono concluse e l'app è in uso sul telefono.</p>
     </section>
 
     <section aria-labelledby="sequenza">
@@ -131,8 +131,9 @@
         <span class="step done">M8 Investimenti</span><span class="arrow">→</span>
         <span class="step done">M3 Backup</span><span class="arrow">→</span>
         <span class="step done">M2 Import</span><span class="arrow">→</span>
-        <span class="step">Passaggio definitivo</span><span class="arrow">→</span>
-        <span class="step">M9 Rifiniture</span>
+        <span class="step done">Passaggio definitivo</span><span class="arrow">→</span>
+        <span class="step done">M9 Rifiniture</span><span class="arrow">→</span>
+        <span class="step done">M10 Salvadanai</span>
       </div>
       <p class="muted">M3 è provata sul dispositivo; il database importato in M2 resta fuori dal repository.</p>
     </section>
@@ -184,8 +185,9 @@
       </div>
       <h3>Dopo M2</h3>
       <ol>
-        <li><strong>Passaggio definitivo:</strong> caricare il database iniziale sul Galaxy; da lì l’app diventa l’unica fonte dei dati.</li>
-        <li><strong>M9 — Rifiniture:</strong> icone, avvisi QML, tastierino per saldo negativo, ricerca accentata e promemoria di backup.</li>
+        <li><strong>Passaggio definitivo:</strong> fatto: l’app è l’unica fonte dei dati.</li>
+        <li><strong>M9 — Rifiniture:</strong> icone, avvisi QML, tastierino per saldo negativo, ricerca accentata e promemoria di backup (fatto).</li>
+        <li><strong>M10 — Salvadanai:</strong> soldi messi da parte sul conto (fatto).</li>
       </ol>
     </section>
 

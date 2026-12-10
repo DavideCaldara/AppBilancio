@@ -1,6 +1,28 @@
 {
   "versioni": [
     {
+      "versione": "0.4.3",
+      "data": "2026-12-10",
+      "titolo": "Più veloce e più sicura",
+      "novita": [
+        {
+          "icona": "cerca",
+          "titolo": "Ricerca più scorrevole",
+          "testo": "La ricerca nei movimenti parte quando smetti di scrivere, senza rallentare a ogni lettera."
+        },
+        {
+          "icona": "cura",
+          "titolo": "App più veloce",
+          "testo": "Saldi, riepiloghi e investimenti si calcolano più in fretta, anche con molti anni di movimenti."
+        },
+        {
+          "icona": "scudo",
+          "titolo": "Conferma prima di eliminare",
+          "testo": "Per eliminare una riconciliazione o una valutazione di uno strumento ora la tocchi e confermi: non si cancella più per sbaglio scorrendo."
+        }
+      ]
+    },
+    {
       "versione": "0.4.2",
       "data": "2026-12-09",
       "titolo": "Minor Fixes",

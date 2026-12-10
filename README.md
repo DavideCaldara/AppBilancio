@@ -2,7 +2,7 @@
 
 App personale per Android per tenere il bilancio di casa: entrate, uscite, trasferimenti e investimenti. Funziona **solo in locale**: i dati stanno in un database SQLite nella cartella privata dell'app, senza account, senza rete e senza telemetria. La build desktop per Windows serve per lo sviluppo e le prove.
 
-Versione attuale: **0.4.1** (tappe M0–M10 concluse).
+Versione attuale: **0.4.3** (tappe M0–M10 concluse).
 
 ## Funzionalità
 

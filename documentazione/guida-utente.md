@@ -1,6 +1,6 @@
 # Guida utente
 
-Questa guida spiega come si usa **Bilancio** (versione 0.4.1). L'app tiene il bilancio personale: quanto entra, quanto esce, quanto metti da parte negli investimenti. Tutti i dati restano sul telefono: l'app non usa internet e non ha account.
+Questa guida spiega come si usa **Bilancio** (versione 0.4.3). L'app tiene il bilancio personale: quanto entra, quanto esce, quanto metti da parte negli investimenti. Tutti i dati restano sul telefono: l'app non usa internet e non ha account.
 
 Gli esempi di questa guida sono inventati.
 

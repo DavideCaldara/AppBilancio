@@ -32,6 +32,20 @@ ColumnLayout {
         ricerca.forceActiveFocus()
     }
 
+    // Applica subito il testo scritto, senza aspettare la pausa. Va chiamata prima
+    // di cambiare un altro filtro: il cambio riporta nel campo il testo applicato.
+    function applicaRicerca() {
+        attesaRicerca.stop()
+        barra.home.testoRicerca = ricerca.text
+    }
+
+    // La ricerca parte quando si smette di scrivere, non a ogni lettera.
+    Timer {
+        id: attesaRicerca
+        interval: 250
+        onTriggered: barra.applicaRicerca()
+    }
+
     GridLayout {
         Layout.fillWidth: true
         columns: barra.largo ? 2 : 1
@@ -42,7 +56,7 @@ ColumnLayout {
             id: ricerca
             Layout.fillWidth: true
             text: barra.home.testoRicerca
-            onTextEdited: barra.home.testoRicerca = text
+            onTextEdited: attesaRicerca.restart()
             inputMethodHints: Qt.ImhNoPredictiveText
             leftPadding: 46
             rightPadding: azzeraRicerca.visible ? azzeraRicerca.width + 8 : 20
@@ -81,7 +95,10 @@ ColumnLayout {
                 visible: ricerca.text.length > 0
                 nomeIcona: "chiudi"
                 aiuto: qsTr("Cancella la ricerca")
-                onClicked: barra.home.testoRicerca = ""
+                onClicked: {
+                    ricerca.clear()
+                    barra.applicaRicerca()
+                }
             }
         }
 
@@ -139,7 +156,11 @@ ColumnLayout {
             // Ricalcolato anche quando arriva l'elenco, altrimenti resta vuota.
             currentIndex: count > 0 ? indexOfValue(barra.home.filtroCategoria) : -1
             displayText: currentIndex >= 0 ? currentText : qsTr("Tutte le categorie")
-            onActivated: barra.home.filtroCategoria = currentValue
+            onActivated: {
+                const scelta = currentValue // applicaRicerca() può ricalcolare currentIndex
+                barra.applicaRicerca()
+                barra.home.filtroCategoria = scelta
+            }
             onPressedChanged: if (pressed) barra.home.aggiornaOpzioniFiltro()
 
             // Scheda arrotondata sotto la capsula, allineata a destra se più larga.
@@ -265,7 +286,11 @@ ColumnLayout {
             visible: barra.home.testoRicerca.trim().length > 0
             text: qsTr("In tutti i mesi")
             checked: barra.home.cercaInTuttiIMesi
-            onToggled: barra.home.cercaInTuttiIMesi = checked
+            onToggled: {
+                const ovunque = checked // applicaRicerca() può ricalcolare checked
+                barra.applicaRicerca()
+                barra.home.cercaInTuttiIMesi = ovunque
+            }
         }
         Button {
             flat: true

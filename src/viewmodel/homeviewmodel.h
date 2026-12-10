@@ -104,14 +104,22 @@ signals:
     void opzioniFiltroCambiate();
 
 private:
-    // Rilegge dati e riepilogo senza azzerare l'eventuale errore.
+    // Rilegge riepilogo del mese e lista senza azzerare l'eventuale errore.
     void ricarica();
+    // Riapplica i filtri alla sola lista: il riepilogo del mese non ne dipende.
+    void aggiornaLista();
+    void leggiRiepilogo();
+    void leggiLista();
+    // Esegue una lettura e ne segnala l'esito, mostrando l'eventuale errore.
+    template <typename Lettura>
+    void leggi(Lettura lettura);
     void impostaAnnullabile(Id id);
 
     ServizioMovimenti &m_servizioMovimenti;
     ServizioSaldi &m_servizioSaldi;
     ServizioCategorie &m_servizioCategorie;
     Mese m_mese;
+    Id m_contoPrincipale = 0; // 0 finché il riepilogo non è stato letto
 
     QString m_titoloMese;
     QString m_liquidita;

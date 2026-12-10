@@ -41,48 +41,79 @@ void HomeViewModel::aggiorna()
 void HomeViewModel::ricarica()
 {
     m_titoloMese = formato::titoloMese(m_mese);
+    m_contoPrincipale = 0;
+    leggi([this] {
+        leggiRiepilogo();
+        leggiLista();
+    });
+}
+
+void HomeViewModel::aggiornaLista()
+{
+    // Se l'ultima lettura del riepilogo non è riuscita si riprova per intero.
+    if (m_contoPrincipale == 0) {
+        aggiorna();
+        return;
+    }
+    m_errore.clear();
+    leggi([this] { leggiLista(); });
+}
+
+template <typename Lettura>
+void HomeViewModel::leggi(Lettura lettura)
+{
     try {
-        Id principale = 0;
-        for (const Conto &conto : m_servizioMovimenti.conti())
-            if (conto.principale)
-                principale = conto.id;
-        if (principale == 0)
-            throw ErroreDati("Manca il conto corrente principale.");
-
-        const RiepilogoMese riepilogo = m_servizioSaldi.riepilogoMese(principale, m_mese);
-        m_liquidita = formato::importo(riepilogo.saldoFine);
-        m_liquiditaNegativa = riepilogo.saldoFine.negativo();
-        m_variazione = formato::importoConSegno(riepilogo.totali.variazione);
-        m_segnoVariazione = riepilogo.totali.variazione.positivo() ? 1 : (riepilogo.totali.variazione.negativo() ? -1 : 0);
-        m_entrate = formato::importo(riepilogo.totali.entrate);
-        m_usciteEffettive = formato::importo(riepilogo.totali.usciteEffettive);
-        m_versato = formato::importo(riepilogo.totali.trasferimentiInUscita);
-        FiltroMovimenti filtro;
-        filtro.testo = m_testoRicerca.trimmed().toStdString();
-        if (m_filtroCategoria == soloTrasferimenti)
-            filtro.soloTrasferimenti = true;
-        else if (m_filtroCategoria > 0)
-            filtro.categoria = m_filtroCategoria;
-
-        // La ricerca in tutti i mesi vale solo se c'è un testo da cercare.
-        const bool ovunque = m_cercaInTuttiIMesi && !filtro.testo.empty();
-        m_modello.imposta(ovunque
-                              ? m_servizioMovimenti.nelPeriodo(*Data::crea(1, 1, 1), *Data::crea(9999, 12, 31), filtro)
-                              : m_servizioMovimenti.delMese(m_mese, filtro),
-                          principale, ovunque);
-        const int trovati = m_modello.rowCount();
-        m_riepilogoFiltro.clear();
-        if (filtro.attivo()) {
-            const QString dove = ovunque ? tr(" in tutti i mesi") : QString();
-            const QString totale = formato::importoConSegno(m_modello.totale());
-            m_riepilogoFiltro = trovati == 1 ? tr("1 movimento trovato%1 · totale %2").arg(dove, totale)
-                                             : tr("%1 movimenti trovati%2 · totale %3").arg(trovati).arg(dove, totale);
-        }
+        lettura();
     } catch (const std::exception &errore) {
         m_errore = tr("Impossibile leggere i movimenti: %1").arg(QString::fromUtf8(errore.what()));
         m_modello.imposta({}, 0);
     }
     emit datiCambiati();
+}
+
+void HomeViewModel::leggiRiepilogo()
+{
+    Id principale = 0;
+    for (const Conto &conto : m_servizioMovimenti.conti())
+        if (conto.principale)
+            principale = conto.id;
+    if (principale == 0)
+        throw ErroreDati("Manca il conto corrente principale.");
+
+    const RiepilogoMese riepilogo = m_servizioSaldi.riepilogoMese(principale, m_mese);
+    m_liquidita = formato::importo(riepilogo.saldoFine);
+    m_liquiditaNegativa = riepilogo.saldoFine.negativo();
+    m_variazione = formato::importoConSegno(riepilogo.totali.variazione);
+    m_segnoVariazione = riepilogo.totali.variazione.positivo() ? 1 : (riepilogo.totali.variazione.negativo() ? -1 : 0);
+    m_entrate = formato::importo(riepilogo.totali.entrate);
+    m_usciteEffettive = formato::importo(riepilogo.totali.usciteEffettive);
+    m_versato = formato::importo(riepilogo.totali.trasferimentiInUscita);
+    m_contoPrincipale = principale;
+}
+
+void HomeViewModel::leggiLista()
+{
+    FiltroMovimenti filtro;
+    filtro.testo = m_testoRicerca.trimmed().toStdString();
+    if (m_filtroCategoria == soloTrasferimenti)
+        filtro.soloTrasferimenti = true;
+    else if (m_filtroCategoria > 0)
+        filtro.categoria = m_filtroCategoria;
+
+    // La ricerca in tutti i mesi vale solo se c'è un testo da cercare.
+    const bool ovunque = m_cercaInTuttiIMesi && !filtro.testo.empty();
+    m_modello.imposta(ovunque
+                          ? m_servizioMovimenti.nelPeriodo(*Data::crea(1, 1, 1), *Data::crea(9999, 12, 31), filtro)
+                          : m_servizioMovimenti.delMese(m_mese, filtro),
+                      m_contoPrincipale, ovunque);
+    const int trovati = m_modello.rowCount();
+    m_riepilogoFiltro.clear();
+    if (filtro.attivo()) {
+        const QString dove = ovunque ? tr(" in tutti i mesi") : QString();
+        const QString totale = formato::importoConSegno(m_modello.totale());
+        m_riepilogoFiltro = trovati == 1 ? tr("1 movimento trovato%1 · totale %2").arg(dove, totale)
+                                         : tr("%1 movimenti trovati%2 · totale %3").arg(trovati).arg(dove, totale);
+    }
 }
 
 bool HomeViewModel::filtroAttivo() const
@@ -96,7 +127,7 @@ void HomeViewModel::setTestoRicerca(const QString &testo)
         return;
     m_testoRicerca = testo;
     emit filtriCambiati();
-    aggiorna();
+    aggiornaLista();
 }
 
 void HomeViewModel::setFiltroCategoria(qint64 id)
@@ -105,7 +136,7 @@ void HomeViewModel::setFiltroCategoria(qint64 id)
         return;
     m_filtroCategoria = id;
     emit filtriCambiati();
-    aggiorna();
+    aggiornaLista();
 }
 
 void HomeViewModel::setCercaInTuttiIMesi(bool ovunque)
@@ -114,7 +145,7 @@ void HomeViewModel::setCercaInTuttiIMesi(bool ovunque)
         return;
     m_cercaInTuttiIMesi = ovunque;
     emit filtriCambiati();
-    aggiorna();
+    aggiornaLista();
 }
 
 void HomeViewModel::azzeraFiltri()
@@ -123,7 +154,7 @@ void HomeViewModel::azzeraFiltri()
     m_filtroCategoria = tutteLeCategorie;
     m_cercaInTuttiIMesi = false;
     emit filtriCambiati();
-    aggiorna();
+    aggiornaLista();
 }
 
 void HomeViewModel::aggiornaOpzioniFiltro()

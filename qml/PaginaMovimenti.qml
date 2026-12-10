@@ -84,8 +84,8 @@ Page {
         }
     }
 
-    // La barra dei filtri sta fuori dalla lista: la lista si ricarica a ogni
-    // lettera e, se la barra fosse nella sua intestazione, il campo perderebbe il fuoco.
+    // La barra dei filtri sta fuori dalla lista: la lista si ricarica mentre
+    // si cerca e, se la barra fosse nella sua intestazione, il campo perderebbe il fuoco.
     BarraFiltri {
         id: barraFiltri
         anchors.left: parent.left

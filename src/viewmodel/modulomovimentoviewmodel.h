@@ -94,7 +94,7 @@ public:
     qint64 rimborsaId() const { return m_rimborsaId; }
     QString rimborsaTesto() const { return m_rimborsaTesto; }
     ModelloSpese *spese() { return &m_spese; }
-    bool carburante() const;
+    bool carburante() const { return m_carburante; }
     QString kmTesto() const { return m_kmTesto; }
     void setKmTesto(const QString &testo);
     QString litriTesto() const { return m_litriTesto; }
@@ -136,6 +136,8 @@ private:
     void azzera(bool conservaTipoEData);
     bool salvaInterno();
     void aggiornaAvvisi();
+    // Da chiamare quando cambiano tipo o categoria.
+    void aggiornaCarburante();
     Movimento movimentoDalModulo() const;
 
     ServizioMovimenti &m_servizioMovimenti;
@@ -155,6 +157,7 @@ private:
     QString m_avvisi;
     Id m_rimborsaId = 0;
     QString m_rimborsaTesto;
+    bool m_carburante = false; // uscita nella categoria del carburante
     QString m_kmTesto;
     QString m_litriTesto;
     std::optional<Rifornimento> m_rifornimento; // quello collegato al movimento caricato

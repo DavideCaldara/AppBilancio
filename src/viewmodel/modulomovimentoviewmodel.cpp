@@ -56,6 +56,7 @@ void ModuloMovimentoViewModel::setTipo(const QString &tipo)
         return;
     m_tipo = *nuovo;
     caricaCategorie();
+    aggiornaCarburante();
     aggiornaAvvisi();
     emit moduloCambiato();
 }
@@ -109,6 +110,7 @@ void ModuloMovimentoViewModel::setCategoriaId(qint64 id)
     if (id == m_categoriaId)
         return;
     m_categoriaId = id;
+    aggiornaCarburante();
     emit moduloCambiato();
 }
 
@@ -262,6 +264,7 @@ void ModuloMovimentoViewModel::azzera(bool conservaTipoEData)
     m_rifornimento.reset();
     caricaConti();
     caricaCategorie();
+    aggiornaCarburante();
     m_suggerimenti.clear();
     m_testiSuggerimenti.clear();
     emit suggerimentiCambiati();
@@ -306,6 +309,7 @@ bool ModuloMovimentoViewModel::carica(qint64 id)
         collegaSpesa(*movimento->rimborsaMovimentoId);
     caricaCategorie();
     m_categoriaId = movimento->categoriaId.value_or(0); // anche se archiviata, resta quella del movimento
+    aggiornaCarburante();
     try {
         m_rifornimento = m_servizioBenzina.perMovimento(movimento->id);
     } catch (const std::exception &) {
@@ -344,6 +348,7 @@ void ModuloMovimentoViewModel::scegliSuggerimento(int indice)
     }
     if (scelto.categoriaId)
         m_categoriaId = *scelto.categoriaId;
+    aggiornaCarburante();
     // L'importo abituale si propone solo se non è già stato scritto.
     if (!importoValido())
         m_importoTesto = QString::fromStdString(scelto.ultimoImporto.formattaSenzaSimbolo());
@@ -445,14 +450,15 @@ bool ModuloMovimentoViewModel::salvaInterno()
     return true;
 }
 
-bool ModuloMovimentoViewModel::carburante() const
+void ModuloMovimentoViewModel::aggiornaCarburante()
 {
+    m_carburante = false;
     if (m_tipo != TipoMovimento::Uscita || m_categoriaId == 0)
-        return false;
+        return;
     try {
-        return m_servizioBenzina.categoriaCarburante(m_categoriaId);
+        m_carburante = m_servizioBenzina.categoriaCarburante(m_categoriaId);
     } catch (const std::exception &) {
-        return false;
+        // km e litri sono facoltativi: senza risposta non si chiedono
     }
 }
 
@@ -546,6 +552,7 @@ void ModuloMovimentoViewModel::nuovoRimborsoDi(qint64 idSpesa)
     for (const VoceCategoria &voce : m_categorie.voci())
         if (voce.categoria.nome == "Rimborsi")
             m_categoriaId = voce.categoria.id;
+    aggiornaCarburante();
     collegaSpesa(idSpesa);
     try {
         if (const std::optional<Movimento> spesa = m_servizioMovimenti.perId(idSpesa))

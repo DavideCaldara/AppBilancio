@@ -1,10 +1,12 @@
 #include "viewmodel/statoviewmodel.h"
 
+#include "dominio/orologio.h"
 #include "servizi/serviziodatiesempio.h"
 #include "servizi/serviziobackup.h"
 #include "servizi/servizioesportazionecsv.h"
 #include "servizi/servizioprovacalcoli.h"
 #include "servizi/serviziostato.h"
+#include "viewmodel/formato.h"
 #include "viewmodel/preferenze.h"
 
 #include <QDir>
@@ -91,7 +93,7 @@ bool copiaUriAndroid(const QUrl &uri, const QString &destinazione)
 
 StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEsempio, ServizioProvaCalcoli *prova,
                                ServizioBackup *backup,
-                               ServizioEsportazioneCsv *esportazioneCsv,
+                               ServizioEsportazioneCsv *esportazioneCsv, const Orologio &orologio,
                                QString erroreAvvio, QObject *parent)
     : QObject(parent)
     , m_servizioStato(stato)
@@ -99,6 +101,7 @@ StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEs
     , m_servizioProva(prova)
     , m_servizioBackup(backup)
     , m_servizioEsportazioneCsv(esportazioneCsv)
+    , m_orologio(orologio)
     , m_erroreAvvio(std::move(erroreAvvio))
 {
     ripulisciCondivisione();
@@ -106,10 +109,15 @@ StatoViewModel::StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEs
     aggiornaPromemoriaBackup();
 }
 
+QDate StatoViewModel::dataOggi() const
+{
+    return formato::data(m_orologio.oggi());
+}
+
 void StatoViewModel::registraBackup()
 {
     QSettings impostazioni = preferenze::apri();
-    impostazioni.setValue(chiaveUltimoBackup, QDate::currentDate().toString(Qt::ISODate));
+    impostazioni.setValue(chiaveUltimoBackup, dataOggi().toString(Qt::ISODate));
     impostazioni.remove(chiaveRinvioBackup);
     impostazioni.sync();
     aggiornaPromemoriaBackup();
@@ -119,7 +127,7 @@ void StatoViewModel::rimandaPromemoriaBackup()
 {
     QSettings impostazioni = preferenze::apri();
     impostazioni.setValue(chiaveRinvioBackup,
-                          QDate::currentDate().addDays(giorniRinvioBackup).toString(Qt::ISODate));
+                          dataOggi().addDays(giorniRinvioBackup).toString(Qt::ISODate));
     impostazioni.sync();
     aggiornaPromemoriaBackup();
 }
@@ -135,7 +143,7 @@ void StatoViewModel::aggiornaPromemoriaBackup()
     }
 
     QSettings impostazioni = preferenze::apri();
-    const QDate oggi = QDate::currentDate();
+    const QDate oggi = dataOggi();
     const QDate ultimo = dataDaPreferenze(impostazioni, chiaveUltimoBackup);
     QDate riferimento = ultimo;
     if (!riferimento.isValid()) {

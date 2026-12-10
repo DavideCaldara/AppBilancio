@@ -190,7 +190,7 @@ int main(int argc, char *argv[])
     ricorrenti.genera();
 
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, &servizioBackup,
-                         &servizioEsportazioneCsv, erroreAvvio);
+                         &servizioEsportazioneCsv, orologio, erroreAvvio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie, servizioBenzina);
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);

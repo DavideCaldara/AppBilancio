@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDate>
 #include <QObject>
 #include <QString>
 #include <QUrl>
@@ -7,6 +8,7 @@
 
 namespace bilancio {
 
+class Orologio;
 class ServizioDatiEsempio;
 class ServizioProvaCalcoli;
 class ServizioBackup;
@@ -45,7 +47,7 @@ public:
     // in quel caso la finestra mostra erroreAvvio.
     StatoViewModel(ServizioStato *stato, ServizioDatiEsempio *datiEsempio, ServizioProvaCalcoli *prova,
                    ServizioBackup *backup,
-                   ServizioEsportazioneCsv *esportazioneCsv,
+                   ServizioEsportazioneCsv *esportazioneCsv, const Orologio &orologio,
                    QString erroreAvvio, QObject *parent = nullptr);
 
     QString erroreAvvio() const { return m_erroreAvvio; }
@@ -93,6 +95,7 @@ signals:
     void backupCambiato();
 
 private:
+    QDate dataOggi() const;
     // Annota nelle preferenze la data di un backup riuscito.
     void registraBackup();
     void aggiornaPromemoriaBackup();
@@ -102,6 +105,7 @@ private:
     ServizioProvaCalcoli *m_servizioProva;
     ServizioBackup *m_servizioBackup;
     ServizioEsportazioneCsv *m_servizioEsportazioneCsv;
+    const Orologio &m_orologio;
 
     QString m_erroreAvvio;
     QString m_percorsoDatabase;

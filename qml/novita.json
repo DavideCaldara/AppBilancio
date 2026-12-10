@@ -1,6 +1,23 @@
 {
   "versioni": [
     {
+      "versione": "0.4.4",
+      "data": "2026-12-10",
+      "titolo": "Categorie più libere",
+      "novita": [
+        {
+          "icona": "rimborso",
+          "titolo": "Rinomina come vuoi",
+          "testo": "Puoi rinominare le categorie Rimborsi e Carburante: l'app continua a riconoscerle per i rimborsi e il registro benzina."
+        },
+        {
+          "icona": "etichetta",
+          "titolo": "Nomi senza doppioni",
+          "testo": "Due categorie dello stesso gruppo non possono più differire solo per un accento: «Città» e «Citta» sono lo stesso nome."
+        }
+      ]
+    },
+    {
       "versione": "0.4.3",
       "data": "2026-12-10",
       "titolo": "Più veloce e più sicura",

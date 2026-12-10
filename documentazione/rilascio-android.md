@@ -14,7 +14,8 @@ Come si costruisce l'APK **Release firmato** di Bilancio da installare sul telef
 8. [Installare sul telefono](#8-installare-sul-telefono)
 9. [Primo passaggio da Debug a Release, o cambio di keystore](#9-primo-passaggio-da-debug-a-release-o-cambio-di-keystore)
 10. [In alternativa: da riga di comando](#10-in-alternativa-da-riga-di-comando)
-11. [Problemi incontrati](#11-problemi-incontrati)
+11. [In alternativa: APK creato da GitHub](#11-in-alternativa-apk-creato-da-github)
+12. [Problemi incontrati](#12-problemi-incontrati)
 
 ## 1. Concetti in breve
 
@@ -209,7 +210,25 @@ cmake --build build\android-release --target apk
 
 L'APK firmato è in `build\android-release\android-build\build\outputs\apk\release\android-build-release-signed.apk` (nome e cartella diversi da quelli di Qt Creator). Il log finisce con `Number of signers: 1` e `Android package built successfully`; il controllo della sezione 7 vale anche qui, con questo percorso.
 
-## 11. Problemi incontrati
+## 11. In alternativa: APK creato da GitHub
+
+Il workflow `.github/workflows/apk.yml` compila, firma e pubblica l'APK quando si invia un tag di versione. Non serve nessun PC con Android installato.
+
+**Una volta sola**, in GitHub › Settings › Secrets and variables › Actions, crea i secret `KEYSTORE_BASE64` (il file del keystore in base64), `KEYSTORE_PASSWORD` e `KEYSTORE_ALIAS`; aggiungi `KEY_PASSWORD` solo se la chiave ha una password diversa. I secret non si possono rileggere: conserva l'originale del keystore.
+
+**A ogni versione**, dopo i passi della sezione 3 e con il commit già su GitHub:
+
+```powershell
+git tag v0.5.0
+```
+
+```powershell
+git push origin v0.5.0
+```
+
+Il tag deve corrispondere a `VERSION` di `CMakeLists.txt`. Per una prova aggiungi un suffisso (`v0.5.0-prova1`): la release risulta «pre-release». L'avanzamento è nella scheda **Actions**; alla fine l'APK è nella scheda **Releases**, da aprire sul telefono con il proprio account GitHub.
+
+## 12. Problemi incontrati
 
 | Sintomo | Causa e rimedio |
 | --- | --- |

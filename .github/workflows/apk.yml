@@ -1,0 +1,141 @@
+# Compila l'APK Release firmato e lo pubblica in una release del repository.
+#   tag v0.5.0          -> release della versione 0.5.0
+#   tag v0.5.0-prova1   -> release di prova (pre-release), stessa versione
+# Secret del repository: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEYSTORE_ALIAS e,
+# solo se diversa da quella del keystore, KEY_PASSWORD.
+name: APK firmato
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: write   # per creare la release
+
+concurrency:
+  group: apk-${{ github.ref }}
+
+env:
+  VERSIONE_QT: 6.12.0
+  VERSIONE_NDK: 27.2.12479018
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installa il JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: '21'
+
+      - name: Controlla che il tag corrisponda alla versione
+        run: |
+          versione=$(sed -nE 's/^[[:space:]]*VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -n 1)
+          senza_v="${TAG#v}"
+          if [[ -z "$versione" || "${senza_v%%-*}" != "$versione" ]]; then
+            echo "::error::Il tag $TAG non corrisponde alla versione «$versione» di CMakeLists.txt."
+            exit 1
+          fi
+
+      # Prima dei download lunghi: un secret sbagliato si scopre subito.
+      - name: Prepara e verifica il keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+        run: |
+          umask 077
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEYSTORE_ALIAS" ]]; then
+            echo "::error::Manca uno dei secret KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEYSTORE_ALIAS."
+            exit 1
+          fi
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 -di > "$RUNNER_TEMP/firma.keystore"; then
+            echo "::error::KEYSTORE_BASE64 non è un testo base64 valido."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/firma.keystore" -storepass:env KEYSTORE_PASSWORD \
+               -alias "$KEYSTORE_ALIAS" > /dev/null 2>&1; then
+            echo "::error::Il keystore non si apre: controlla KEYSTORE_BASE64, KEYSTORE_PASSWORD e KEYSTORE_ALIAS."
+            exit 1
+          fi
+
+      - name: Installa Android SDK e NDK
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" "ndk;$VERSIONE_NDK" > /dev/null
+
+      - name: Installa Qt e Ninja
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build > /dev/null
+          python3 -m venv "$RUNNER_TEMP/aqt"
+          "$RUNNER_TEMP/aqt/bin/pip" install -q aqtinstall==3.3.0
+          # Gli strumenti di Qt per il computer che compila, poi le librerie per Android.
+          "$RUNNER_TEMP/aqt/bin/aqt" install-qt linux desktop "$VERSIONE_QT" linux_gcc_64 -O "$RUNNER_TEMP/Qt"
+          "$RUNNER_TEMP/aqt/bin/aqt" install-qt all_os android "$VERSIONE_QT" android_arm64_v8a -O "$RUNNER_TEMP/Qt"
+
+      - name: Configura
+        run: |
+          qt="$RUNNER_TEMP/Qt/$VERSIONE_QT"
+          cmake -S . -B build/android-release -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$qt/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DQT_HOST_PATH="$qt/gcc_64" \
+            -DANDROID_SDK_ROOT="$ANDROID_HOME" \
+            -DANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$VERSIONE_NDK" \
+            -DANDROID_ABI=arm64-v8a \
+            -DQT_ANDROID_ABIS=arm64-v8a \
+            -DQT_ANDROID_SIGN_APK=ON
+
+      - name: Compila
+        run: cmake --build build/android-release
+
+      - name: Crea e firma l'APK
+        env:
+          QT_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/firma.keystore
+          QT_ANDROID_KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          QT_ANDROID_KEYSTORE_KEY_PASS: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+        run: cmake --build build/android-release --target apk
+
+      - name: Elimina il keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firma.keystore"
+
+      - name: Verifica l'APK
+        run: |
+          apk=$(find build/android-release -name '*-release-signed.apk' -print -quit)
+          if [[ -z "$apk" ]]; then
+            echo "::error::L'APK firmato non è stato creato."
+            exit 1
+          fi
+          strumenti="$ANDROID_HOME/build-tools/36.0.0"
+          cp "$apk" "bilancio-${TAG#v}.apk"
+          "$strumenti/apksigner" verify --print-certs "bilancio-${TAG#v}.apk" | grep -i 'SHA-256'
+          "$strumenti/aapt" dump badging "bilancio-${TAG#v}.apk" | grep '^package:'
+
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          opzioni=()
+          [[ "$TAG" == *-* ]] && opzioni+=(--prerelease)
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "bilancio-${TAG#v}.apk" --clobber
+          else
+            gh release create "$TAG" "bilancio-${TAG#v}.apk" --verify-tag --title "Bilancio ${TAG#v}" \
+              --notes "Scarica l'APK dal telefono e aprilo per aggiornare l'app." "${opzioni[@]}"
+          fi

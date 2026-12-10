@@ -9,11 +9,11 @@
 
 namespace bilancio {
 
-// Prova a mano della tappa M1: su un archivio nuovo e vuoto (in memoria)
+// Prova dei calcoli, dalle impostazioni o con «--prova-calcoli»: su un archivio nuovo e vuoto (in memoria)
 // applica le migrazioni, registra un piccolo insieme di movimenti INVENTATI,
 // calcola saldi e riepiloghi e restituisce un resoconto testuale da
-// confrontare con i valori attesi calcolati a mano.
-// È uno strumento provvisorio: verrà tolto quando arriva la home vera (M4).
+// confrontare con i valori attesi calcolati a mano (documentazione/setup-nuovo-pc.md,
+// sezione 3.3).
 class ServizioProvaCalcoli
 {
 public:

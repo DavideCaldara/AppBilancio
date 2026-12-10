@@ -181,7 +181,6 @@ qt_add_qml_module(bilancio
         qml/PaginaRicorrenti.qml
         qml/PaginaRiepilogo.qml
         qml/PaginaMovimenti.qml
-        qml/PaginaSegnaposto.qml
         qml/PaginaStatistiche.qml
         qml/PaginaStrumento.qml
         qml/PulsanteIcona.qml

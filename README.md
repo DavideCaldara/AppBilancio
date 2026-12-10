@@ -2,7 +2,7 @@
 
 App personale per Android per tenere il bilancio di casa: entrate, uscite, trasferimenti e investimenti. Funziona **solo in locale**: i dati stanno in un database SQLite nella cartella privata dell'app, senza account, senza rete e senza telemetria. La build desktop per Windows serve per lo sviluppo e le prove.
 
-Versione attuale: **0.4.4** (tappe M0–M10 concluse).
+Versione attuale: **0.5.0** (tappe M0–M11 concluse).
 
 ## Funzionalità
 
@@ -113,6 +113,7 @@ Lo sviluppo procede per tappe, descritte nella sezione 14 della specifica.
 | M8 | Investimenti, valutazioni, rendimenti, patrimonio | conclusa |
 | M9 | Rifiniture, tema, categorie, registro benzina, promemoria di backup | conclusa (0.2.1) |
 | M10 | Salvadanai | conclusa (0.3.0) |
+| M11 | Backup automatico | conclusa (0.5.0) |
 
 Idee per dopo la prima versione: sincronizzazione con il PC, import dell'estratto conto, budget per categoria, crediti e debiti, cifratura del database.
 

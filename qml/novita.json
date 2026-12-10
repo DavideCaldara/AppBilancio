@@ -1,6 +1,23 @@
 {
   "versioni": [
     {
+      "versione": "0.5.0",
+      "data": "2026-12-10",
+      "titolo": "Backup automatico",
+      "novita": [
+        {
+          "icona": "scudo",
+          "titolo": "Copie che si fanno da sole",
+          "testo": "Scegli una cartella in Impostazioni › Backup database: ogni 7 giorni, quando apri l'app, viene salvata una copia dei tuoi dati. Restano le ultime 5."
+        },
+        {
+          "icona": "telefono",
+          "titolo": "Una copia anche altrove",
+          "testo": "Le copie automatiche stanno sul telefono. L'avviso dei 30 giorni continua a ricordarti di crearne una da tenere in un altro posto."
+        }
+      ]
+    },
+    {
       "versione": "0.4.4",
       "data": "2026-12-10",
       "titolo": "Categorie più libere",

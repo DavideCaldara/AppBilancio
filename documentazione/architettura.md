@@ -1,6 +1,6 @@
 # Architettura
 
-Come è organizzato il codice di Bilancio. La fonte di verità per requisiti e regole resta la [specifica](specifica.md) (sezioni 4, 5 e 6); qui si descrive come quelle regole sono realizzate nel codice di `main` (versione 0.4.4).
+Come è organizzato il codice di Bilancio. La fonte di verità per requisiti e regole resta la [specifica](specifica.md) (sezioni 4, 5 e 6); qui si descrive come quelle regole sono realizzate nel codice di `main` (versione 0.5.0).
 
 ## Livelli
 

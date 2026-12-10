@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(Bilancio
-    VERSION 0.4.4
+    VERSION 0.5.0
     DESCRIPTION "App personale per il bilancio"
     LANGUAGES CXX)
 

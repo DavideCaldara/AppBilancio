@@ -84,7 +84,7 @@ QVariant ModelloMovimenti::data(const QModelIndex &index, int role) const
     case RuoloColore:
         return QString::fromStdString(voce.colore);
     case RuoloTipo:
-        return QString::fromUtf8(testo(m.tipo).data(), static_cast<qsizetype>(testo(m.tipo).size()));
+        return formato::testoTipo(m.tipo);
     case RuoloImporto:
         return formato::importoConSegno(firmato());
     case RuoloSegno: {

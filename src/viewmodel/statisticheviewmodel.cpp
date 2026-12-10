@@ -12,22 +12,6 @@ namespace bilancio {
 
 namespace {
 
-QString percentuale(Denaro parte, Denaro totale)
-{
-    if (!totale.positivo())
-        return QString();
-    const std::int64_t p = (parte.centesimi() * 100 + totale.centesimi() / 2) / totale.centesimi();
-    return QStringLiteral("%1 %").arg(p);
-}
-
-// Rapporti solo per disegnare (lunghezze e angoli): gli importi restano interi.
-double rapporto(Denaro parte, Denaro totale)
-{
-    if (!totale.positivo() || !parte.positivo())
-        return 0.0;
-    return std::min(1.0, static_cast<double>(parte.centesimi()) / static_cast<double>(totale.centesimi()));
-}
-
 // Sfumature del colore del gruppo per distinguere le sue categorie nella torta.
 QString sfumatura(const QString &colore, int indice, int totale)
 {
@@ -44,10 +28,10 @@ QVariantMap voce(const QString &nome, const QString &colore, Denaro valore, Dena
     return QVariantMap{
         {QStringLiteral("nome"), nome},
         {QStringLiteral("colore"), colore},
-        {QStringLiteral("frazione"), rapporto(valore, totale)},
-        {QStringLiteral("lunghezza"), rapporto(valore, massimo)},
+        {QStringLiteral("frazione"), formato::rapporto(valore, totale)},
+        {QStringLiteral("lunghezza"), formato::rapporto(valore, massimo)},
         {QStringLiteral("importo"), formato::importo(valore)},
-        {QStringLiteral("percentuale"), percentuale(valore, totale)},
+        {QStringLiteral("percentuale"), formato::percentuale(valore, totale)},
         {QStringLiteral("gruppo"), gruppo},
     };
 }
@@ -142,8 +126,8 @@ void StatisticheViewModel::aggiorna()
                 {QStringLiteral("anno"), r.mese.anno},
                 {QStringLiteral("entrate"), formato::importo(r.totali.entrate)},
                 {QStringLiteral("uscite"), formato::importo(r.totali.usciteEffettive)},
-                {QStringLiteral("altezzaEntrate"), rapporto(r.totali.entrate, massimo)},
-                {QStringLiteral("altezzaUscite"), rapporto(r.totali.usciteEffettive, massimo)},
+                {QStringLiteral("altezzaEntrate"), formato::rapporto(r.totali.entrate, massimo)},
+                {QStringLiteral("altezzaUscite"), formato::rapporto(r.totali.usciteEffettive, massimo)},
                 {QStringLiteral("meseIso"), QString::fromStdString(r.mese.primoGiorno().iso())},
                 {QStringLiteral("selezionato"), r.mese == m_mese},
             });

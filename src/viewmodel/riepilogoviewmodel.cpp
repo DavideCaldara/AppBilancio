@@ -65,22 +65,6 @@ QHash<int, QByteArray> ModelloRiepilogo::roleNames() const
 
 namespace {
 
-// Percentuale intera arrotondata, calcolata sui centesimi (niente virgola mobile sugli importi).
-QString percentuale(Denaro parte, Denaro totale)
-{
-    if (!totale.positivo())
-        return QString();
-    const std::int64_t p = (parte.centesimi() * 100 + totale.centesimi() / 2) / totale.centesimi();
-    return QStringLiteral("%1 %").arg(p);
-}
-
-double frazione(Denaro parte, Denaro totale)
-{
-    if (!totale.positivo() || !parte.positivo())
-        return 0.0;
-    return std::min(1.0, static_cast<double>(parte.centesimi()) / static_cast<double>(totale.centesimi()));
-}
-
 QString dettaglioCategoria(const VoceRiepilogoCategoria &voce)
 {
     QString testo = voce.movimenti == 1 ? QObject::tr("1 movimento") : QObject::tr("%1 movimenti").arg(voce.movimenti);
@@ -97,10 +81,10 @@ void aggiungiSezione(std::vector<ModelloRiepilogo::Riga> &righe, const QString &
     for (const GruppoRiepilogo &gruppo : gruppi) {
         const QString colore = QString::fromStdString(gruppo.colore);
         righe.push_back({1, QString::fromStdString(gruppo.nome), colore, formato::importo(gruppo.totale),
-                         percentuale(gruppo.totale, totale), frazione(gruppo.totale, totale), QString(), uscita, indice});
+                         formato::percentuale(gruppo.totale, totale), formato::rapporto(gruppo.totale, totale), QString(), uscita, indice});
         for (const VoceRiepilogoCategoria &categoria : gruppo.categorie)
             righe.push_back({2, QString::fromStdString(categoria.nome), colore, formato::importo(categoria.netto),
-                             percentuale(categoria.netto, totale), frazione(categoria.netto, totale),
+                             formato::percentuale(categoria.netto, totale), formato::rapporto(categoria.netto, totale),
                              dettaglioCategoria(categoria), uscita, indice});
         ++indice;
     }
@@ -177,9 +161,9 @@ void RiepilogoViewModel::aggiorna()
             m_fette.append(QVariantMap{
                 {QStringLiteral("nome"), QString::fromStdString(gruppo.nome)},
                 {QStringLiteral("colore"), QString::fromStdString(gruppo.colore)},
-                {QStringLiteral("frazione"), frazione(gruppo.totale, sommaPositivi)},
+                {QStringLiteral("frazione"), formato::rapporto(gruppo.totale, sommaPositivi)},
                 {QStringLiteral("importo"), formato::importo(gruppo.totale)},
-                {QStringLiteral("percentuale"), percentuale(gruppo.totale, sommaPositivi)},
+                {QStringLiteral("percentuale"), formato::percentuale(gruppo.totale, sommaPositivi)},
                 {QStringLiteral("gruppo"), static_cast<int>(i)},
             });
         }

@@ -108,6 +108,7 @@ qt_add_executable(bilancio
     src/viewmodel/benzinaviewmodel.h
     src/viewmodel/categorieviewmodel.cpp
     src/viewmodel/categorieviewmodel.h
+    src/viewmodel/contimodulo.h
     src/viewmodel/formato.h
     src/viewmodel/homeviewmodel.cpp
     src/viewmodel/homeviewmodel.h

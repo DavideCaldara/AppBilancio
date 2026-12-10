@@ -24,12 +24,6 @@ QString importoConTipo(Denaro importo, TipoMovimento tipo)
     return formato::importo(importo);
 }
 
-QString testoTipo(TipoMovimento tipo)
-{
-    const std::string_view t = testo(tipo);
-    return QString::fromUtf8(t.data(), static_cast<qsizetype>(t.size()));
-}
-
 } // namespace
 
 RicorrentiViewModel::RicorrentiViewModel(ServizioRicorrenze &servizio, QObject *parent)
@@ -79,7 +73,7 @@ void RicorrentiViewModel::aggiorna()
                 {QStringLiteral("idRegola"), QVariant::fromValue<qint64>(r.id)},
                 {QStringLiteral("nome"), QString::fromStdString(r.nome)},
                 {QStringLiteral("importo"), importoConTipo(r.importo, r.tipo)},
-                {QStringLiteral("tipo"), testoTipo(r.tipo)},
+                {QStringLiteral("tipo"), formato::testoTipo(r.tipo)},
                 {QStringLiteral("frequenza"), QString::fromStdString(voce.frequenza)},
                 {QStringLiteral("categoria"), QString::fromStdString(voce.nomeCategoria)},
                 {QStringLiteral("colore"), QString::fromStdString(voce.colore)},
@@ -96,7 +90,7 @@ void RicorrentiViewModel::aggiorna()
                 {QStringLiteral("nome"), QString::fromStdString(voce.regola.nome)},
                 {QStringLiteral("data"), dataLeggibile(voce.occorrenza.scadenza)},
                 {QStringLiteral("importo"), importoConTipo(voce.regola.importo, voce.regola.tipo)},
-                {QStringLiteral("tipo"), testoTipo(voce.regola.tipo)},
+                {QStringLiteral("tipo"), formato::testoTipo(voce.regola.tipo)},
             });
         }
         m_errori.clear();

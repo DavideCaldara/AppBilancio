@@ -5,6 +5,7 @@
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/servizioricorrenze.h"
+#include "viewmodel/contimodulo.h"
 #include "viewmodel/formato.h"
 #include "viewmodel/tastierinoimporto.h"
 
@@ -55,8 +56,7 @@ void RegolaViewModel::setNome(const QString &nome)
 
 QString RegolaViewModel::tipo() const
 {
-    const std::string_view t = testo(m_tipo);
-    return QString::fromUtf8(t.data(), static_cast<qsizetype>(t.size()));
+    return formato::testoTipo(m_tipo);
 }
 
 void RegolaViewModel::setTipo(const QString &tipo)
@@ -201,24 +201,11 @@ void RegolaViewModel::cancellaCarattere()
 void RegolaViewModel::caricaConti()
 {
     try {
-        for (const Conto &conto : m_movimenti.conti()) {
-            if (conto.principale)
-                m_contoCorrente = conto.id;
-            else if (conto.tipo == TipoConto::Investimenti && m_contoInvestimenti == 0)
-                m_contoInvestimenti = conto.id;
-        }
-        m_elencoStrumenti.clear();
-        m_strumenti.clear();
-        for (Strumento &s : m_movimenti.strumenti(true)) {
-            if (s.archiviato && s.id != m_regola.strumentoId)
-                continue;
-            m_strumenti.append(QVariantMap{
-                {QStringLiteral("idStrumento"), QVariant::fromValue<qint64>(s.id)},
-                {QStringLiteral("nome"), QString::fromStdString(s.nome)},
-                {QStringLiteral("esterno"), s.custodia == Custodia::Esterno},
-            });
-            m_elencoStrumenti.push_back(std::move(s));
-        }
+        ContiModulo conti = leggiContiModulo(m_movimenti, m_regola.strumentoId);
+        m_contoCorrente = conti.corrente;
+        m_contoInvestimenti = conti.investimenti;
+        m_elencoStrumenti = std::move(conti.strumenti);
+        m_strumenti = std::move(conti.vociStrumenti);
     } catch (const std::exception &errore) {
         m_errori = QString::fromUtf8(errore.what());
     }

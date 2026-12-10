@@ -4,6 +4,7 @@
 #include "servizi/serviziobenzina.h"
 #include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
+#include "viewmodel/contimodulo.h"
 #include "viewmodel/formato.h"
 #include "viewmodel/tastierinoimporto.h"
 
@@ -13,18 +14,11 @@ namespace bilancio {
 
 namespace {
 
-
 constexpr int suggerimentiMassimi = 6;
 
 Data daQDate(const QDate &data)
 {
     return Data::crea(data.year(), data.month(), data.day()).value_or(Data());
-}
-
-QString testoTipo(TipoMovimento tipo)
-{
-    const std::string_view t = testo(tipo);
-    return QString::fromUtf8(t.data(), static_cast<qsizetype>(t.size()));
 }
 
 } // namespace
@@ -46,7 +40,7 @@ ModuloMovimentoViewModel::ModuloMovimentoViewModel(ServizioMovimenti &movimenti,
 
 QString ModuloMovimentoViewModel::tipo() const
 {
-    return testoTipo(m_tipo);
+    return formato::testoTipo(m_tipo);
 }
 
 void ModuloMovimentoViewModel::setTipo(const QString &tipo)
@@ -171,28 +165,13 @@ void ModuloMovimentoViewModel::setEsclusa(bool esclusa)
 void ModuloMovimentoViewModel::caricaConti()
 {
     try {
-        for (const Conto &conto : m_servizioMovimenti.conti()) {
-            if (conto.principale) {
-                m_contoCorrente = conto.id;
-                m_nomeContoCorrente = QString::fromStdString(conto.nome);
-            } else if (conto.tipo == TipoConto::Investimenti && m_contoInvestimenti == 0) {
-                m_contoInvestimenti = conto.id;
-                m_nomeContoInvestimenti = QString::fromStdString(conto.nome);
-            }
-        }
-        // Strumenti attivi, più quello del movimento caricato anche se chiuso.
-        m_elencoStrumenti.clear();
-        m_strumenti.clear();
-        for (Strumento &s : m_servizioMovimenti.strumenti(true)) {
-            if (s.archiviato && s.id != m_movimento.strumentoId)
-                continue;
-            m_strumenti.append(QVariantMap{
-                {QStringLiteral("idStrumento"), QVariant::fromValue<qint64>(s.id)},
-                {QStringLiteral("nome"), QString::fromStdString(s.nome)},
-                {QStringLiteral("esterno"), s.custodia == Custodia::Esterno},
-            });
-            m_elencoStrumenti.push_back(std::move(s));
-        }
+        ContiModulo conti = leggiContiModulo(m_servizioMovimenti, m_movimento.strumentoId);
+        m_contoCorrente = conti.corrente;
+        m_contoInvestimenti = conti.investimenti;
+        m_nomeContoCorrente = conti.nomeCorrente;
+        m_nomeContoInvestimenti = conti.nomeInvestimenti;
+        m_elencoStrumenti = std::move(conti.strumenti);
+        m_strumenti = std::move(conti.vociStrumenti);
     } catch (const std::exception &errore) {
         m_errori = QString::fromUtf8(errore.what());
     }

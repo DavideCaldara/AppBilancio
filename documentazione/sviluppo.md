@@ -144,6 +144,7 @@ A ogni versione da provare sul telefono:
    `icona` è il nome di un'icona disegnata in `qml/Icona.qml`. La `versione` deve coincidere con quella di `project()`.
 4. Compila desktop e Android (APK Release firmato: [rilascio-android.md](rilascio-android.md)) e controlla che alla prima apertura compaia la pagina «Novità» (l'ultima versione vista è ricordata in `impostazioni.ini`; si può rivedere da Impostazioni › Novità e versioni).
 5. Un commit per il rilascio, con messaggio in italiano al presente.
+6. Per far creare l'APK a GitHub, invia il commit e poi un tag uguale alla versione (`v0.5.0`, oppure `v0.5.0-prova1` per una prova). **I soli commit non creano nessun APK.** Istruzioni in [rilascio-android.md, sezione 11](rilascio-android.md#11-in-alternativa-apk-creato-da-github).
 
 ## Regole del repository
 

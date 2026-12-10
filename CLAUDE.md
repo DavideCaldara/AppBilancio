@@ -60,6 +60,7 @@ L'utente ha deciso di **non scrivere test automatici** e di partire subito con l
 - Se un requisito è ambiguo o manca una decisione, **non inventare**: usa il default indicato nella sezione 15 della specifica, oppure fermati e chiedi.
 - **Non modificare** lo schema del database o le regole di calcolo senza chiedere conferma e senza aggiornare `documentazione/specifica.md` nello stesso commit.
 - **A ogni rilascio** (versione da provare sul telefono): aumenta `VERSION` in `project()` di `CMakeLists.txt` (il codice versione di Android si ricava da lì), e aggiungi in testa a `qml/novita.json` la nuova versione con le novità scritte per chi usa l'app. Alla prima apertura l'app mostra la pagina «Novità».
+- **APK da GitHub**: lo crea il workflow `.github/workflows/apk.yml` solo quando si invia un tag `vX.Y.Z` (o `vX.Y.Z-provaN`) uguale a `VERSION`; i commit non lo fanno partire. Crea e invia tag solo se l'utente lo chiede. Dettagli in `documentazione/rilascio-android.md`, sezione 11.
 - Per Android l'utente usa Qt Creator con il telefono collegato: tu garantisci che il progetto compili per desktop e che la configurazione Android sia corretta; la prova sul telefono la fa l'utente.
 
 ## Lingua

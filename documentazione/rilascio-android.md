@@ -58,7 +58,7 @@ Se stai rilasciando una versione nuova, prima della build segui la [procedura di
 1. aumenta `VERSION` in `project()` di `CMakeLists.txt`;
 2. il codice versione di Android si ricava da solo (0.4.4 diventa `404`): deve essere **maggiore** di quello installato sul telefono, e lo è se la versione aumenta;
 3. aggiungi in testa a `qml/novita.json` la voce della nuova versione;
-4. commit su `main` (o su un ramo poi unito) e, sull'altro PC, `git pull` prima di costruire.
+4. commit su `main` (o su un ramo poi unito) e, sull'altro PC, `git pull` prima di costruire. Se l'APK lo crea GitHub, il secondo PC non serve: vedi la [sezione 11](#11-in-alternativa-apk-creato-da-github).
 
 Per ricostruire una versione già rilasciata (per esempio su un nuovo PC) questi passi non servono.
 
@@ -212,21 +212,67 @@ L'APK firmato è in `build\android-release\android-build\build\outputs\apk\relea
 
 ## 11. In alternativa: APK creato da GitHub
 
-Il workflow `.github/workflows/apk.yml` compila, firma e pubblica l'APK quando si invia un tag di versione. Non serve nessun PC con Android installato.
+Il workflow `.github/workflows/apk.yml` compila, firma e pubblica l'APK sui server di GitHub: non serve un PC con Android installato.
 
-**Una volta sola**, in GitHub › Settings › Secrets and variables › Actions, crea i secret `KEYSTORE_BASE64` (il file del keystore in base64), `KEYSTORE_PASSWORD` e `KEYSTORE_ALIAS`; aggiungi `KEY_PASSWORD` solo se la chiave ha una password diversa. I secret non si possono rileggere: conserva l'originale del keystore.
+### Quando parte
 
-**A ogni versione**, dopo i passi della sezione 3 e con il commit già su GitHub:
+**Solo quando si invia un tag di versione**, cioè un nome che inizia con `v` e un numero. I commit, anche inviati su GitHub, non fanno partire nulla: così si decide quando creare un APK e non si consumano minuti di GitHub Actions a ogni modifica.
+
+| Tag | Risultato nella scheda Releases |
+| --- | --- |
+| `v0.5.0` | la versione definitiva |
+| `v0.5.0-prova1` | una versione di prova («pre-release») |
+
+Il numero deve essere uguale a `VERSION` di `CMakeLists.txt`, altrimenti la compilazione si ferma subito con un errore.
+
+### Configurazione, una volta sola
+
+In GitHub apri **Settings › Secrets and variables › Actions › New repository secret** e crea:
+
+| Nome | Valore |
+| --- | --- |
+| `KEYSTORE_BASE64` | il file del keystore convertito in testo (comando qui sotto) |
+| `KEYSTORE_PASSWORD` | la password del keystore |
+| `KEYSTORE_ALIAS` | l'alias della chiave (`bilancio`) |
+| `KEY_PASSWORD` | solo se la chiave ha una password diversa da quella del keystore |
+
+Questo comando copia negli appunti il testo da incollare in `KEYSTORE_BASE64`:
 
 ```powershell
-git tag v0.5.0
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\Documents\chiavi\android_release.keystore")) | Set-Clipboard
 ```
+
+Dopo averlo incollato svuota gli appunti (e la voce nella cronologia, Win+V):
 
 ```powershell
-git push origin v0.5.0
+Set-Clipboard -Value " "
 ```
 
-Il tag deve corrispondere a `VERSION` di `CMakeLists.txt`. Per una prova aggiungi un suffisso (`v0.5.0-prova1`): la release risulta «pre-release». L'avanzamento è nella scheda **Actions**; alla fine l'APK è nella scheda **Releases**, da aprire sul telefono con il proprio account GitHub.
+- Il keystore deve essere **lo stesso dell'app installata** (sezione 1).
+- Da GitHub i secret non si possono rileggere: conserva l'originale.
+- Chi può modificare il repository può usare i secret: tienilo privato.
+
+### A ogni versione
+
+1. Prepara la versione come nella [sezione 3](#3-preparare-la-nuova-versione) e invia il commit su GitHub.
+2. Dal commit da pubblicare crea il tag e invialo (esempio con la 0.5.0):
+
+   ```powershell
+   git tag v0.5.0
+   ```
+
+   ```powershell
+   git push origin v0.5.0
+   ```
+
+3. Segui la compilazione nella scheda **Actions**, workflow «APK firmato».
+4. Sul telefono fai un backup dall'app, poi apri la scheda **Releases** con il tuo account GitHub, scarica l'APK e aprilo.
+
+### Se qualcosa non va
+
+- **La compilazione è rossa:** apri il passaggio con la ✗ e leggi le ultime righe. Se l'errore è nel codice, correggilo con un nuovo commit e usa un tag nuovo, per esempio `v0.5.0-prova2`: un tag già inviato resta legato al vecchio commit. Se è sbagliato un secret, correggilo e premi **Re-run jobs**.
+- **Non compare nessuna compilazione:** controlla che il tag inizi con `v` e un numero e che le Actions siano abilitate in Settings › Actions › General.
+- **Il telefono segnala «App non installata» o un conflitto:** **non disinstallare**, perderesti i dati. Di solito il keystore non è quello dell'app installata: vedi la [sezione 9](#9-primo-passaggio-da-debug-a-release-o-cambio-di-keystore).
 
 ## 12. Problemi incontrati
 

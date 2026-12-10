@@ -41,7 +41,8 @@ Nessuna dipendenza esterna oltre a Qt. Codice, commenti, interfaccia e documenta
 CMakeLists.txt            # target, moduli QML, versione dell'app e impostazioni Android
 CMakePresets.json         # preset desktop, desktop-release e android
 CLAUDE.md                 # regole di lavoro per lo sviluppo con Claude Code
-android/                  # manifest, icona e classe Java per la condivisione dei file
+.github/workflows/        # creazione dell'APK firmato su GitHub
+android/                  # manifest, icona e classi Java (condivisione dei file, backup automatico)
 Icons/                    # icona dell'app per Windows
 documentazione/           # specifica e documenti di progetto
 qml/                      # schermate, componenti e novita.json
@@ -95,6 +96,8 @@ cmake --build --preset android-apk
 ```
 
 Per installare e avviare l'app sul telefono si usa Qt Creator con il kit Android Qt 6.12.0 `arm64-v8a` e il pulsante Esegui.
+
+L'APK Release firmato può crearlo anche GitHub: parte solo quando si invia un tag di versione (per esempio `v0.5.0`), non a ogni commit. Vedi [Rilascio Android, sezione 11](documentazione/rilascio-android.md#11-in-alternativa-apk-creato-da-github).
 
 ## Stato del progetto
 

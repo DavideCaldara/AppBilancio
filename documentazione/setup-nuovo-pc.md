@@ -379,7 +379,7 @@ Le tappe sono **tutte concluse**: M0, M1, M4, M5, M6, M7, M8, M3, M2, M9 e M10 (
 
 - La versione attuale è quella di `VERSION` in `CMakeLists.txt`; le novità di ogni versione sono in `qml/novita.json`. Lo schema del database è alla versione indicata in [database.md](database.md).
 - L'app è in uso sul telefono dell'utente: i dati reali stanno solo lì e nei backup.
-- L'utente sviluppa su un PC e compila l'**APK Release firmato** su un secondo PC, dove c'è il keystore ([rilascio-android.md](rilascio-android.md)). I due PC possono avere edizioni diverse di Visual Studio: lo script le trova da solo (sezione 2).
+- L'utente sviluppa su un PC e compila l'**APK Release firmato** su un secondo PC, dove c'è il keystore, oppure lo fa creare a GitHub inviando un tag di versione ([rilascio-android.md](rilascio-android.md)). I due PC possono avere edizioni diverse di Visual Studio: lo script le trova da solo (sezione 2).
 
 ### 4.4 Indicazioni di lavoro emerse finora
 

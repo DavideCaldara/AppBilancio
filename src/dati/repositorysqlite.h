@@ -50,6 +50,7 @@ public:
 
     int conteggio() override;
     std::optional<Movimento> perId(Id id) override;
+    std::vector<Movimento> perIds(std::span<const Id> ids) override;
     std::vector<Movimento> nelPeriodo(Data da, Data a) override;
     std::vector<Movimento> finoA(Data a) override;
     std::vector<Movimento> rimborsiDi(std::span<const Id> idSpese) override;

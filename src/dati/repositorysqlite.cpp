@@ -292,6 +292,15 @@ std::vector<Movimento> leggiMovimenti(QSqlQuery &q)
     return movimenti;
 }
 
+// «?,?,?»: un segnaposto per ogni valore di un IN (...).
+QString segnaposto(std::size_t quanti)
+{
+    QStringList elenco;
+    for (std::size_t i = 0; i < quanti; ++i)
+        elenco << QStringLiteral("?");
+    return elenco.join(u',');
+}
+
 void legaCampiMovimento(QSqlQuery &q, const Movimento &movimento)
 {
     q.addBindValue(testo(movimento.data.iso()));
@@ -317,6 +326,18 @@ std::optional<Movimento> RepositorioMovimentiSqlite::perId(Id id)
     return primo(leggiMovimenti(q));
 }
 
+std::vector<Movimento> RepositorioMovimentiSqlite::perIds(std::span<const Id> ids)
+{
+    if (ids.empty())
+        return {};
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM movimento WHERE id IN (%2) AND eliminato_il IS NULL")
+            .arg(colonneMovimento, segnaposto(ids.size())) + ordineMovimenti);
+    for (Id id : ids)
+        q.addBindValue(static_cast<qint64>(id));
+    return leggiMovimenti(q);
+}
+
 std::vector<Movimento> RepositorioMovimentiSqlite::nelPeriodo(Data da, Data a)
 {
     QSqlQuery q = prepara(m_db, QStringLiteral(
@@ -338,12 +359,9 @@ std::vector<Movimento> RepositorioMovimentiSqlite::rimborsiDi(std::span<const Id
 {
     if (idSpese.empty())
         return {};
-    QStringList segnaposto;
-    for (std::size_t i = 0; i < idSpese.size(); ++i)
-        segnaposto << QStringLiteral("?");
     QSqlQuery q = prepara(m_db, QStringLiteral(
         "SELECT %1 FROM movimento WHERE rimborsa_movimento_id IN (%2) AND eliminato_il IS NULL")
-            .arg(colonneMovimento, segnaposto.join(u',')) + ordineMovimenti);
+            .arg(colonneMovimento, segnaposto(idSpese.size())) + ordineMovimenti);
     for (Id id : idSpese)
         q.addBindValue(static_cast<qint64>(id));
     return leggiMovimenti(q);

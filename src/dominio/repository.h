@@ -80,6 +80,8 @@ public:
 
     virtual int conteggio() = 0;
     virtual std::optional<Movimento> perId(Id id) = 0;
+    // Come perId() per più movimenti, con una sola lettura; quelli che non esistono mancano.
+    virtual std::vector<Movimento> perIds(std::span<const Id> ids) = 0;
     // Movimenti con data compresa tra da e a (inclusi), ordinati per data
     // decrescente e poi per id decrescente (sezione 6).
     virtual std::vector<Movimento> nelPeriodo(Data da, Data a) = 0;

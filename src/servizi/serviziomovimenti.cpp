@@ -89,6 +89,17 @@ std::vector<VoceMovimento> ServizioMovimenti::nelPeriodo(Data da, Data a, const 
     for (const Movimento &rimborso : m_archivio.movimenti().rimborsiDi(idUscite))
         rimborsatoPerSpesa[*rimborso.rimborsaMovimentoId] += rimborso.importo;
 
+    // Descrizioni delle spese rimborsate, lette tutte insieme.
+    std::vector<Id> idSpese;
+    for (const Movimento &m : movimenti)
+        if (m.rimborsaMovimentoId)
+            idSpese.push_back(*m.rimborsaMovimentoId);
+    std::ranges::sort(idSpese);
+    idSpese.erase(std::unique(idSpese.begin(), idSpese.end()), idSpese.end());
+    std::map<Id, std::string> descrizioniSpese;
+    for (Movimento &spesa : m_archivio.movimenti().perIds(idSpese))
+        descrizioniSpese.emplace(spesa.id, std::move(spesa.descrizione));
+
     std::vector<VoceMovimento> voci;
     for (Movimento &movimento : movimenti) {
         VoceMovimento voce;
@@ -115,8 +126,8 @@ std::vector<VoceMovimento> ServizioMovimenti::nelPeriodo(Data da, Data a, const 
         if (const auto rimborsato = rimborsatoPerSpesa.find(movimento.id); rimborsato != rimborsatoPerSpesa.end())
             voce.rimborsato = rimborsato->second;
         if (movimento.rimborsaMovimentoId) {
-            if (const std::optional<Movimento> spesa = m_archivio.movimenti().perId(*movimento.rimborsaMovimentoId))
-                voce.descrizioneSpesaRimborsata = spesa->descrizione;
+            if (const auto spesa = descrizioniSpese.find(*movimento.rimborsaMovimentoId); spesa != descrizioniSpese.end())
+                voce.descrizioneSpesaRimborsata = spesa->second;
         }
 
         // Filtri

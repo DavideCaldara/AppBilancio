@@ -123,7 +123,7 @@ Non ci sono test automatici, per decisione del progetto: niente framework di tes
 A ogni versione da provare sul telefono:
 
 1. In `CMakeLists.txt` aumenta `VERSION` in `project(Bilancio VERSION x.y.z …)`. È l'unica fonte della versione: diventa `BILANCIO_VERSIONE` nel codice e `QT_ANDROID_VERSION_NAME` su Android.
-2. Sempre in `CMakeLists.txt`, aumenta di uno **`QT_ANDROID_VERSION_CODE`** (oggi `8`, per la 0.4.3): Android rifiuta un aggiornamento con un codice non maggiore.
+2. Il codice versione di Android non si tocca: CMake lo ricava dalla versione (0.4.4 diventa `404`), quindi cresce da solo. MINOR e PATCH devono restare sotto 100.
 3. In **`qml/novita.json`** aggiungi **in testa** all'array `versioni` la nuova voce:
 
    ```json

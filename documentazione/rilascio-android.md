@@ -20,7 +20,7 @@ Come si costruisce l'APK **Release firmato** di Bilancio da installare sul telef
 
 | Cosa | Cos'è | Dove si imposta |
 | --- | --- | --- |
-| **Versione** (0.4.0…) | Etichetta per chi usa l'app; non cambia come si compila. Il **codice versione** (`QT_ANDROID_VERSION_CODE`) è un intero che Android usa per capire se un APK è più nuovo. | `CMakeLists.txt` |
+| **Versione** (0.4.0…) | Etichetta per chi usa l'app; non cambia come si compila. Il **codice versione** (`QT_ANDROID_VERSION_CODE`, ricavato dalla versione) è un intero che Android usa per capire se un APK è più nuovo. | `CMakeLists.txt` |
 | **Debug / Release** | Come si compila. Debug è più lenta, più pesante e ha il debug QML attivo; Release è ottimizzata ed è quella da usare ogni giorno. | Configurazione di build in Qt Creator |
 | **APK** | Il file che si installa sul telefono. L'AAB serve solo per il Play Store e qui non si usa. | Qt Creator lo produce |
 | **Firma** | Android installa solo app firmate e accetta un **aggiornamento** solo se ha **la stessa firma** di quella installata. | Il **keystore** |
@@ -55,7 +55,7 @@ Controllo in Qt Creator:
 Se stai rilasciando una versione nuova, prima della build segui la [procedura di rilascio](sviluppo.md#procedura-di-rilascio):
 
 1. aumenta `VERSION` in `project()` di `CMakeLists.txt`;
-2. aumenta di uno `QT_ANDROID_VERSION_CODE` (deve essere **maggiore** di quello installato sul telefono, altrimenti Android rifiuta l'aggiornamento);
+2. il codice versione di Android si ricava da solo (0.4.4 diventa `404`): deve essere **maggiore** di quello installato sul telefono, e lo è se la versione aumenta;
 3. aggiungi in testa a `qml/novita.json` la voce della nuova versione;
 4. commit su `main` (o su un ramo poi unito) e, sull'altro PC, `git pull` prima di costruire.
 

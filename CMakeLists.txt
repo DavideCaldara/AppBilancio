@@ -5,6 +5,11 @@ project(Bilancio
     DESCRIPTION "App personale per il bilancio"
     LANGUAGES CXX)
 
+# Codice versione di Android ricavato dalla versione: 0.4.4 -> 404, 1.2.3 -> 10203.
+# Cresce da solo a ogni rilascio, purché MINOR e PATCH restino sotto 100.
+math(EXPR BILANCIO_CODICE_VERSIONE
+    "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -203,8 +208,7 @@ set_target_properties(bilancio PROPERTIES
     QT_ANDROID_APP_NAME "Bilancio"
     QT_ANDROID_PACKAGE_NAME "it.personale.bilancio"
     QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-    # Da aumentare a ogni rilascio, insieme a VERSION e a qml/novita.json.
-    QT_ANDROID_VERSION_CODE 8
+    QT_ANDROID_VERSION_CODE ${BILANCIO_CODICE_VERSIONE}
     QT_ANDROID_MIN_SDK_VERSION 28
     QT_ANDROID_TARGET_SDK_VERSION 36
     QT_ANDROID_APP_ICON "@drawable/portafoglio"

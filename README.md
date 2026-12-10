@@ -61,10 +61,10 @@ I dettagli sono in [documentazione/architettura.md](documentazione/architettura.
 
 ### Requisiti
 
-- Windows con **Visual Studio 2026** (MSVC 14.52) o compatibile e **Qt 6.12.0** con i kit `msvc2022_64` e `android_arm64_v8a` (più il componente Qt TaskTree), Qt Creator, CMake 3.30.5 fornito con Qt.
+- Windows con **Visual Studio 2026 o 2022** (strumenti C++) e **Qt 6.12.0** con i kit `msvc2022_64` e `android_arm64_v8a` (più il componente Qt TaskTree), Qt Creator, CMake 3.30.5 fornito con Qt.
 - Per Android: **JDK 21**, Android SDK (Platform Tools, API 36, Build Tools 36.0.0), **NDK r27c** (27.2.12479018), un telefono con il debug USB attivo.
 
-I percorsi assoluti degli strumenti sono in `CMakePresets.json` e in `strumenti/ambiente-msvc.ps1`; su un altro PC vanno adattati. La procedura completa è in [documentazione/setup-nuovo-pc.md](documentazione/setup-nuovo-pc.md).
+Lo script `strumenti/ambiente-msvc.ps1` trova da solo Visual Studio; i preset cercano Qt in `C:\Qt`. La procedura completa è in [documentazione/setup-nuovo-pc.md](documentazione/setup-nuovo-pc.md).
 
 ### Desktop (Windows)
 

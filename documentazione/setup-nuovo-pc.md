@@ -7,11 +7,10 @@ Le versioni e i percorsi indicati qui sono quelli di `CLAUDE.md` (sezione «Ambi
 ## Indice
 
 1. [Prerequisiti e ordine di installazione](#1-prerequisiti-e-ordine-di-installazione)
-2. [Percorsi assoluti da adattare](#2-percorsi-assoluti-da-adattare)
+2. [Percorsi degli strumenti](#2-percorsi-degli-strumenti)
 3. [Verifica che tutto funzioni](#3-verifica-che-tutto-funzioni)
 4. [Riprendere il lavoro con Claude Code](#4-riprendere-il-lavoro-con-claude-code)
 5. [Note sui dati](#5-note-sui-dati)
-6. [Proposta: preset indipendenti dalla macchina](#6-proposta-preset-indipendenti-dalla-macchina-non-implementata)
 
 ## Riepilogo delle versioni
 
@@ -178,52 +177,56 @@ Installa Claude Code (app desktop o CLI, vedi <https://claude.com/claude-code>) 
 
 ---
 
-## 2. Percorsi assoluti da adattare
+## 2. Percorsi degli strumenti
 
-I percorsi assoluti del repository sono aggiornati per Visual Studio Community 2026 in `C:\Program Files\Microsoft Visual Studio\18\Community` e Qt in `C:\Qt`.
+Di solito **non c'è nulla da adattare**: i due PC possono avere edizioni diverse di Visual Studio.
 
-I percorsi che usano `%LOCALAPPDATA%` (JDK, SDK, NDK) si adattano da soli all'utente Windows e non vanno toccati, se si sono rispettate le cartelle della sezione 1.
+- **Visual Studio e Ninja:** `strumenti/ambiente-msvc.ps1` trova da solo, con `vswhere`, l'edizione più recente installata con gli strumenti C++, e mette nel PATH anche Ninja, jom e il CMake di Qt. Il preset `android` usa il Ninja del PATH.
+- **JDK, SDK e NDK:** i preset li cercano in `%LOCALAPPDATA%`, nelle cartelle della sezione 1.
+- **Qt:** i preset lo cercano in `C:\Qt`.
 
-### 2.1 `CMakePresets.json`
+### 2.1 Se Qt (o un altro strumento) è altrove
 
-| Preset | Chiave | Valore attuale | Quando cambiarlo |
-| --- | --- | --- | --- |
-| `base` (ereditato da tutti) | `CMAKE_MAKE_PROGRAM` | `C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe` | Visual Studio installato altrove |
-| `desktop` | `CMAKE_MAKE_PROGRAM` | `C:/Qt/Tools/QtCreator/bin/jom/jom.exe` | Qt Creator installato altrove |
-| `desktop` | `CMAKE_PREFIX_PATH` | `C:/Qt/6.12.0/msvc2022_64` | Qt non in `C:\Qt` |
-| `android` | `toolchainFile` | `C:/Qt/6.12.0/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake` | Qt non in `C:\Qt` |
-| `android` | `QT_HOST_PATH` | `C:/Qt/6.12.0/msvc2022_64` | Qt non in `C:\Qt` |
-| `android` | `JAVA_HOME`, `ANDROID_SDK_ROOT`, `ANDROID_NDK_ROOT` | `$env{LOCALAPPDATA}/…` | solo se JDK, SDK o NDK sono in altre cartelle |
+Ogni PC tiene i propri percorsi **fuori dal repository**:
 
-Il percorso corrente di `CMAKE_MAKE_PROGRAM` corrisponde a Visual Studio Community 2026:
+1. per lo script, imposta la cartella di Qt e apri un nuovo terminale:
 
-```json
-"CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
-```
+   ```powershell
+   [Environment]::SetEnvironmentVariable('BILANCIO_QT', 'D:\Qt', 'User')
+   ```
 
-In JSON i percorsi usano la barra `/`.
+2. per i preset, crea nella cartella del progetto `CMakeUserPresets.json` (è nel `.gitignore`), che eredita quelli comuni e cambia solo i percorsi:
 
-### 2.2 `strumenti/ambiente-msvc.ps1`
+   ```json
+   {
+     "version": 6,
+     "configurePresets": [
+       {
+         "name": "desktop-locale",
+         "inherits": "desktop",
+         "binaryDir": "${sourceDir}/build/desktop",
+         "cacheVariables": {
+           "CMAKE_MAKE_PROGRAM": "D:/Qt/Tools/QtCreator/bin/jom/jom.exe",
+           "CMAKE_PREFIX_PATH": "D:/Qt/6.12.0/msvc2022_64"
+         }
+       },
+       {
+         "name": "android-locale",
+         "inherits": "android",
+         "binaryDir": "${sourceDir}/build/android",
+         "toolchainFile": "D:/Qt/6.12.0/android_arm64_v8a/lib/cmake/Qt6/qt.toolchain.cmake",
+         "cacheVariables": { "QT_HOST_PATH": "D:/Qt/6.12.0/msvc2022_64" }
+       }
+     ]
+   }
+   ```
 
-| Riga | Contenuto attuale | Quando cambiarla |
-| --- | --- | --- |
-| `$vs = …` | `'C:\Program Files\Microsoft Visual Studio\18\Community'` | Visual Studio installato altrove |
-| `$qt = …` | `'C:\Qt\6.12.0\msvc2022_64'` | Qt non in `C:\Qt` |
-| `Enter-VsDevShell … -vcvars_ver=14.52` | toolset MSVC 14.52 | se cambia la versione MSVC installata |
-| `$env:PATH = "C:\Qt\Tools\CMake_64\bin;…"` | CMake di Qt | Qt non in `C:\Qt` |
+   Si configura con `cmake --preset desktop-locale` e si compila con `cmake --build build\desktop`. In JSON i percorsi usano la barra `/`.
 
-Valore corrente:
-
-```powershell
-$vs = 'C:\Program Files\Microsoft Visual Studio\18\Community'
-```
-
-La riga che aggiunge `${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer` al PATH (per `vswhere.exe`) è uguale per tutte le edizioni.
-
-### 2.3 Altri file
+### 2.2 Altri file
 
 - `CMakeLists.txt` non contiene percorsi assoluti.
-- `CLAUDE.md`, sezione «Ambiente di sviluppo»: aggiorna la tabella con versioni e percorsi del nuovo PC, così Claude Code lavora con i dati giusti.
+- `CLAUDE.md`, sezione «Ambiente di sviluppo»: se il PC cambia, aggiorna la tabella con versioni e percorsi, così Claude Code lavora con i dati giusti.
 
 ---
 
@@ -233,7 +236,7 @@ Tutti i comandi si danno da PowerShell nella cartella del repository.
 
 ### 3.1 Build desktop
 
-1. Attiva l'ambiente MSVC x64 e Qt nella sessione PowerShell (va ripetuto in ogni nuovo terminale; deve stampare in verde «Ambiente MSVC x64 e Qt 6.12.0 attivo.»):
+1. Attiva l'ambiente MSVC x64 e Qt nella sessione PowerShell (va ripetuto in ogni nuovo terminale; deve stampare in verde «Ambiente MSVC … e Qt 6.12.0 attivo.»):
 
    ```powershell
    . .\strumenti\ambiente-msvc.ps1
@@ -245,7 +248,7 @@ Tutti i comandi si danno da PowerShell nella cartella del repository.
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
    ```
 
-2. Controlla che si usino gli strumenti giusti: `cmake --version` deve dire **3.30.5** e `cl` deve rispondere con la versione **19.52**.
+2. Controlla che si usino gli strumenti giusti: `cmake --version` deve dire **3.30.5** e `cl` deve rispondere con la versione del compilatore (19.52 con Visual Studio 2026, 19.44 con Visual Studio 2022).
 
    ```powershell
    cmake --version
@@ -320,7 +323,7 @@ Controllo rapido: `Select-String -Path prova.txt -Pattern 'ERRORE|DIVERS|DOPPION
 
 ### 3.4 Build Android
 
-Non serve l'ambiente MSVC: va bene un terminale PowerShell nuovo.
+Attiva prima `. .\strumenti\ambiente-msvc.ps1`, che mette Ninja e CMake nel PATH.
 
 ```powershell
 cmake --preset android
@@ -329,8 +332,6 @@ cmake --preset android
 ```powershell
 cmake --build --preset android-apk
 ```
-
-Se `cmake` non è nel PATH di sistema, usa quello di Qt: `& C:\Qt\Tools\CMake_64\bin\cmake.exe --preset android` (idem per il build).
 
 - Il **primo** build Android scarica Gradle 9.5.1 (e il plugin Android 9.2.1) in `%USERPROFILE%\.gradle`: serve la rete e richiede qualche minuto.
 - Avviso atteso e innocuo in configurazione, se non si è installato Qt Quick 3D per Android: `Qt6Quick3DSpatialAudio … dependency Qt6Quick3D could not be found`.
@@ -378,7 +379,7 @@ Le tappe sono **tutte concluse**: M0, M1, M4, M5, M6, M7, M8, M3, M2, M9 e M10 (
 
 - La versione attuale è quella di `VERSION` in `CMakeLists.txt`; le novità di ogni versione sono in `qml/novita.json`. Lo schema del database è alla versione indicata in [database.md](database.md).
 - L'app è in uso sul telefono dell'utente: i dati reali stanno solo lì e nei backup.
-- L'utente sviluppa su un PC e compila l'**APK Release firmato** su un secondo PC, dove c'è il keystore ([rilascio-android.md](rilascio-android.md)). I due PC possono avere edizioni diverse di Visual Studio: in quel caso i percorsi della sezione 2 vanno adattati.
+- L'utente sviluppa su un PC e compila l'**APK Release firmato** su un secondo PC, dove c'è il keystore ([rilascio-android.md](rilascio-android.md)). I due PC possono avere edizioni diverse di Visual Studio: lo script le trova da solo (sezione 2).
 
 ### 4.4 Indicazioni di lavoro emerse finora
 
@@ -423,32 +424,3 @@ funzionalità si decidono insieme: proponi il design prima di scrivere codice.
 - La cartella **`dati_foglio/`** (il foglio reale dell'utente) e i file **`*.db`** sono nel `.gitignore`: non sono nel repository e **non vanno copiati dentro il repository** né committati. Dopo l'import concluso non servono più.
 - Il database di sviluppo del vecchio PC (`%APPDATA%\Bilancio\bilancio.db`) contiene **solo dati di esempio inventati**: non serve trasferirlo. Sul nuovo PC lo crea l'app al primo avvio e si riempie con `--dati-esempio` (sezione 3.2).
 - Restano fuori dal repository anche keystore (`*.jks`, `*.keystore`), le cartelle `build*/`, `CMakeLists.txt.user` e `CMakeUserPresets.json`.
-
----
-
-## 6. Proposta: preset indipendenti dalla macchina (non implementata)
-
-Oggi passare a un'edizione diversa di Visual Studio o a un'altra cartella di Qt richiede di modificare file versionati (sezione 2). Due modifiche possibili, da decidere con l'utente in una tappa a parte:
-
-1. **`CMakeUserPresets.json` locale.** È già nel `.gitignore`. In `CMakePresets.json` resterebbero i preset con i valori comuni, e ogni PC avrebbe un `CMakeUserPresets.json` che li eredita e imposta solo i percorsi propri. Per esempio:
-
-   ```json
-   {
-     "version": 6,
-     "configurePresets": [
-       {
-         "name": "desktop-locale",
-         "inherits": "desktop",
-         "cacheVariables": {
-           "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
-         }
-       }
-     ]
-   }
-   ```
-
-   In alternativa, i preset versionati potrebbero leggere i percorsi da variabili d'ambiente (`$env{QT_DIR}`, `$env{VS_DIR}`) impostate una volta per utente.
-
-2. **vswhere nello script.** `strumenti/ambiente-msvc.ps1` potrebbe trovare Visual Studio 2026 da solo invece di avere `$vs` fisso, per esempio con
-   `vswhere -version "[18.0,19.0)" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`.
-   Siccome lo script mette già nel PATH le cartelle di VS e di Ninja, nel preset `base` basterebbe allora `"CMAKE_MAKE_PROGRAM": "ninja"`, togliendo il percorso di Ninja (per il preset `android`, che gira senza lo script, servirebbe comunque un Ninja nel PATH o in `CMakeUserPresets.json`).

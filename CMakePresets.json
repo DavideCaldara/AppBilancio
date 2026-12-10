@@ -8,14 +8,13 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {
       "name": "desktop",
       "displayName": "Desktop Windows (Qt MSVC2022 64-bit, Debug)",
-      "description": "Richiede l'ambiente MSVC x64 attivo di Visual Studio 2026: vedi strumenti/ambiente-msvc.ps1",
+      "description": "Richiede l'ambiente MSVC x64 attivo: vedi strumenti/ambiente-msvc.ps1",
       "inherits": "base",
       "generator": "NMake Makefiles JOM",
       "architecture": { "value": "x64", "strategy": "external" },

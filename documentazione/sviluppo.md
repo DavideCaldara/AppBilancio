@@ -20,7 +20,7 @@ Versioni fissate in M0 e verificate sul PC di sviluppo:
 
 Target Android: API minima 28 (Android 9), target 36, solo `arm64-v8a`, pacchetto `it.personale.bilancio`.
 
-I percorsi assoluti degli strumenti stanno in **`CMakePresets.json`** e in **`strumenti/ambiente-msvc.ps1`**: su un PC con percorsi o edizione di Visual Studio diversi vanno adattati lì (in alternativa allo script si può attivare l'ambiente con `vcvars64.bat` di Visual Studio e aggiungere al `PATH` le cartelle `bin` di Qt e del suo CMake).
+`strumenti/ambiente-msvc.ps1` trova da solo Visual Studio, qualunque edizione sia installata, e mette nel PATH CMake, jom e Ninja. Se su un PC Qt non è in `C:\Qt`, i percorsi si cambiano solo lì, senza toccare i file versionati ([setup-nuovo-pc.md, sezione 2](setup-nuovo-pc.md#2-percorsi-degli-strumenti)).
 
 Avvisi noti e innocui in configurazione:
 
@@ -35,7 +35,7 @@ Definiti in `CMakePresets.json`; la cartella di build è `build/<preset>`.
 | --- | --- | --- |
 | `desktop` | configure + build | Windows, Qt `msvc2022_64`, Debug, NMake Makefiles JOM. Richiede l'ambiente MSVC x64 attivo. |
 | `desktop-release` | configure + build | Come `desktop`, in Release. |
-| `android` | configure + build | Android `arm64-v8a`, Debug, Ninja, toolchain di Qt per Android. Non serve l'ambiente MSVC. |
+| `android` | configure + build | Android `arm64-v8a`, Debug, Ninja, toolchain di Qt per Android. Serve Ninja nel PATH (lo aggiunge lo script). |
 | `android-apk` | build | Usa il preset `android` e costruisce il target `apk`. |
 
 ### Desktop
@@ -55,6 +55,7 @@ In Qt Creator basta aprire `CMakeLists.txt` e scegliere il kit desktop MSVC.
 ### Android
 
 ```powershell
+. .\strumenti\ambiente-msvc.ps1   # per avere CMake e Ninja nel PATH
 cmake --preset android
 cmake --build --preset android-apk
 # APK di debug: build\android\android-build\build\outputs\apk\debug\

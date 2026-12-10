@@ -189,7 +189,7 @@ Debug e Release hanno lo stesso nome di pacchetto (`it.personale.bilancio`) e no
 
 ## 10. In alternativa: da riga di comando
 
-Senza Qt Creator, con il preset `android` e le variabili d'ambiente di firma lette da `androiddeployqt` (documentazione Qt: `QT_ANDROID_SIGN_APK`). Le password si chiedono a ogni sessione e restano solo nel terminale aperto:
+Senza Qt Creator, con il preset `android` e le variabili d'ambiente di firma lette da `androiddeployqt` (documentazione Qt: `QT_ANDROID_SIGN_APK`). Attiva prima l'ambiente con `. .\strumenti\ambiente-msvc.ps1`, che mette CMake e Ninja nel PATH. Le password si chiedono a ogni sessione e restano solo nel terminale aperto:
 
 ```powershell
 $env:QT_ANDROID_KEYSTORE_PATH = "C:\Users\<utente>\Documents\chiavi\android_release.keystore"
@@ -208,8 +208,6 @@ cmake --build build\android-release --target apk
 ```
 
 L'APK firmato è in `build\android-release\android-build\build\outputs\apk\release\android-build-release-signed.apk` (nome e cartella diversi da quelli di Qt Creator). Il log finisce con `Number of signers: 1` e `Android package built successfully`; il controllo della sezione 7 vale anche qui, con questo percorso.
-
-Il preset usa il Ninja di Visual Studio 2026 (`CMAKE_MAKE_PROGRAM` in `CMakePresets.json`): su un PC con un'altra edizione di Visual Studio aggiungi alla configurazione `-DCMAKE_MAKE_PROGRAM="<percorso di ninja.exe>"`, per esempio `C:/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe`.
 
 ## 11. Problemi incontrati
 

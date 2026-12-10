@@ -38,7 +38,7 @@ Analisi del 1/12/2026. Qt per desktop e Android è installato e la compilazione 
 Scelte e scostamenti dalla specifica:
 - Visual Studio 2026 Community è l'installazione presente. Qt Creator usa MSVC 14.52.37025 e il kit Qt `msvc2022_64`; la compilazione desktop è riuscita con NMake Makefiles JOM. Anche il preset CLI desktop è stato configurato e compilato con JOM; il preset Android usa Ninja di VS 2026.
 - Android: API minima 28 (Android 9), target 36 (Android 16), solo `arm64-v8a` (fonte: documentazione Qt 6.12 «Qt for Android», `C:\Qt\Docs\Qt-6.12.0\qtdoc\android.html`).
-- I percorsi assoluti sono in `CMakePresets.json`; se cambiano, aggiornare lì.
+- `strumenti/ambiente-msvc.ps1` trova da solo Visual Studio (2022 o 2026). Se Qt non è in `C:\Qt`, ogni PC tiene i propri percorsi in `CMakeUserPresets.json`, non versionato (`documentazione/setup-nuovo-pc.md`, sezione 2).
 - Nel MaintenanceTool va installato anche il componente **Qt TaskTree** di 6.12.0: senza, la configurazione CMake avvisa `Qt6QmlAssetDownloaderPrivate … Qt6TaskTree could not be found`.
 - Avviso noto, solo nel preset `android`: `Qt6Quick3DSpatialAudio … dependency Qt6Quick3D could not be found`. Qt Multimedia è installato per Android ma Qt Quick 3D solo per msvc; il progetto non usa nessuno dei due. Si elimina installando Qt Quick 3D per Android (o togliendo Qt Multimedia) con il MaintenanceTool.
 - Componenti Qt installati in più (non usati dal progetto): kit `mingw_64`, `android_armv7`, `android_x86`, `android_x86_64`.
@@ -129,7 +129,7 @@ Start-Process .\build\desktop\bilancio.exe -ArgumentList '--tema','scuro'
 # prova dei calcoli su dati inventati (database in memoria), resoconto su stdout
 Start-Process .\build\desktop\bilancio.exe -ArgumentList '--prova-calcoli' -RedirectStandardOutput prova.txt -Wait -NoNewWindow
 
-# android (non serve l'ambiente MSVC)
+# android (serve lo script sopra, per avere Ninja nel PATH)
 cmake --preset android
 cmake --build --preset android-apk
 # APK: build\android\android-build\build\outputs\apk\debug\

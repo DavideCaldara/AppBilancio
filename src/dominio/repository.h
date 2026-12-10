@@ -87,6 +87,12 @@ public:
     virtual std::vector<Movimento> nelPeriodo(Data da, Data a) = 0;
     // Movimenti con data fino ad a compresa, nello stesso ordine.
     virtual std::vector<Movimento> finoA(Data a) = 0;
+    // I soli trasferimenti con data fino ad a compresa, nello stesso ordine.
+    virtual std::vector<Movimento> trasferimentiFinoA(Data a) = 0;
+    // Somma degli effetti sul conto dei movimenti con data fino ad a compresa:
+    // come effettoSulConto(), ma calcolata dal database. Con il saldo di
+    // apertura dà il saldo del conto.
+    virtual Denaro effettoFinoA(Id contoId, Data a) = 0;
     // Entrate che rimborsano uno dei movimenti indicati, di qualunque data.
     virtual std::vector<Movimento> rimborsiDi(std::span<const Id> idSpese) = 0;
     virtual void inserisci(Movimento &movimento) = 0;

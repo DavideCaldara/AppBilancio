@@ -355,6 +355,33 @@ std::vector<Movimento> RepositorioMovimentiSqlite::finoA(Data a)
     return leggiMovimenti(q);
 }
 
+std::vector<Movimento> RepositorioMovimentiSqlite::trasferimentiFinoA(Data a)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT %1 FROM movimento WHERE tipo = 'trasferimento' AND data <= ? AND eliminato_il IS NULL")
+            .arg(colonneMovimento) + ordineMovimenti);
+    q.addBindValue(testo(a.iso()));
+    return leggiMovimenti(q);
+}
+
+Denaro RepositorioMovimentiSqlite::effettoFinoA(Id contoId, Data a)
+{
+    // Stesse regole di effettoSulConto() nel dominio. Un trasferimento può avere
+    // il conto sia come origine sia come destinazione: i due effetti si sommano.
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT COALESCE(SUM("
+        " CASE WHEN conto_id = ? THEN"
+        "  CASE WHEN tipo = 'entrata' THEN importo_centesimi ELSE -importo_centesimi END"
+        " ELSE 0 END"
+        " + CASE WHEN tipo = 'trasferimento' AND conto_destinazione_id = ? THEN importo_centesimi ELSE 0 END"
+        "), 0) FROM movimento WHERE data <= ? AND eliminato_il IS NULL"));
+    q.addBindValue(static_cast<qint64>(contoId));
+    q.addBindValue(static_cast<qint64>(contoId));
+    q.addBindValue(testo(a.iso()));
+    esegui(q);
+    return q.next() ? Denaro::daCentesimi(q.value(0).toLongLong()) : Denaro{};
+}
+
 std::vector<Movimento> RepositorioMovimentiSqlite::rimborsiDi(std::span<const Id> idSpese)
 {
     if (idSpese.empty())

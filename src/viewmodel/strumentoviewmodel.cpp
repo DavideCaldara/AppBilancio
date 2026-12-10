@@ -154,9 +154,8 @@ void StrumentoViewModel::aggiornaSituazione()
     if (!modifica())
         return;
     try {
-        for (const SituazioneStrumento &st : m_servizio.situazione(true).strumenti) {
-            if (st.strumento.id != m_strumento.id)
-                continue;
+        if (const std::optional<SituazioneStrumento> situazione = m_servizio.situazioneDi(m_strumento.id)) {
+            const SituazioneStrumento &st = *situazione;
             m_valore = st.ultima ? formato::importo(st.valore) : tr("Da valutare");
             m_versato = formato::importo(st.versato);
             m_rendimento = st.ultima

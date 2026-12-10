@@ -459,6 +459,22 @@ std::string ServizioProvaCalcoli::esegui()
                 << (p.totale == atteso ? "" : "  ERRORE!") << '\n';
         }
 
+        // Il saldo dal database (SQL) deve coincidere con quello calcolato in C++.
+        out << "   saldi dal database e saldi calcolati dai movimenti:";
+        int saldiSbagliati = 0;
+        for (const Conto &conto : archivio->conti().tutti())
+            for (const std::string_view giorno : {"2025-12-31", "2026-01-15", "2026-01-31", "2026-02-15", "2026-02-28", "2026-03-01"}) {
+                const Data al = data(giorno);
+                const Denaro daSql = saldi.saldoConto(conto.id, al);
+                const Denaro daMovimenti = saldoConto(conto, archivio->movimenti().finoA(al), al);
+                if (daSql != daMovimenti) {
+                    ++saldiSbagliati;
+                    out << "\n      DIVERSO: " << conto.nome << " al " << giorno << ", database " << daSql.formatta()
+                        << ", movimenti " << daMovimenti.formatta();
+                }
+            }
+        out << (saldiSbagliati == 0 ? " coincidono\n" : "\n") << '\n';
+
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";
             for (const std::string &errore : prova.erroriInattesi())

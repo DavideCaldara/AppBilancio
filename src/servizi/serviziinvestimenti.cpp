@@ -1,7 +1,5 @@
 #include "servizi/serviziinvestimenti.h"
 
-#include "dominio/calcolosaldi.h"
-
 namespace bilancio {
 
 Id ServizioInvestimenti::contoInvestimenti()
@@ -16,7 +14,8 @@ SituazioneInvestimenti ServizioInvestimenti::situazione(bool includiEsterni)
 {
     const Data oggi = m_orologio.oggi();
     const Id investimenti = contoInvestimenti();
-    const std::vector<Movimento> movimenti = m_archivio.movimenti().finoA(oggi);
+    // Il versato dipende solo dai trasferimenti.
+    const std::vector<Movimento> movimenti = m_archivio.movimenti().trasferimentiFinoA(oggi);
     const std::vector<Valutazione> valutazioni = m_archivio.valutazioni().tutte();
 
     SituazioneInvestimenti risultato;
@@ -37,9 +36,20 @@ SituazioneInvestimenti ServizioInvestimenti::situazione(bool includiEsterni)
 
     Denaro liquidita;
     if (const std::optional<Conto> principale = m_archivio.conti().principale())
-        liquidita = saldoConto(*principale, movimenti, oggi);
+        liquidita = principale->saldoApertura + m_archivio.movimenti().effettoFinoA(principale->id, oggi);
     risultato.patrimonio = calcolaPatrimonio(liquidita, risultato.strumenti, includiEsterni);
     return risultato;
+}
+
+std::optional<SituazioneStrumento> ServizioInvestimenti::situazioneDi(Id strumentoId)
+{
+    const std::optional<Strumento> strumento = m_archivio.strumenti().perId(strumentoId);
+    if (!strumento)
+        return std::nullopt;
+    const Data oggi = m_orologio.oggi();
+    const std::vector<Movimento> movimenti = m_archivio.movimenti().trasferimentiFinoA(oggi);
+    const std::vector<Valutazione> valutazioni = m_archivio.valutazioni().delloStrumento(strumentoId);
+    return situazioneStrumento(*strumento, movimenti, valutazioni, contoInvestimenti(), oggi);
 }
 
 std::vector<Strumento> ServizioInvestimenti::strumenti(bool includiArchiviati)

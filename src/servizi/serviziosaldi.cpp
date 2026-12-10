@@ -40,21 +40,18 @@ Conto ServizioSaldi::conto(Id contoId)
 Denaro ServizioSaldi::saldoConto(Id contoId, Data finoA)
 {
     const Conto c = conto(contoId);
-    const std::vector<Movimento> movimenti = m_archivio.movimenti().finoA(finoA);
-    return bilancio::saldoConto(c, movimenti, finoA);
+    return c.saldoApertura + m_archivio.movimenti().effettoFinoA(contoId, finoA);
 }
 
 RiepilogoMese ServizioSaldi::riepilogoMese(Id contoId, Mese mese)
 {
-    const Conto c = conto(contoId);
     const DatiMese dati = datiMese(m_archivio, mese);
-    const std::vector<Movimento> fino = m_archivio.movimenti().finoA(mese.ultimoGiorno());
 
     RiepilogoMese riepilogo;
     riepilogo.mese = mese;
     riepilogo.totali = riepilogoPeriodo(contoId, dati.movimenti, dati.rimborsi);
-    riepilogo.saldoInizio = bilancio::saldoConto(c, fino, mese.precedente().ultimoGiorno());
-    riepilogo.saldoFine = bilancio::saldoConto(c, fino, mese.ultimoGiorno());
+    riepilogo.saldoInizio = saldoConto(contoId, mese.precedente().ultimoGiorno());
+    riepilogo.saldoFine = saldoConto(contoId, mese.ultimoGiorno());
     return riepilogo;
 }
 

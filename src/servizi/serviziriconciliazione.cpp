@@ -14,7 +14,7 @@ Conto ServizioRiconciliazione::contoPrincipale()
 
 Denaro ServizioRiconciliazione::saldoCalcolato(const Conto &conto, Data data)
 {
-    return saldoConto(conto, m_archivio.movimenti().finoA(data), data);
+    return conto.saldoApertura + m_archivio.movimenti().effettoFinoA(conto.id, data);
 }
 
 VoceRiconciliazione ServizioRiconciliazione::anteprima(Data data, Denaro saldoReale)

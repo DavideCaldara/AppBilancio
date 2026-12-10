@@ -4,6 +4,7 @@
 #include "dominio/orologio.h"
 #include "dominio/repository.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,9 @@ public:
 
     // Situazione a oggi; la liquidità è il saldo del conto corrente a oggi.
     SituazioneInvestimenti situazione(bool includiEsterni);
+
+    // Situazione a oggi di un solo strumento; vuota se non esiste.
+    std::optional<SituazioneStrumento> situazioneDi(Id strumentoId);
 
     std::vector<Strumento> strumenti(bool includiArchiviati);
     std::optional<Strumento> perId(Id id);

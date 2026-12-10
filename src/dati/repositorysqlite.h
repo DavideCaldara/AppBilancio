@@ -53,6 +53,8 @@ public:
     std::vector<Movimento> perIds(std::span<const Id> ids) override;
     std::vector<Movimento> nelPeriodo(Data da, Data a) override;
     std::vector<Movimento> finoA(Data a) override;
+    std::vector<Movimento> trasferimentiFinoA(Data a) override;
+    Denaro effettoFinoA(Id contoId, Data a) override;
     std::vector<Movimento> rimborsiDi(std::span<const Id> idSpese) override;
     void inserisci(Movimento &movimento) override;
     void aggiorna(Movimento &movimento) override;

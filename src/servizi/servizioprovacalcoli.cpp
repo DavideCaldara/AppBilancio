@@ -2,6 +2,7 @@
 
 #include "dominio/calcolosaldi.h"
 #include "servizi/serviziobenzina.h"
+#include "servizi/serviziocategorie.h"
 #include "servizi/serviziomovimenti.h"
 #include "servizi/serviziinvestimenti.h"
 #include "servizi/serviziriconciliazione.h"
@@ -257,6 +258,27 @@ void sezioneSalvadanai(std::ostringstream &out, Archivio &archivio, const Orolog
     confrontaRifiuto(out, "quota in un salvadanaio concluso", aggiungiQuota(viaggio.id, "2026-03-01", "10,00"));
     confronta(out, "messo da parte, senza il concluso", salvadanai.elenco().accantonato.formatta(),
               importo("80,00").formatta());
+    out << '\n';
+}
+
+void sezioneCategorie(std::ostringstream &out, Archivio &archivio, const Orologio &orologio)
+{
+    out << "14. Categorie\n";
+    ServizioCategorie categorie(archivio);
+    ServizioBenzina benzina(archivio, orologio);
+    const auto trova = [&](std::string_view nome) {
+        for (const Categoria &c : archivio.categorie().tutte(true))
+            if (!c.gruppo() && c.nome == nome)
+                return c.id;
+        throw ErroreDati("Categoria di prova non trovata: " + std::string(nome));
+    };
+    const Id rimborsi = trova("Rimborsi");
+    const Id carburante = trova("Carburante");
+    confrontaSalvato(out, "rinomina di Rimborsi", categorie.rinomina(rimborsi, "Soldi restituiti"));
+    confrontaSalvato(out, "rinomina di Carburante", categorie.rinomina(carburante, "Pieno"));
+    confrontaSalvato(out, "icona di Carburante", categorie.impostaIcona(carburante, "strada"));
+    confronta(out, "Rimborsi riconosciuta se rinominata", categorie.categoriaRimborsi() == rimborsi ? "si" : "no", "si");
+    confronta(out, "Carburante riconosciuta se rinominata", benzina.categoriaCarburante(carburante) ? "si" : "no", "si");
 }
 
 } // namespace
@@ -600,6 +622,8 @@ std::string ServizioProvaCalcoli::esegui()
 
         sezioneBenzina(out, *archivio, orologio);
         sezioneSalvadanai(out, *archivio, orologio);
+
+        sezioneCategorie(out, *archivio, orologio);
 
         if (!prova.erroriInattesi().empty()) {
             out << "\nERRORI INATTESI nella registrazione dei dati di prova:\n";

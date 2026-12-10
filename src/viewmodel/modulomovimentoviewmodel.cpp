@@ -528,9 +528,14 @@ void ModuloMovimentoViewModel::nuovoRimborsoDi(qint64 idSpesa)
     nuovo();
     m_tipo = TipoMovimento::Entrata;
     caricaCategorie();
-    for (const VoceCategoria &voce : m_categorie.voci())
-        if (voce.categoria.nome == "Rimborsi")
-            m_categoriaId = voce.categoria.id;
+    try {
+        const std::optional<Id> rimborsi = m_servizioCategorie.categoriaRimborsi();
+        for (const VoceCategoria &voce : m_categorie.voci())
+            if (voce.categoria.id == rimborsi)
+                m_categoriaId = voce.categoria.id;
+    } catch (const std::exception &) {
+        // la categoria è solo un suggerimento
+    }
     aggiornaCarburante();
     collegaSpesa(idSpesa);
     try {

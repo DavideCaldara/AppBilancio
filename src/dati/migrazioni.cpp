@@ -326,6 +326,43 @@ void aggiungiLettureKm(const QSqlDatabase &db, const Orologio &)
         " creato_il TEXT NOT NULL, aggiornato_il TEXT NOT NULL, eliminato_il TEXT)"));
 }
 
+// --- Migrazione 8: categorie speciali e indici ----------------------------------
+//
+// meta_app ricorda l'uuid delle categorie Rimborsi e Carburante, che così restano
+// riconosciute anche se rinominate. Se il nome iniziale non c'è più si guarda
+// l'icona; se non si trova nulla la chiave non viene scritta.
+
+void ricordaCategoriaSpeciale(const QSqlDatabase &db, const QString &adesso, const QString &chiave,
+                              const QString &natura, const QString &nome, const QString &icona)
+{
+    QSqlQuery query = sql::prepara(db, QStringLiteral(
+        "INSERT INTO meta_app(chiave, valore, creato_il, aggiornato_il)"
+        " SELECT ?, uuid, ?, ? FROM categoria"
+        " WHERE padre_id IS NOT NULL AND eliminato_il IS NULL AND natura = ?"
+        " AND (lower(nome) = ? OR icona = ?)"
+        " ORDER BY lower(nome) = ? DESC, archiviata, id LIMIT 1"));
+    query.addBindValue(chiave);
+    query.addBindValue(adesso);
+    query.addBindValue(adesso);
+    query.addBindValue(natura);
+    query.addBindValue(nome);
+    query.addBindValue(icona);
+    query.addBindValue(nome);
+    sql::esegui(query);
+}
+
+void aggiungiCategorieSpecialiEIndici(const QSqlDatabase &db, const Orologio &orologio)
+{
+    const QString adesso = QString::fromStdString(orologio.istanteUtc());
+    ricordaCategoriaSpeciale(db, adesso, QStringLiteral("categoria_rimborsi"), QStringLiteral("entrata"),
+                             QStringLiteral("rimborsi"), QStringLiteral("rimborso"));
+    ricordaCategoriaSpeciale(db, adesso, QStringLiteral("categoria_carburante"), QStringLiteral("uscita"),
+                             QStringLiteral("carburante"), QStringLiteral("carburante"));
+
+    sql::eseguiDiretto(db, QStringLiteral("CREATE INDEX ix_movimento_rimborsa ON movimento(rimborsa_movimento_id)"));
+    sql::eseguiDiretto(db, QStringLiteral("CREATE INDEX ix_rifornimento_movimento ON rifornimento(movimento_id)"));
+}
+
 // --- Elenco delle migrazioni ---------------------------------------------------
 
 struct Migrazione
@@ -336,7 +373,7 @@ struct Migrazione
 
 // Aggiungere qui le nuove migrazioni, con versione crescente. Mai modificare
 // una migrazione già rilasciata: si aggiunge una migrazione nuova.
-constexpr std::array<Migrazione, 7> migrazioni{{
+constexpr std::array<Migrazione, 8> migrazioni{{
     {1, &schemaIniziale},
     {2, &datiIniziali},
     {3, &aggiungiEsclusioneDalPatrimonio},
@@ -344,6 +381,7 @@ constexpr std::array<Migrazione, 7> migrazioni{{
     {5, &aggiungiIconeCategorie},
     {6, &aggiungiSalvadanai},
     {7, &aggiungiLettureKm},
+    {8, &aggiungiCategorieSpecialiEIndici},
 }};
 
 } // namespace

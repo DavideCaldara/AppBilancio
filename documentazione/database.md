@@ -2,7 +2,7 @@
 
 Bilancio salva tutto in un unico file SQLite, aperto tramite QtSql da `ArchivioSqlite` (`src/dati/archiviosqlite.cpp`). Lo schema nasce e cambia solo con le **migrazioni** di `src/dati/migrazioni.cpp`; la versione raggiunta è in `PRAGMA user_version`.
 
-**Versione attuale dello schema: 7.**
+**Versione attuale dello schema: 8.**
 
 La descrizione di riferimento del modello dati è nella sezione 5 della [specifica](specifica.md#5-modello-dati); questo documento riporta lo schema come risulta dalle migrazioni.
 
@@ -79,7 +79,7 @@ La migrazione 2 crea «Conto corrente» (corrente, principale) e «Conto investi
 | `esclusa_dalle_statistiche` | INTEGER NOT NULL | default 0 |
 | `regola_ricorrente_id` | INTEGER → `regola_ricorrente(id)` | regola che ha generato il movimento |
 
-Indici: `ix_movimento_data(data)`, `ix_movimento_categoria_data(categoria_id, data)`.
+Indici: `ix_movimento_data(data)`, `ix_movimento_categoria_data(categoria_id, data)`, `ix_movimento_rimborsa(rimborsa_movimento_id)` (migrazione 8).
 
 ### `strumento`
 
@@ -169,6 +169,8 @@ Il saldo calcolato e la discrepanza non sono memorizzati: si ricalcolano ogni vo
 | `movimento_id` | INTEGER → `movimento(id)` | uscita di carburante collegata, se c'è |
 | `nota` | TEXT | |
 
+Indice: `ix_rifornimento_movimento(movimento_id)` (migrazione 8).
+
 ### `salvadanaio`
 
 | Colonna | Tipo | Note |
@@ -217,7 +219,10 @@ Il contachilometri mostrato è la lettura o il rifornimento con la data più rec
 | `chiave` | TEXT PK | |
 | `valore` | TEXT | |
 
-Contiene `id_dispositivo` (un `uuid` creato dalla migrazione 2, per la sincronizzazione futura).
+Chiavi:
+
+- `id_dispositivo`: un `uuid` creato dalla migrazione 2, per la sincronizzazione futura;
+- `categoria_rimborsi` e `categoria_carburante`: l'`uuid` delle due categorie che l'app deve riconoscere anche se rinominate (migrazione 8). Se una chiave manca o la categoria è stata eliminata, vale il riconoscimento per nome o icona.
 
 ## Migrazioni
 
@@ -230,6 +235,7 @@ Contiene `id_dispositivo` (un `uuid` creato dalla migrazione 2, per la sincroniz
 | 5 | `aggiungiIconeCategorie` | Aggiunge `categoria.icona` e assegna un'icona alle categorie con i nomi iniziali e dell'import; le altre restano con l'iniziale del nome. |
 | 6 | `aggiungiSalvadanai` | Crea le tabelle `salvadanaio` e `quota_salvadanaio` (M10). |
 | 7 | `aggiungiLettureKm` | Crea la tabella `lettura_km` (versione 0.4.0). |
+| 8 | `aggiungiCategorieSpecialiEIndici` | Scrive in `meta_app` le chiavi `categoria_rimborsi` e `categoria_carburante`; crea gli indici `ix_movimento_rimborsa` e `ix_rifornimento_movimento` (versione 0.4.4). |
 
 ### Come vengono applicate
 

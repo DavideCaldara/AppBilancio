@@ -40,6 +40,10 @@ public:
     virtual void aggiorna(Conto &conto) = 0;
 };
 
+// Categorie con un ruolo nell'app, ricordate in meta_app: restano riconosciute
+// anche se vengono rinominate.
+enum class CategoriaSpeciale { Rimborsi, Carburante };
+
 class RepositorioCategorie
 {
 public:
@@ -55,6 +59,8 @@ public:
     // Vero se la categoria è usata da un movimento (anche eliminato, che si può
     // ripristinare) o da una regola ricorrente non eliminata.
     virtual bool inUso(Id id) = 0;
+    // Categoria con il ruolo indicato; nessuna se non è registrata o è stata eliminata.
+    virtual std::optional<Id> speciale(CategoriaSpeciale ruolo) = 0;
 };
 
 // Descrizione già usata nei movimenti, per l'autocompletamento.

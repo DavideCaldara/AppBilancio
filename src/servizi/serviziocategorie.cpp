@@ -52,6 +52,17 @@ std::vector<VoceCategoria> ServizioCategorie::perUso(Natura natura, Data da)
     return voci;
 }
 
+std::optional<Id> ServizioCategorie::categoriaRimborsi()
+{
+    if (const std::optional<Id> id = m_archivio.categorie().speciale(CategoriaSpeciale::Rimborsi))
+        return id;
+    // Non registrata: si riconosce dal nome iniziale.
+    for (const Categoria &categoria : m_archivio.categorie().tutte(false))
+        if (!categoria.gruppo() && categoria.natura == Natura::Entrata && categoria.nome == "Rimborsi")
+            return categoria.id;
+    return std::nullopt;
+}
+
 // ============================================================================
 // Gestione
 // ============================================================================

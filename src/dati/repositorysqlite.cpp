@@ -246,6 +246,19 @@ bool RepositorioCategorieSqlite::inUso(Id id)
     return q.next() && q.value(0).toBool();
 }
 
+std::optional<Id> RepositorioCategorieSqlite::speciale(CategoriaSpeciale ruolo)
+{
+    QSqlQuery q = prepara(m_db, QStringLiteral(
+        "SELECT c.id FROM meta_app m JOIN categoria c ON c.uuid = m.valore"
+        " WHERE m.chiave = ? AND c.padre_id IS NOT NULL AND c.eliminato_il IS NULL"));
+    q.addBindValue(ruolo == CategoriaSpeciale::Rimborsi ? QStringLiteral("categoria_rimborsi")
+                                                        : QStringLiteral("categoria_carburante"));
+    esegui(q);
+    if (!q.next())
+        return std::nullopt;
+    return static_cast<Id>(q.value(0).toLongLong());
+}
+
 // ============================================================================
 // Movimenti
 // ============================================================================

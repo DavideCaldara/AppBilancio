@@ -159,6 +159,7 @@ CREATE TABLE movimento(
   regola_ricorrente_id INTEGER REFERENCES regola_ricorrente(id));
 CREATE INDEX ix_movimento_data ON movimento(data);
 CREATE INDEX ix_movimento_categoria_data ON movimento(categoria_id, data);
+CREATE INDEX ix_movimento_rimborsa ON movimento(rimborsa_movimento_id);  -- migrazione 8
 
 CREATE TABLE occorrenza_ricorrente(
   id INTEGER PRIMARY KEY, regola_id INTEGER NOT NULL REFERENCES regola_ricorrente(id),
@@ -174,6 +175,7 @@ CREATE TABLE rifornimento(
   id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, data TEXT NOT NULL,
   km_totali INTEGER NOT NULL, importo_centesimi INTEGER NOT NULL, litri REAL,
   movimento_id INTEGER REFERENCES movimento(id), nota TEXT);
+CREATE INDEX ix_rifornimento_movimento ON rifornimento(movimento_id);  -- migrazione 8
 
 CREATE TABLE lettura_km(                      -- migrazione 7
   id INTEGER PRIMARY KEY, uuid TEXT NOT NULL UNIQUE, data TEXT NOT NULL,
@@ -193,7 +195,7 @@ CREATE TABLE quota_salvadanaio(               -- migrazione 6 (M10)
   importo_centesimi INTEGER NOT NULL CHECK(importo_centesimi > 0),
   chi TEXT, nota TEXT);                         -- chi: testo libero, «Io» se non indicato
 
-CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo, versione schema…
+CREATE TABLE meta_app(chiave TEXT PRIMARY KEY, valore TEXT);  -- id_dispositivo; categoria_rimborsi e categoria_carburante (migrazione 8)
 ```
 
 **Vincoli applicati dal dominio** (non tutti esprimibili in SQL):
@@ -292,7 +294,7 @@ Mobile-first, navigazione con barra inferiore; sul desktop (larghezza maggiore d
 - Barre per gruppo con importo e percentuale.
 - Confronto entrate e uscite effettive degli ultimi 6 mesi.
 - Tocco su un gruppo per scendere alle sue categorie.
-- In fondo, un collegamento discreto al **registro benzina** (deciso in M9): riepilogo (contachilometri, costo ogni 100 km, km medi tra un pieno e l'altro, ultimo rifornimento), spesa in carburante per mese negli ultimi 12 mesi ed elenco dei rifornimenti, da aggiungere, correggere o eliminare. I calcoli sono «da pieno a pieno»: il carburante di un rifornimento ha coperto i km dal rifornimento precedente, quindi per ogni riga km parziali = km − km del precedente e costo ogni 100 km = importo × 100 / km parziali; nel riepilogo il costo medio esclude l'importo del primo rifornimento. Interi in centesimi, arrotondati. I km devono crescere con la data. Il **contachilometri** mostra i km attuali dell'auto: la lettura o il rifornimento con la data più recente (a parità di data, i km più alti), con la data e la provenienza. Si aggiorna anche senza rifornimento con «Aggiorna»: la lettura vale per oggi (una seconda lettura nello stesso giorno corregge la prima, in `lettura_km`), non può avere meno km di un rifornimento o di una lettura dello stesso giorno o precedenti né più di un rifornimento successivo, e non entra nei calcoli «da pieno a pieno». Il rifornimento si registra di solito dal movimento: per un'uscita nella categoria del carburante (icona della pompa o nome «Carburante») il modulo chiede km e litri facoltativi e crea o aggiorna il rifornimento collegato, con data e importo del movimento. Se il movimento viene modificato togliendo i km o spostandolo fuori dalla categoria del carburante, il rifornimento collegato viene eliminato; se il movimento viene eliminato, lo è anche il rifornimento, e «Annulla» ripristina entrambi.
+- In fondo, un collegamento discreto al **registro benzina** (deciso in M9): riepilogo (contachilometri, costo ogni 100 km, km medi tra un pieno e l'altro, ultimo rifornimento), spesa in carburante per mese negli ultimi 12 mesi ed elenco dei rifornimenti, da aggiungere, correggere o eliminare. I calcoli sono «da pieno a pieno»: il carburante di un rifornimento ha coperto i km dal rifornimento precedente, quindi per ogni riga km parziali = km − km del precedente e costo ogni 100 km = importo × 100 / km parziali; nel riepilogo il costo medio esclude l'importo del primo rifornimento. Interi in centesimi, arrotondati. I km devono crescere con la data. Il **contachilometri** mostra i km attuali dell'auto: la lettura o il rifornimento con la data più recente (a parità di data, i km più alti), con la data e la provenienza. Si aggiorna anche senza rifornimento con «Aggiorna»: la lettura vale per oggi (una seconda lettura nello stesso giorno corregge la prima, in `lettura_km`), non può avere meno km di un rifornimento o di una lettura dello stesso giorno o precedenti né più di un rifornimento successivo, e non entra nei calcoli «da pieno a pieno». Il rifornimento si registra di solito dal movimento: per un'uscita nella categoria del carburante (quella registrata in `meta_app`, riconosciuta anche se rinominata, oppure con l'icona della pompa o il nome «Carburante») il modulo chiede km e litri facoltativi e crea o aggiorna il rifornimento collegato, con data e importo del movimento. Se il movimento viene modificato togliendo i km o spostandolo fuori dalla categoria del carburante, il rifornimento collegato viene eliminato; se il movimento viene eliminato, lo è anche il rifornimento, e «Annulla» ripristina entrambi.
 
 **Ricorrenti:** elenco regole, prossime scadenze, occorrenze da confermare.
 
@@ -382,7 +384,7 @@ Nota: la colonna «Effettivi (senza fondi)» del foglio sottrae ogni mese un imp
 
 ## 11. Rimborsi e movimenti straordinari
 
-Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Il collegamento si crea dalla spesa («Aggiungi rimborso di questa spesa») o dall'entrata («Collega alla spesa rimborsata»). Caso tipico: si paga per più persone e una restituisce la sua quota via PayPal, poi spostata sul conto corrente; il rimborso si registra con la data di arrivo sul conto corrente, così il saldo resta riconciliabile con la banca (nelle statistiche conta comunque nel mese della spesa). Se un trasferimento da PayPal copre più spese, si registrano più rimborsi dello stesso giorno. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Il finanziamento dell'auto è stato saldato a dicembre 2026: la questione della rata rimborsata è chiusa (sezione 15).
+Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale** (`rimborsa_movimento_id`): le statistiche mostrano la spesa netta. Il collegamento si crea dalla spesa («Aggiungi rimborso di questa spesa», che preseleziona la categoria Rimborsi anche se rinominata) o dall'entrata («Collega alla spesa rimborsata»). Caso tipico: si paga per più persone e una restituisce la sua quota via PayPal, poi spostata sul conto corrente; il rimborso si registra con la data di arrivo sul conto corrente, così il saldo resta riconciliabile con la banca (nelle statistiche conta comunque nel mese della spesa). Se un trasferimento da PayPal copre più spese, si registrano più rimborsi dello stesso giorno. Un flag **escludi dalle statistiche** (`esclusa_dalle_statistiche`) permette di togliere dai grafici i movimenti straordinari. Esempio: nel foglio la maxi rata del finanziamento dell'auto e il relativo rimborso hanno distorto entrate e uscite di settembre. Il finanziamento dell'auto è stato saldato a dicembre 2026: la questione della rata rimborsata è chiusa (sezione 15).
 
 ## 12. Backup, export e sicurezza
 

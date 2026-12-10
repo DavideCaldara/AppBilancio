@@ -50,8 +50,8 @@ public:
     // Restituisce gli errori (vuoto = salvato).
     std::vector<std::string> aggiornaContachilometri(std::int64_t km);
 
-    // Vero se la categoria è quella del carburante: icona della pompa o nome
-    // «Carburante» (così resta riconosciuta anche se viene rinominata).
+    // Vero se la categoria è quella del carburante: registrata come tale (resta
+    // riconosciuta anche se rinominata), con l'icona della pompa o il nome «Carburante».
     bool categoriaCarburante(Id categoriaId);
 
 private:

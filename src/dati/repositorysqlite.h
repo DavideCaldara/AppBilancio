@@ -37,6 +37,7 @@ public:
     void aggiorna(Categoria &categoria) override;
     void elimina(Id id) override;
     bool inUso(Id id) override;
+    std::optional<Id> speciale(CategoriaSpeciale ruolo) override;
 
 private:
     QSqlDatabase m_db;

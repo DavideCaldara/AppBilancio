@@ -129,6 +129,8 @@ bool ServizioBenzina::categoriaCarburante(Id categoriaId)
     const std::optional<Categoria> categoria = m_archivio.categorie().perId(categoriaId);
     if (!categoria || categoria->gruppo())
         return false;
+    if (m_archivio.categorie().speciale(CategoriaSpeciale::Carburante) == categoriaId)
+        return true;
     if (categoria->icona && *categoria->icona == "carburante")
         return true;
     std::string nome = categoria->nome;

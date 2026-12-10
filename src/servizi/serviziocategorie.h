@@ -46,6 +46,9 @@ public:
     // data >= da; a parità di utilizzi nell'ordine dei gruppi.
     std::vector<VoceCategoria> perUso(Natura natura, Data da);
 
+    // La categoria dei rimborsi, anche se rinominata; nessuna se non c'è più.
+    std::optional<Id> categoriaRimborsi();
+
     // --- Gestione (le funzioni restituiscono gli errori; vuoto = fatto) ------
 
     // Gruppi della natura indicata, nell'ordine, con le categorie.

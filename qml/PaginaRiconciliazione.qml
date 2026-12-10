@@ -185,7 +185,7 @@ Page {
             }
             Label {
                 Layout.fillWidth: true
-                text: qsTr("La discrepanza si ricalcola con i movimenti attuali: se correggi un movimento, si aggiorna anche qui.")
+                text: qsTr("La discrepanza si ricalcola con i movimenti attuali: se correggi un movimento, si aggiorna anche qui. Tocca una riconciliazione per eliminarla.")
                 color: Stile.testoSecondario
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -195,7 +195,7 @@ Page {
                 id: righeStorico
                 model: pagina.riconciliazione.storico
 
-                delegate: SwipeDelegate {
+                delegate: ItemDelegate {
                     id: voce
                     required property var idRiconciliazione
                     required property string dataTesto
@@ -206,7 +206,8 @@ Page {
                     required property string nota
 
                     Layout.fillWidth: true
-                    swipe.onCompleted: pagina.riconciliazione.elimina(idRiconciliazione)
+                    onClicked: confermaElimina.apri(idRiconciliazione,
+                        qsTr("%1 · banca %2").arg(dataTesto).arg(saldoReale))
 
                     contentItem: RowLayout {
                         ColumnLayout {
@@ -228,20 +229,6 @@ Page {
                             color: voce.segno === 0 ? Stile.entrata : Stile.avviso
                         }
                     }
-
-                    swipe.right: Rectangle {
-                        width: parent.width
-                        height: parent.height
-                        color: Stile.pericolo
-                        Label {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 24
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("Elimina")
-                            color: "white"
-                            font.bold: true
-                        }
-                    }
                 }
             }
 
@@ -258,6 +245,29 @@ Page {
     DialogoData {
         id: dialogoData
         onScelta: (dataIso) => pagina.riconciliazione.dataIso = dataIso
+    }
+
+    // --- Conferma dell'eliminazione ----------------------------------------------
+
+    DialogoBase {
+        id: confermaElimina
+        property var idVoce: 0
+        property string descrizione: ""
+        function apri(id, testo) {
+            idVoce = id
+            descrizione = testo
+            open()
+        }
+        title: qsTr("Eliminare la riconciliazione?")
+        standardButtons: Dialog.Cancel | Dialog.Ok
+
+        Label {
+            width: confermaElimina.larghezzaContenuto
+            wrapMode: Text.WordWrap
+            text: qsTr("%1\n\nI movimenti e i saldi non cambiano.").arg(confermaElimina.descrizione)
+        }
+        Component.onCompleted: standardButton(Dialog.Ok).text = qsTr("Elimina")
+        onAccepted: pagina.riconciliazione.elimina(idVoce)
     }
 
     Shortcut {

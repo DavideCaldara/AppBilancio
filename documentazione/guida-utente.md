@@ -164,8 +164,8 @@ Sotto c'è l'elenco degli **strumenti**, ognuno con valore, versato, rendimento 
 
 **Aprendo uno strumento** puoi:
 
-- **aggiornare il valore** con una valutazione datata (una nuova valutazione nella stessa data sostituisce la precedente) e vedere lo storico delle valutazioni;
-- modificare i dati, segnarlo come **chiuso** (non conta più nel patrimonio), **escluderlo dal patrimonio** (resta visibile e puoi registrare versamenti e valutazioni, ma non entra in nessun totale) oppure eliminarlo.
+- **aggiornare il valore** con una valutazione datata (una nuova valutazione nella stessa data sostituisce la precedente) e vedere lo storico delle valutazioni; toccando una valutazione la elimini, dopo una conferma;
+- modificare i dati, segnarlo come **chiuso** (non conta più nel patrimonio) oppure **escluderlo dal patrimonio** (resta visibile e puoi registrare versamenti e valutazioni, ma non entra in nessun totale).
 
 Come si calcola:
 
@@ -222,7 +222,7 @@ Serve a controllare che il saldo dell'app sia uguale a quello della banca.
 3. L'app mostra il **saldo calcolato** a fine giornata di quella data e la **discrepanza** (app − banca). Se è zero, i conti tornano.
 4. «Registra la riconciliazione» la salva nello storico.
 
-Nello storico la discrepanza si **ricalcola sempre** con i movimenti attuali: se correggi un movimento sbagliato, vedi subito se la differenza si chiude.
+Nello storico la discrepanza si **ricalcola sempre** con i movimenti attuali: se correggi un movimento sbagliato, vedi subito se la differenza si chiude. Per eliminare una riconciliazione toccala: l'app chiede conferma.
 
 ### Backup e ripristino
 

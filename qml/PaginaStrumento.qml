@@ -268,32 +268,28 @@ Page {
                 font.bold: true
                 font.pixelSize: 16
             }
+            Label {
+                visible: pagina.strumento.modifica && pagina.strumento.valutazioni.length > 0
+                Layout.fillWidth: true
+                text: qsTr("Tocca una valutazione per eliminarla.")
+                color: Stile.testoSecondario
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
 
             Repeater {
                 model: pagina.strumento.modifica ? pagina.strumento.valutazioni : []
 
-                delegate: SwipeDelegate {
+                delegate: ItemDelegate {
                     id: valutazione
                     required property var modelData
                     Layout.fillWidth: true
-                    swipe.onCompleted: pagina.strumento.eliminaValutazione(modelData.idValutazione)
+                    onClicked: confermaElimina.apri(modelData.idValutazione,
+                        qsTr("%1 · %2").arg(modelData.data).arg(modelData.valore))
 
                     contentItem: RowLayout {
                         Label { Layout.fillWidth: true; text: valutazione.modelData.data }
                         Label { text: valutazione.modelData.valore; font.bold: true }
-                    }
-                    swipe.right: Rectangle {
-                        width: parent.width
-                        height: parent.height
-                        color: Stile.pericolo
-                        Label {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 24
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("Elimina")
-                            color: "white"
-                            font.bold: true
-                        }
                     }
                 }
             }
@@ -310,6 +306,29 @@ Page {
             else
                 pagina.strumento.dataValoreIso = dataIso
         }
+    }
+
+    // --- Conferma dell'eliminazione ----------------------------------------------
+
+    DialogoBase {
+        id: confermaElimina
+        property var idVoce: 0
+        property string descrizione: ""
+        function apri(id, testo) {
+            idVoce = id
+            descrizione = testo
+            open()
+        }
+        title: qsTr("Eliminare la valutazione?")
+        standardButtons: Dialog.Cancel | Dialog.Ok
+
+        Label {
+            width: confermaElimina.larghezzaContenuto
+            wrapMode: Text.WordWrap
+            text: qsTr("%1\n\nIl valore attuale e il rendimento si ricalcolano con le valutazioni rimaste.").arg(confermaElimina.descrizione)
+        }
+        Component.onCompleted: standardButton(Dialog.Ok).text = qsTr("Elimina")
+        onAccepted: pagina.strumento.eliminaValutazione(idVoce)
     }
 
     Shortcut {

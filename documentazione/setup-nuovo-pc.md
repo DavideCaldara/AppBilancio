@@ -313,7 +313,7 @@ Inoltre:
 - sezione 11 (investimenti): il fondo ha versato 1.200,00 €, valore 1.320,00 €, rendimento 120,00 € (10,00 %); la polizza rendimento −50,00 € (−0,96 %); il patrimonio non riporta «ERRORE!»; i saldi dal database e quelli calcolati dai movimenti «coincidono»;
 - sezione 12 (registro benzina): due intervalli di 600 km a 10,00 € e 9,00 € ogni 100 km; 1.200 km percorsi, costo medio 9,50 € ogni 100 km, 600 km medi tra un pieno e l'altro; contachilometri 11.500 km, non da un rifornimento; rifiutati il rifornimento del 20 febbraio con 11.000 km e la lettura di 11.100 km;
 - sezione 13 (salvadanai): prima 150,00 € accantonati, 450,00 € mancanti, 250 millesimi, 4 mesi, quota suggerita 112,50 €; dopo la quota di marzo 200,00 €, 400,00 €, 333 millesimi, 3 mesi, 133,34 €; rifiutate la quota futura e quella nel salvadanaio concluso; messi da parte 280,00 €, poi 80,00 € senza il concluso;
-- sezione 14 (categorie): Rimborsi e Carburante riconosciute anche se rinominate;
+- sezione 14 (categorie): Rimborsi e Carburante riconosciute anche se rinominate; rifiutato un nome che differisce da un altro solo per accenti e maiuscole;
 - in fondo non deve comparire «ERRORI INATTESI».
 
 Controllo rapido: `Select-String -Path prova.txt -Pattern 'ERRORE|DIVERS|DOPPIONI|ACCETTAT'` non deve trovare nulla. La stessa prova si lancia anche dalla pagina Impostazioni dell'app («Esegui la prova»).

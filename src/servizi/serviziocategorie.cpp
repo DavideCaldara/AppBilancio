@@ -1,5 +1,7 @@
 #include "servizi/serviziocategorie.h"
 
+#include "dominio/testo.h"
+
 #include <algorithm>
 #include <map>
 
@@ -78,15 +80,6 @@ std::string senzaSpaziAiBordi(const std::string &testo)
         return {};
     const auto fine = testo.find_last_not_of(" \t\r\n");
     return testo.substr(inizio, fine - inizio + 1);
-}
-
-// Minuscole per il confronto dei nomi (lettere ASCII; le accentate restano come sono).
-std::string minuscolo(std::string testo)
-{
-    for (char &c : testo)
-        if (c >= 'A' && c <= 'Z')
-            c = static_cast<char>(c - 'A' + 'a');
-    return testo;
 }
 
 // Lunghezza in caratteri di un testo UTF-8.
@@ -197,13 +190,13 @@ std::vector<std::string> ServizioCategorie::verificaNome(const std::string &nome
         return {"Scrivi un nome."};
     if (caratteri(nome) > lunghezzaMassimaNome)
         return {"Il nome è troppo lungo (al massimo " + std::to_string(lunghezzaMassimaNome) + " caratteri)."};
-    const std::string cercato = minuscolo(nome);
+    const std::string cercato = chiaveConfronto(nome);
     for (const Categoria &altra : m_archivio.categorie().tutte(true)) {
         if (altra.id == escluso || altra.padreId != padreId)
             continue;
         if (!padreId && altra.natura != natura)
             continue;
-        if (minuscolo(altra.nome) == cercato)
+        if (chiaveConfronto(altra.nome) == cercato)
             return {padreId ? "In questo gruppo c'è già una categoria con questo nome."
                             : "C'è già un gruppo con questo nome."};
     }

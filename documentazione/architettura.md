@@ -58,6 +58,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 | `data.h/.cpp` | `Data` (giorno locale, testo ISO `AAAA-MM-GG`) e `Mese`. |
 | `entita.h/.cpp` | Entità (`Conto`, `Categoria`, `Movimento`, `Strumento`, `Valutazione`, `RegolaRicorrente`, `OccorrenzaRicorrente`, `Riconciliazione`, `Rifornimento`, `LetturaKm`, `Salvadanaio`, `QuotaSalvadanaio`), enumerazioni con il testo usato nel database, `Tracciamento` (`uuid`, `creato_il`, `aggiornato_il`, `eliminato_il`). |
 | `regolemovimento.h/.cpp` | Vincoli su un movimento non esprimibili in SQL (sezione 5 della specifica). |
+| `testo.h/.cpp` | `chiaveConfronto`: il criterio unico per confrontare e cercare testi (maiuscole e accenti non contano). |
 | `calcolosaldi.h/.cpp` | Saldi, entrate, uscite effettive con i rimborsi, variazione del mese, totali per categoria (sezione 6). |
 | `investimenti.h/.cpp` | Direzione dei trasferimenti con uno strumento, versato, rendimento, patrimonio. |
 | `ricorrenze.h/.cpp` | Calcolo delle scadenze delle regole (giorno 31, 29 febbraio, intervalli). |

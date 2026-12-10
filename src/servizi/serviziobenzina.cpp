@@ -1,5 +1,6 @@
 #include "servizi/serviziobenzina.h"
 
+#include "dominio/testo.h"
 #include "servizi/serviziomovimenti.h"
 
 #include <algorithm>
@@ -133,11 +134,7 @@ bool ServizioBenzina::categoriaCarburante(Id categoriaId)
         return true;
     if (categoria->icona && *categoria->icona == "carburante")
         return true;
-    std::string nome = categoria->nome;
-    for (char &c : nome)
-        if (c >= 'A' && c <= 'Z')
-            c = static_cast<char>(c - 'A' + 'a');
-    return nome == "carburante";
+    return chiaveConfronto(categoria->nome) == "carburante";
 }
 
 } // namespace bilancio

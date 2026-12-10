@@ -44,6 +44,8 @@ add_library(bilancio_dominio STATIC
     src/dominio/repository.h
     src/dominio/ricorrenze.cpp
     src/dominio/ricorrenze.h
+    src/dominio/testo.cpp
+    src/dominio/testo.h
 )
 target_include_directories(bilancio_dominio PUBLIC src)
 set_target_properties(bilancio_dominio PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)

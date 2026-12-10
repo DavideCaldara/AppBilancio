@@ -279,6 +279,8 @@ void sezioneCategorie(std::ostringstream &out, Archivio &archivio, const Orologi
     confrontaSalvato(out, "icona di Carburante", categorie.impostaIcona(carburante, "strada"));
     confronta(out, "Rimborsi riconosciuta se rinominata", categorie.categoriaRimborsi() == rimborsi ? "si" : "no", "si");
     confronta(out, "Carburante riconosciuta se rinominata", benzina.categoriaCarburante(carburante) ? "si" : "no", "si");
+    confrontaRifiuto(out, "rinomina di Spesa in \xC2\xABUsc\xC3\xACte e LOCALI\xC2\xBB",
+                     categorie.rinomina(trova("Spesa"), "Usc\xC3\xACte e LOCALI"));
 }
 
 } // namespace

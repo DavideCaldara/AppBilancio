@@ -211,7 +211,7 @@ Regole da sapere:
 
 - una categoria **usata** da un movimento (anche eliminato) o da una regola ricorrente **non si può eliminare**: si archivia. Le archiviate non compaiono più nelle scelte, ma i movimenti restano. «Mostra le archiviate» le fa vedere per ripristinarle;
 - un gruppo si elimina, con le sue categorie, solo se nessuna è usata;
-- i nomi sono obbligatori, al massimo 40 caratteri, e non possono ripetersi nello stesso livello (maiuscole e minuscole contano come uguali).
+- i nomi sono obbligatori, al massimo 40 caratteri, e non possono ripetersi nello stesso livello (maiuscole e accenti non contano: «Città» e «citta» sono lo stesso nome).
 
 ### Riconciliazione con la banca
 

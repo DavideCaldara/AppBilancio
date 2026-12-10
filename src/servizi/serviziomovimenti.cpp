@@ -1,42 +1,14 @@
 #include "servizi/serviziomovimenti.h"
 
 #include "dominio/regolemovimento.h"
+#include "dominio/testo.h"
 
 #include <algorithm>
-#include <cctype>
 #include <map>
 
 namespace bilancio {
 
 namespace {
-
-// Chiave di ricerca: minuscole e lettere accentate latine ridotte alla lettera
-// base, così «È», «é» ed «e» si trovano a vicenda. Il testo è UTF-8: si
-// riconoscono le lettere del blocco Latin-1 (byte iniziale 0xC3); il resto
-// passa invariato.
-std::string minuscolo(std::string_view testo)
-{
-    // Lettere base per i caratteri da U+00C0 a U+00FF (0 = lasciare com'è).
-    static constexpr char basi[] = "aaaaaaaceeeeiiii" "dnooooo\0ouuuuy\0s" "aaaaaaaceeeeiiii" "dnooooo\0ouuuuy\0y";
-    std::string risultato;
-    risultato.reserve(testo.size());
-    for (std::size_t i = 0; i < testo.size(); ++i) {
-        const auto c = static_cast<unsigned char>(testo[i]);
-        if (c == 0xC3 && i + 1 < testo.size()) {
-            const auto secondo = static_cast<unsigned char>(testo[i + 1]);
-            if (secondo >= 0x80 && secondo <= 0xBF) {
-                const char base = basi[secondo - 0x80];
-                if (base != 0) {
-                    risultato += base;
-                    ++i;
-                    continue;
-                }
-            }
-        }
-        risultato += static_cast<char>(std::tolower(c));
-    }
-    return risultato;
-}
 
 Data mesiFa(Data oggi, int mesi)
 {
@@ -78,7 +50,7 @@ std::vector<VoceMovimento> ServizioMovimenti::nelPeriodo(Data da, Data a, const 
         nomiConti.emplace(conto.id, conto.nome);
 
     std::vector<Movimento> movimenti = m_archivio.movimenti().nelPeriodo(da, a);
-    const std::string cercato = minuscolo(filtro.testo);
+    const std::string cercato = chiaveConfronto(filtro.testo);
 
     // Rimborsi delle uscite del mese, di qualunque data.
     std::vector<Id> idUscite;
@@ -143,10 +115,10 @@ std::vector<VoceMovimento> ServizioMovimenti::nelPeriodo(Data da, Data a, const 
                 continue;
         }
         if (!cercato.empty()) {
-            const bool trovato = minuscolo(movimento.descrizione).find(cercato) != std::string::npos
-                || (movimento.nota && minuscolo(*movimento.nota).find(cercato) != std::string::npos)
-                || minuscolo(voce.nomeCategoria).find(cercato) != std::string::npos
-                || minuscolo(voce.nomeGruppo).find(cercato) != std::string::npos;
+            const bool trovato = chiaveConfronto(movimento.descrizione).find(cercato) != std::string::npos
+                || (movimento.nota && chiaveConfronto(*movimento.nota).find(cercato) != std::string::npos)
+                || chiaveConfronto(voce.nomeCategoria).find(cercato) != std::string::npos
+                || chiaveConfronto(voce.nomeGruppo).find(cercato) != std::string::npos;
             if (!trovato)
                 continue;
         }
@@ -261,13 +233,13 @@ void ServizioMovimenti::ripristina(const EliminazioneMovimento &eliminazione)
 
 std::vector<SpesaRimborsabile> ServizioMovimenti::spesePerRimborso(std::string_view testo, int mesi)
 {
-    const std::string cercato = minuscolo(testo);
+    const std::string cercato = chiaveConfronto(testo);
     std::vector<SpesaRimborsabile> spese;
     std::vector<Id> idSpese;
     for (Movimento &m : m_archivio.movimenti().nelPeriodo(mesiFa(oggi(), mesi), oggi())) {
         if (m.tipo != TipoMovimento::Uscita)
             continue;
-        if (!cercato.empty() && minuscolo(m.descrizione).find(cercato) == std::string::npos)
+        if (!cercato.empty() && chiaveConfronto(m.descrizione).find(cercato) == std::string::npos)
             continue;
         idSpese.push_back(m.id);
         spese.push_back({std::move(m), Denaro{}});

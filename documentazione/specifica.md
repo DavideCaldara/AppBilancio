@@ -390,6 +390,7 @@ Un'entrata nella categoria Rimborsi può essere **collegata alla spesa originale
 
 - Esportazione e ripristino del **file del database** (con snapshot coerente tramite `VACUUM INTO`) ed export CSV, condivisibili con il menu di condivisione di Android.
 - **Promemoria periodico di backup (M9):** la data dell'ultimo backup riuscito (creato o condiviso) è nelle preferenze dell'app. Se ha più di 30 giorni, o se un backup non è mai stato fatto da 30 giorni dal primo avvio con il promemoria, in cima alla home compare un avviso con il pulsante «Backup», che apre le impostazioni sulla sezione del backup; chiudendo l'avviso ricompare dopo 7 giorni. Le impostazioni mostrano quando è stato fatto l'ultimo backup. Senza notifiche di sistema né servizi in background.
+- **Backup automatico (M11, solo Android):** dalle impostazioni si sceglie una volta una cartella del telefono (selettore di Android, con permesso permanente). All'apertura o al ritorno nell'app, se sono passati almeno 7 giorni dall'ultima copia automatica, l'app vi salva uno snapshot `bilancio-automatico-AAAAMMGG-HHMMSS.db`, lo rilegge per verificarlo e poi elimina le copie oltre la quinta, riconoscendole dal nome: gli altri file non si toccano. Di ogni giorno resta solo la copia più recente. Si può fare subito una copia, cambiare cartella o disattivarlo (le copie restano). Se una copia non riesce, in home compare un avviso e si riprova alla successiva apertura. Le copie sono sul telefono e non cifrate, perciò **non spengono il promemoria** dei 30 giorni. Cartella e data dell'ultima copia stanno in `impostazioni.ini`.
 - Database nella cartella privata dell'app.
 - **Azzeramento completo** dalle impostazioni, con due conferme (la prima suggerisce un backup): l'app si chiude e alla riapertura cancella database e preferenze, ripartendo come appena installata (conti e categorie iniziali). Come il ripristino, si applica all'avvio, prima di aprire il database.
 - Dopo la prima versione: cifratura con SQLCipher e blocco con biometria.
@@ -415,6 +416,7 @@ Una tappa è finita quando compila senza errori e il comportamento previsto si p
 | M8 | Investimenti, valutazioni, rendimenti, patrimonio | rendimento e patrimonio corretti con strumenti esterni inclusi ed esclusi |
 | M9 | Rifiniture, tema, promemoria di backup | uso quotidiano senza intoppi (conclusa il 2/12/2026, versione 0.2.1) |
 | M10 | Salvadanai (dopo la prima versione) | quote, avanzamento e quota suggerita corretti; conclusione con l'acquisto collegato; saldi invariati (versione 0.3.0) |
+| M11 | Backup automatico in una cartella del telefono | copia ogni 7 giorni, cinque copie conservate, permesso mantenuto dopo il riavvio del telefono (versione 0.5.0) |
 
 **Ordine di lavoro deciso in M1:** prima si costruisce tutta la logica e l'interfaccia usando **dati fittizi**; il foglio reale si importa solo quando l'app è funzionante. Le tappe mantengono il loro codice, ma si svolgono in quest'ordine: M0, M1, M4, M5, M6, M7, M8, poi M3 (backup e ripristino) e M2 (importer), quindi il passaggio definitivo e M9. Fino a M2 le prove si fanno con dati inventati generati dall'app (mai con dati del foglio).
 

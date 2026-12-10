@@ -10,6 +10,7 @@ ApplicationWindow {
     id: finestra
 
     required property StatoViewModel stato
+    required property BackupAutomaticoViewModel backupAutomatico
     required property HomeViewModel home
     required property ModuloMovimentoViewModel modulo
     required property RiepilogoViewModel riepilogo
@@ -281,6 +282,7 @@ ApplicationWindow {
                         home: finestra.home
                         ricorrenti: finestra.ricorrenti
                         stato: finestra.stato
+                        backupAutomatico: finestra.backupAutomatico
                         largo: finestra.largo
                         onApriRicorrenti: finestra.sezione = 2
                         onApriBackup: {
@@ -357,6 +359,7 @@ ApplicationWindow {
                         id: impostazioni
                         anchors.fill: parent
                         stato: finestra.stato
+                        backupAutomatico: finestra.backupAutomatico
                         preferenze: finestra.preferenze
                         novita: finestra.novita
                         onApriRiconciliazione: {

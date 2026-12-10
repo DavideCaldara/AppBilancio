@@ -14,7 +14,7 @@ La descrizione di riferimento del modello dati è nella sezione 5 della [specifi
 | Android | `bilancio.db` nella cartella privata dell'app (non accessibile alle altre app) |
 | Sviluppo | qualsiasi file indicato con `--database <file>` (vedi [sviluppo.md](sviluppo.md)) |
 
-Accanto al database possono comparire per breve tempo i file di segnale `bilancio.db.ripristino-pendente` (backup verificato, da applicare al prossimo avvio) e `bilancio.db.azzeramento-pendente` (azzeramento richiesto). Le preferenze (tema, ultima versione vista, ultimo backup, interruttore degli strumenti esterni, nomi tolti dai suggerimenti dei salvadanai…) **non** sono nel database ma in `impostazioni.ini`, nella stessa cartella.
+Accanto al database possono comparire per breve tempo i file di segnale `bilancio.db.ripristino-pendente` (backup verificato, da applicare al prossimo avvio) e `bilancio.db.azzeramento-pendente` (azzeramento richiesto). Le preferenze (tema, ultima versione vista, ultimo backup, cartella del backup automatico, interruttore degli strumenti esterni, nomi tolti dai suggerimenti dei salvadanai…) **non** sono nel database ma in `impostazioni.ini`, nella stessa cartella.
 
 ## Convenzioni
 

@@ -107,6 +107,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 | `RicorrentiViewModel`, `RegolaViewModel` (con `ModelloCategorie`) | `PaginaRicorrenti`, `PaginaRegola` |
 | `InvestimentiViewModel`, `StrumentoViewModel` | `PaginaInvestimenti`, `PaginaStrumento` |
 | `SalvadanaiViewModel`, `SalvadanaioViewModel` (con `ModelloSpese` per l'acquisto) | riquadro in `PaginaInvestimenti`, `PaginaSalvadanaio`, `DialogoSpese`, `SceltaIcona`, `TavolozzaColori` |
+| `BackupAutomaticoViewModel` | `PaginaImpostazioni`, `PaginaMovimenti` (copia periodica nella cartella scelta, solo Android) |
 | `RiconciliazioneViewModel` | `PaginaRiconciliazione` |
 | `CategorieViewModel` | `PaginaCategorie`, `IconaCategoria` |
 | `StatoViewModel` | `PaginaImpostazioni` (database, backup, export, dati di esempio, prova dei calcoli, azzeramento, promemoria di backup) |
@@ -125,7 +126,7 @@ Se il database non si apre, l'app carica solo `FinestraErrore.qml` con il messag
 
 ### `android/`
 
-`AndroidManifest.xml`, l'icona `portafoglio.png` e `CondivisioneFile.java`, usata per condividere backup e CSV con il menu di condivisione di Android.
+`AndroidManifest.xml`, l'icona `portafoglio.png` `CondivisioneFile.java`, usata per condividere backup e CSV con il menu di condivisione di Android, e `CartellaBackup.java`, che salva le copie del backup automatico nella cartella scelta dall'utente.
 
 ## Regole del dominio
 

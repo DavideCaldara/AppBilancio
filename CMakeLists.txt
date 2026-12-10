@@ -111,6 +111,8 @@ qt_add_executable(bilancio
     src/viewmodel/salvadanaioviewmodel.h
     src/viewmodel/salvadanaiviewmodel.cpp
     src/viewmodel/salvadanaiviewmodel.h
+    src/viewmodel/backupautomaticoviewmodel.cpp
+    src/viewmodel/backupautomaticoviewmodel.h
     src/viewmodel/benzinaviewmodel.cpp
     src/viewmodel/benzinaviewmodel.h
     src/viewmodel/categorieviewmodel.cpp

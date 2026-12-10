@@ -235,6 +235,17 @@ Così si portano anche i dati da un dispositivo a un altro: si crea il backup su
 
 Il backup contiene i dati, **non le preferenze**: tema, interruttore «includi strumenti esterni», nomi tolti dai suggerimenti dei salvadanai e data dell'ultimo backup restano sul dispositivo e su un altro vanno impostati di nuovo.
 
+### Backup automatico
+
+Solo sul telefono. In Impostazioni › Backup database tocca «Scegli la cartella» e indica una cartella (per esempio una nuova dentro Documenti; Android non permette di scegliere direttamente la cartella Download). L'app fa subito una prima copia e poi ne fa una **ogni 7 giorni**, quando la apri. Restano le **ultime 5**: gli altri file della cartella non vengono toccati.
+
+- «Fai una copia adesso» non aspetta i 7 giorni; se ne fai più d'una nello stesso giorno resta l'ultima.
+- «Cambia cartella» e «Disattiva» non cancellano le copie già fatte.
+- Se una copia non riesce (per esempio perché hai spostato la cartella), in cima ai movimenti compare un avviso.
+- Per ripristinare una copia usa «Ripristina da backup» e scegli il file.
+
+Le copie non sono cifrate e stanno sul telefono: se lo perdi o si rompe le perdi anche loro. Per questo il promemoria qui sotto resta attivo.
+
 ### Promemoria di backup
 
 Nella sezione del backup trovi quando hai fatto l'**ultimo backup**. Se ha più di **30 giorni** (oppure non ne hai mai fatto uno da 30 giorni), in cima ai movimenti compare un avviso con il pulsante «Backup», che porta direttamente a questa sezione. Se chiudi l'avviso ricompare dopo **7 giorni**. Non ci sono notifiche di sistema: l'avviso si vede solo aprendo l'app.

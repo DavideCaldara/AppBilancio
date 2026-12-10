@@ -13,6 +13,7 @@
 #include "servizi/servizioricorrenze.h"
 #include "servizi/serviziosaldi.h"
 #include "servizi/serviziostato.h"
+#include "viewmodel/backupautomaticoviewmodel.h"
 #include "viewmodel/benzinaviewmodel.h"
 #include "viewmodel/salvadanaioviewmodel.h"
 #include "viewmodel/salvadanaiviewmodel.h"
@@ -40,6 +41,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QtDebug>
 
 #include <cstdio>
@@ -191,6 +193,7 @@ int main(int argc, char *argv[])
 
     StatoViewModel stato(&servizioStato, &servizioDatiEsempio, &servizioProva, &servizioBackup,
                          &servizioEsportazioneCsv, orologio, erroreAvvio);
+    BackupAutomaticoViewModel backupAutomatico(servizioBackup, orologio);
     HomeViewModel home(servizioMovimenti, servizioSaldi, servizioCategorie);
     ModuloMovimentoViewModel modulo(servizioMovimenti, servizioCategorie, servizioBenzina);
     RiepilogoViewModel riepilogo(servizioSaldi, servizioMovimenti);
@@ -215,6 +218,14 @@ int main(int argc, char *argv[])
         if (stato == Qt::ApplicationActive)
             ricorrenti.genera();
     });
+    // Il backup automatico si controlla al ritorno in primo piano e all'avvio,
+    // dopo aver mostrato la finestra.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &backupAutomatico,
+                     [&backupAutomatico](Qt::ApplicationState stato) {
+        if (stato == Qt::ApplicationActive)
+            backupAutomatico.controlla();
+    });
+    QTimer::singleShot(0, &backupAutomatico, &BackupAutomaticoViewModel::controlla);
     QObject::connect(&stato, &StatoViewModel::movimentiCambiati, &home, &HomeViewModel::tornaAOggi);
     // Categorie rinominate, archiviate o nuove: la home riprende nomi e filtro.
     QObject::connect(&gestioneCategorie, &CategorieViewModel::categorieCambiate, &home, [&home] {
@@ -229,6 +240,7 @@ int main(int argc, char *argv[])
         Qt::QueuedConnection);
     motore.setInitialProperties({
         {QStringLiteral("stato"), QVariant::fromValue(&stato)},
+        {QStringLiteral("backupAutomatico"), QVariant::fromValue(&backupAutomatico)},
         {QStringLiteral("home"), QVariant::fromValue(&home)},
         {QStringLiteral("modulo"), QVariant::fromValue(&modulo)},
         {QStringLiteral("riepilogo"), QVariant::fromValue(&riepilogo)},

@@ -12,6 +12,7 @@ Page {
     required property HomeViewModel home
     required property RicorrentiViewModel ricorrenti
     required property StatoViewModel stato
+    required property BackupAutomaticoViewModel backupAutomatico
     property bool largo: false
 
     signal apriMovimento(var idMovimento)
@@ -196,6 +197,36 @@ Page {
                         text: qsTr("Più tardi")
                         font.capitalization: Font.MixedCase
                         onClicked: pagina.stato.rimandaPromemoriaBackup()
+                    }
+                }
+            }
+
+            // Backup automatico non riuscito.
+            Pane {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 12
+                visible: pagina.backupAutomatico.attivo && pagina.backupAutomatico.errore.length > 0
+                padding: 10
+                Material.elevation: 0
+                Material.roundedScale: Material.LargeScale
+                Material.background: Stile.superficie
+
+                RowLayout {
+                    anchors.fill: parent
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        text: pagina.backupAutomatico.errore
+                        color: Stile.pericolo
+                        wrapMode: Text.WordWrap
+                    }
+                    Button {
+                        flat: true
+                        text: qsTr("Controlla")
+                        font.capitalization: Font.MixedCase
+                        onClicked: pagina.apriBackup()
                     }
                 }
             }

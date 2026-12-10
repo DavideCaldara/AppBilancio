@@ -11,6 +11,7 @@ Page {
     id: pagina
 
     required property StatoViewModel stato
+    required property BackupAutomaticoViewModel backupAutomatico
     required property PreferenzeViewModel preferenze
     property url backupSelezionato: ""
 
@@ -263,6 +264,63 @@ Page {
                         text: qsTr("Chiudi l'app e applica il ripristino")
                         onClicked: Qt.quit()
                     }
+
+                    // Backup automatico: solo sul telefono.
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 12
+                        visible: pagina.backupAutomatico.disponibile
+                        spacing: 8
+
+                        Label {
+                            text: qsTr("Backup automatico")
+                            font.bold: true
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("Ogni 7 giorni, quando apri l'app, salva una copia nella cartella che scegli e tiene le ultime 5. Le copie non sono cifrate e restano sul telefono: ogni tanto crea e condividi anche un backup da tenere altrove.")
+                            wrapMode: Text.WordWrap
+                            color: Stile.testoSecondario
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            visible: pagina.backupAutomatico.attivo
+                            text: pagina.backupAutomatico.nomeCartella.length > 0
+                                ? qsTr("Cartella: %1").arg(pagina.backupAutomatico.nomeCartella)
+                                : qsTr("Cartella scelta")
+                            wrapMode: Text.WordWrap
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            visible: pagina.backupAutomatico.attivo
+                            text: pagina.backupAutomatico.ultimaCopia
+                            wrapMode: Text.WordWrap
+                            color: Stile.testoSecondario
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            visible: text.length > 0
+                            text: pagina.backupAutomatico.errore
+                            wrapMode: Text.WordWrap
+                            color: Stile.pericolo
+                        }
+                        Button {
+                            visible: pagina.backupAutomatico.attivo
+                            text: qsTr("Fai una copia adesso")
+                            onClicked: pagina.backupAutomatico.copiaOra()
+                        }
+                        Button {
+                            text: pagina.backupAutomatico.attivo ? qsTr("Cambia cartella") : qsTr("Scegli la cartella")
+                            onClicked: selettoreCartella.open()
+                        }
+                        Button {
+                            visible: pagina.backupAutomatico.attivo
+                            flat: true
+                            text: qsTr("Disattiva")
+                            font.capitalization: Font.MixedCase
+                            onClicked: pagina.backupAutomatico.disattiva()
+                        }
+                    }
                 }
             }
 
@@ -365,6 +423,12 @@ Page {
         onAccepted: {
             pagina.stato.creaBackup(selectedFile)
         }
+    }
+
+    FolderDialog {
+        id: selettoreCartella
+        title: qsTr("Cartella del backup automatico")
+        onAccepted: pagina.backupAutomatico.scegliCartella(selectedFolder)
     }
 
     FileDialog {
